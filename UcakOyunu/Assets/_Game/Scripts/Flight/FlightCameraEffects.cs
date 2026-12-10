@@ -79,10 +79,13 @@ namespace UcakOyunu.Flight
         private void Subscribe(AircraftController aircraft) => aircraft.Crashed += OnCrashed;
         private void Unsubscribe(AircraftController aircraft) => aircraft.Crashed -= OnCrashed;
 
-        private void OnCrashed(Collision _)
+        public void Shake(float force)
         {
-            if (_impulse != null) _impulse.GenerateImpulse(crashImpulse);
+            if (_impulse != null) _impulse.GenerateImpulse(force);
         }
+
+        private void OnCrashed(Collision _) => Shake(crashImpulse);
+
 
         private void LateUpdate()
         {

@@ -6,7 +6,7 @@ using UnityEngine.UI;
 
 namespace UcakOyunu.UI
 {
-    /// <summary>Kontrol ayarları (joystick/eğim, ters dikey, hassasiyet, kanat düzeltme) ve ilerleme sıfırlama.</summary>
+    /// <summary>Kontrol ayarları (joystick/eğim, ters dikey, hassasiyet, kanat düzeltme, otomatik ateş) ve ilerleme sıfırlama.</summary>
     public sealed class SettingsPanel : MonoBehaviour
     {
         [SerializeField] private GameObject root;
@@ -16,6 +16,8 @@ namespace UcakOyunu.UI
         [SerializeField] private TMP_Text invertLabel;
         [SerializeField] private Button autoLevelButton;
         [SerializeField] private TMP_Text autoLevelLabel;
+        [SerializeField] private Button autoFireButton;
+        [SerializeField] private TMP_Text autoFireLabel;
         [SerializeField] private Slider sensitivitySlider;
         [SerializeField] private TMP_Text sensitivityLabel;
         [SerializeField] private Button resetButton;
@@ -46,6 +48,11 @@ namespace UcakOyunu.UI
                 GameSettings.AutoLevel = !GameSettings.AutoLevel;
                 Refresh();
             });
+            autoFireButton.onClick.AddListener(() =>
+            {
+                GameSettings.AutoFire = !GameSettings.AutoFire;
+                Refresh();
+            });
             sensitivitySlider.minValue = 0.5f;
             sensitivitySlider.maxValue = 2f;
             sensitivitySlider.onValueChanged.AddListener(v =>
@@ -74,6 +81,7 @@ namespace UcakOyunu.UI
                 : "KONTROL: TELEFONU EĞ";
             invertLabel.text = GameSettings.InvertPitch ? "DİKEY EKSEN: TERS" : "DİKEY EKSEN: NORMAL";
             autoLevelLabel.text = GameSettings.AutoLevel ? "KANAT DÜZELTME: AÇIK" : "KANAT DÜZELTME: KAPALI";
+            autoFireLabel.text = GameSettings.AutoFire ? "OTOMATİK ATEŞ: AÇIK" : "OTOMATİK ATEŞ: KAPALI";
             sensitivitySlider.SetValueWithoutNotify(GameSettings.Sensitivity);
             sensitivityLabel.SetText("HASSASİYET  {0:1}", GameSettings.Sensitivity);
             if (resetLabel != null) resetLabel.text = "İLERLEMEYİ SIFIRLA";

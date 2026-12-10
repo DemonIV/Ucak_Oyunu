@@ -39,7 +39,9 @@ namespace UcakOyunu.Meta
         public int positionCoins;
         /// <summary>Yarıştaki sıra (1'den başlar); yarış değilse 0.</summary>
         public int racePosition;
-        public int TotalCoins => gateCoins + starCoins + firstClearCoins + positionCoins;
+        /// <summary>Dogfight'ta düşürülen uçakların ödülü.</summary>
+        public int killCoins;
+        public int TotalCoins => gateCoins + starCoins + firstClearCoins + positionCoins + killCoins;
         public int xp;
         public bool firstClear;
         public bool newBestTime;
@@ -60,6 +62,17 @@ namespace UcakOyunu.Meta
 
         /// <summary>Yarış: 1. = 3 yıldız, 2. = 2, 3. = 1, diğerleri 0.</summary>
         public static int ForRacePosition(int position) => position >= 1 ? Mathf.Clamp(4 - position, 0, 3) : 0;
+
+        public const float DogfightThreeStarHealth = 0.6f;
+        public const float DogfightTwoStarHealth = 0.3f;
+
+        /// <summary>Dogfight: kazandı = 1 yıldız; kalan can ≥ %30 = 2, ≥ %60 = 3. Reklamla devam ettiyse en çok 1.</summary>
+        public static int ForDogfight(bool won, float healthFraction, int revives)
+        {
+            if (!won) return 0;
+            if (revives > 0) return 1;
+            return healthFraction >= DogfightThreeStarHealth ? 3 : healthFraction >= DogfightTwoStarHealth ? 2 : 1;
+        }
 
         /// <summary>
         /// 0 = bitirilemedi ya da halkaların yarısından azı; 1 = bitirdi; 2 = %90 halka + iki yıldız süresi;

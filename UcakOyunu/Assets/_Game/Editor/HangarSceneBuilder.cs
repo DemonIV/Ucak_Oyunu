@@ -263,7 +263,7 @@ namespace UcakOyunu.EditorTools
 
         private static Image FilledImage(Transform parent, string name, Color color, Vector2 size)
         {
-            var image = UiKit.Image(parent, name, color, UiKit.MiddleLeft, Vector2.zero, size, UiKit.Rounded, UiKit.MiddleLeft);
+            var image = UiKit.Image(parent, name, color, UiKit.MiddleLeft, Vector2.zero, size, EditorAssetUtil.WhiteSprite(), UiKit.MiddleLeft);
             image.type = Image.Type.Filled;
             image.fillMethod = Image.FillMethod.Horizontal;
             image.fillOrigin = 0;

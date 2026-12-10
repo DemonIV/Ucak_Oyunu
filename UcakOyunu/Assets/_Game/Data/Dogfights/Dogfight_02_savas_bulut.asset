@@ -1,0 +1,49 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 68c5e3d1baeb38e43baa5f4a1ec471e9, type: 3}
+  m_Name: Dogfight_02_savas_bulut
+  m_EditorClassIdentifier: UcakOyunu.Runtime::UcakOyunu.Modes.DogfightData
+  id: savas_bulut
+  displayName: "Bulut Av\u0131"
+  description: "\xC7evik avc\u0131lar ve z\u0131rhl\u0131 bir lider."
+  order: 1
+  isTutorial: 0
+  spawnPosition: {x: 0, y: 280, z: -900}
+  spawnForward: {x: 0, y: 0, z: 1}
+  gates: []
+  threeStarTime: 40
+  twoStarTime: 55
+  waves:
+  - enemies:
+    - aircraft: {fileID: 11400000, guid: 04d24323e5dc66c4c890969b5a5bf4ae, type: 2}
+      count: 3
+      skill: 0.4
+  - enemies:
+    - aircraft: {fileID: 11400000, guid: 04d24323e5dc66c4c890969b5a5bf4ae, type: 2}
+      count: 2
+      skill: 0.45
+    - aircraft: {fileID: 11400000, guid: b7432097dd83b8f45a344c310b71879c, type: 2}
+      count: 1
+      skill: 0.45
+  - enemies:
+    - aircraft: {fileID: 11400000, guid: 04d24323e5dc66c4c890969b5a5bf4ae, type: 2}
+      count: 3
+      skill: 0.5
+    - aircraft: {fileID: 11400000, guid: b7432097dd83b8f45a344c310b71879c, type: 2}
+      count: 1
+      skill: 0.55
+  enemyHealthScale: 0.6
+  enemyDamageScale: 0.6
+  maxAttackers: 2
+  arenaCenter: {x: 0, y: 260, z: 0}
+  arenaRadius: 1500
+  ceiling: 800

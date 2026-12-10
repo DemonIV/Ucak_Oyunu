@@ -31,7 +31,8 @@ namespace UcakOyunu.UI
             Hide();
         }
 
-        public void Show(bool canRevive, int gatesPassed, int totalGates)
+        /// <param name="progress">Şimdiye kadarki ilerleme ("Halka 3/10").</param>
+        public void Show(bool canRevive, string progress)
         {
             root.SetActive(true);
             reviveButton.gameObject.SetActive(canRevive);
@@ -42,8 +43,8 @@ namespace UcakOyunu.UI
             }
             if (infoText != null)
                 infoText.text = canRevive
-                    ? $"Halka {gatesPassed}/{totalGates}  ·  Kısa bir reklamla kaldığın yerden devam et!"
-                    : $"Halka {gatesPassed}/{totalGates}  ·  Bu turdaki devam hakkını kullandın.";
+                    ? $"{progress}  ·  Kısa bir reklamla kaldığın yerden devam et!"
+                    : $"{progress}  ·  Bu turdaki devam hakkını kullandın.";
         }
 
         public void Hide() => root.SetActive(false);

@@ -57,6 +57,7 @@ namespace UcakOyunu.EditorTools
             FlightTestSceneBuilder.Build();
             ArcadeSceneBuilder.Build();
             RaceSceneBuilder.Build();
+            DogfightSceneBuilder.Build();
             HangarSceneBuilder.Build();
             HangarSceneBuilder.BuildBoot();
 
@@ -67,9 +68,10 @@ namespace UcakOyunu.EditorTools
                 new EditorBuildSettingsScene(HangarSceneBuilder.HangarPath, true),
                 new EditorBuildSettingsScene(ArcadeSceneBuilder.ScenePath, true),
                 new EditorBuildSettingsScene(RaceSceneBuilder.ScenePath, true),
+                new EditorBuildSettingsScene(DogfightSceneBuilder.ScenePath, true),
                 new EditorBuildSettingsScene(FlightTestSceneBuilder.ScenePath, true),
             };
-            Debug.Log("[UcakOyunu] Sahneler kuruldu: Boot → Hangar → Arcade / Race (+ FlightTest)");
+            Debug.Log("[UcakOyunu] Sahneler kuruldu: Boot → Hangar → Arcade / Race / Dogfight (+ FlightTest)");
         }
     }
 }

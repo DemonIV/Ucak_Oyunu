@@ -146,6 +146,21 @@ Arcade ve Yarış aynı halka/checkpoint/parkur altyapısını paylaşır → ö
 - Kontrol noktası kaçırılırsa 170 m geriden devam edilir. Rotadan 180 m sapınca uyarı çıkar, 3 sn sonra rotaya dönülür.
 - **Rakipler** rotayı (kapalı Catmull-Rom eğrisi) izler. Hız, ivme, boost ve viraj kaybı uçaklarının statlarından gelir; `skill` azami hızı ne kadar kullandıklarıdır. Oyuncuyla arayı kapatan lastik bant en çok ±%5'tir, yani sonucu statlar belirler. Rakiplere çarpılmaz.
 
+### 5.3 Dogfight (`Data/Dogfights/`)
+| Görev | Dalga | Düşman | Aynı anda saldıran | Hedef uçak |
+|---|---|---|---|---|
+| Sınır Devriyesi | 3 | 7 (Serçe) | 1 | Serçe |
+| Bulut Avı | 3 | 10 (Doğan, Kartal) | 2 | Doğan |
+| Kızıl Filo | 4 | 13 (Doğan'dan Atmaca'ya) | 3 | Şimşek |
+
+- Seviye 6'da açılır; sonraki görev için öncekini kazanmak gerekir.
+- **Ödül:** düşürülen uçak başına 12 coin (yenilince yarısı) + yıldız bonusu + ilk zafer 60.
+- **Yıldız:** kazandı = 1★; kalan can ≥ %30 = 2★, ≥ %60 = 3★. Reklamla devam eden en çok 1★ alır.
+- **Can:** dalga arası %15 onarım. Düşünce reklamla bir kez, %70 canla devam (3 sn dokunulmaz).
+- **Silahlar:** makineli varsayılan olarak, nişan hedefin 7° yakınındayken kendiliğinden ateş eder ve mermiyi önleme noktasına yollar. 2 füze; hedef 1,1 sn nişanda kalınca kilitlenir, her füze 9 sn'de dolar. Atış hızı, hasar ve can uçağın statlarından gelir.
+- **Düşmanlar** oyuncuyla aynı uçuş fiziğini kullanır: dolan → saldır → düz ve yavaş çekil (oyuncuya vurma penceresi). Aynı anda saldıranların sayısı sınırlıdır. Uçaklar birbirine çarpmaz; yere ve engellere çarpan düşer.
+- Savaş alanı merkezden 1500 m ve 800 m irtifayla sınırlıdır; dışına çıkınca uyarı, 5 sn sonra başlangıç noktasına dönüş.
+
 ---
 
 ## 6. Reklam Yerleşimi (akışı bozmadan)

@@ -7,7 +7,7 @@ using UnityEngine;
 namespace UcakOyunu.EditorTools
 {
     /// <summary>
-    /// Ekonomi ayarları, Arcade parkurları ve Resources/GameConfig.asset'i oluşturur/günceller.
+    /// Ekonomi ayarları, Arcade parkurları (+ yarışlar, Dogfight görevleri) ve Resources/GameConfig.asset'i oluşturur/günceller.
     /// Parkurlar tohumlu (seed) rastgele yürüyüşle üretilir → her çalıştırmada aynı sonuç.
     /// </summary>
     public static class MetaSetup
@@ -79,6 +79,7 @@ namespace UcakOyunu.EditorTools
             config.tutorialCourse = courses.Find(c => c.isTutorial);
             config.arcadeCourses = courses.FindAll(c => !c.isTutorial);
             config.raceCourses = RaceSetup.CreateAll(config);
+            config.dogfightMissions = DogfightSetup.CreateAll(config);
             EditorUtility.SetDirty(config);
             AssetDatabase.SaveAssets();
 

@@ -87,6 +87,26 @@ namespace UcakOyunu.UI
             ShowCommon(rewards, race, hasNext, canDouble, progression);
         }
 
+        public void ShowDogfight(RunRewards rewards, DogfightData mission, float healthFraction, bool hasNext, bool canDouble,
+            ProgressionService progression)
+        {
+            var r = rewards.result;
+            titleText.text = r.finished ? "GÖREV TAMAMLANDI!" : "UÇAĞIN DÜŞTÜ";
+            titleText.color = r.finished ? Color.white : failColor;
+            gatesText.text = $"Düşürülen {r.gatesPassed}/{r.totalGates}" +
+                             (r.finished ? $"   ·   Kalan can %{Mathf.CeilToInt(healthFraction * 100f)}" : string.Empty);
+
+            var sb = new StringBuilder();
+            sb.Append("Düşürülen uçaklar  +").Append(rewards.killCoins);
+            if (!r.finished) sb.Append("  <size=80%>(yarısı)</size>");
+            if (rewards.starCoins > 0) sb.Append("\nYıldız bonusu  +").Append(rewards.starCoins);
+            if (rewards.firstClearCoins > 0) sb.Append("\nİlk zafer  +").Append(rewards.firstClearCoins);
+            coinBreakdownText.text = sb.ToString();
+
+            nextLabel.text = "SONRAKİ GÖREV";
+            ShowCommon(rewards, mission, hasNext, canDouble, progression);
+        }
+
         private void ShowCommon(RunRewards rewards, CourseData course, bool hasNext, bool canDouble, ProgressionService progression)
         {
             root.SetActive(true);

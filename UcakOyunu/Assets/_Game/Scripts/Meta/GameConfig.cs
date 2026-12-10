@@ -31,11 +31,16 @@ namespace UcakOyunu.Meta
         [Tooltip("Açılış sırasına göre; her yarış bir öncekinde ilk 3'e girince açılır")]
         public List<RaceData> raceCourses = new List<RaceData>();
 
+        [Header("Dogfight")]
+        [Tooltip("Açılış sırasına göre; her görev bir önceki tamamlanınca açılır")]
+        public List<DogfightData> dogfightMissions = new List<DogfightData>();
+
         /// <summary>Moddaki bölümler, açılış sırasıyla (eğitim hariç). Henüz yapılmamış modlarda boş liste.</summary>
         public IReadOnlyList<CourseData> CoursesFor(GameModeType mode) => mode switch
         {
             GameModeType.Arcade => arcadeCourses,
             GameModeType.Race => raceCourses,
+            GameModeType.Dogfight => dogfightMissions,
             _ => Array.Empty<CourseData>()
         };
 
@@ -55,6 +60,8 @@ namespace UcakOyunu.Meta
                 if (c != null && string.Equals(c.id, id, StringComparison.Ordinal)) return c;
             foreach (var r in raceCourses)
                 if (r != null && string.Equals(r.id, id, StringComparison.Ordinal)) return r;
+            foreach (var d in dogfightMissions)
+                if (d != null && string.Equals(d.id, id, StringComparison.Ordinal)) return d;
             return null;
         }
 

@@ -21,6 +21,7 @@ namespace UcakOyunu.Core
         private const string KeyInvertPitch = "settings.invertPitch";
         private const string KeySensitivity = "settings.sensitivity";
         private const string KeyAutoLevel = "settings.autoLevel";
+        private const string KeyAutoFire = "settings.autoFire";
 
         public static event Action Changed;
 
@@ -48,6 +49,13 @@ namespace UcakOyunu.Core
         {
             get => PlayerPrefs.GetInt(KeyAutoLevel, 1) == 1;
             set { PlayerPrefs.SetInt(KeyAutoLevel, value ? 1 : 0); Save(); }
+        }
+
+        /// <summary>Dogfight'ta nişan hedefteyken makineli kendiliğinden ateş eder (varsayılan açık: sağ başparmak boost/füzeye kalır).</summary>
+        public static bool AutoFire
+        {
+            get => PlayerPrefs.GetInt(KeyAutoFire, 1) == 1;
+            set { PlayerPrefs.SetInt(KeyAutoFire, value ? 1 : 0); Save(); }
         }
 
         private static void Save()

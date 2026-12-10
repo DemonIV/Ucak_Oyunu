@@ -11,8 +11,9 @@ namespace UcakOyunu.Core
         public const string Hangar = "Hangar";
         public const string Arcade = "Arcade";
         public const string Race = "Race";
+        public const string Dogfight = "Dogfight";
 
-        /// <summary>Arcade/Race sahnesinin oynatacağı parkur (Hangar seçer).</summary>
+        /// <summary>Uçuş sahnesinin oynatacağı bölüm (Hangar seçer).</summary>
         public static string PendingCourseId { get; set; }
 
         /// <summary>En son oynanan mod (bölüm seçimi o sekmeyle açılır).</summary>
@@ -40,7 +41,12 @@ namespace UcakOyunu.Core
             GameServices.EnsureInitialized();
             PendingCourseId = course != null ? course.id : null;
             LastMode = course != null ? course.Mode : GameModeType.Arcade;
-            GameServices.Host.LoadScene(LastMode == GameModeType.Race ? Race : Arcade);
+            GameServices.Host.LoadScene(LastMode switch
+            {
+                GameModeType.Race => Race,
+                GameModeType.Dogfight => Dogfight,
+                _ => Arcade
+            });
         }
 
         /// <summary>Oynanacak parkuru çözer: seçili → eğitim bitmediyse eğitim → ilk bölüm.</summary>
@@ -56,5 +62,10 @@ namespace UcakOyunu.Core
         public static RaceData ResolveRace(GameConfig config) =>
             config.FindCourse(PendingCourseId) as RaceData ??
             (config.raceCourses.Count > 0 ? config.raceCourses[0] : null);
+
+        /// <summary>Oynanacak Dogfight görevini çözer: seçili → ilk görev.</summary>
+        public static DogfightData ResolveDogfight(GameConfig config) =>
+            config.FindCourse(PendingCourseId) as DogfightData ??
+            (config.dogfightMissions.Count > 0 ? config.dogfightMissions[0] : null);
     }
 }

@@ -36,6 +36,10 @@ namespace UcakOyunu.Meta
         [Tooltip("İlk 3'e giremeyene")]
         [Min(0)] public int raceParticipationCoins = 10;
 
+        [Header("Dogfight ödülleri")]
+        [Tooltip("Düşürülen uçak başına (yenilince yarısı, bkz. failedRunCoinFactor)")]
+        [Min(0)] public int dogfightCoinsPerKill = 12;
+
         [Header("XP")]
         [Min(0)] public int xpPerRun = 15;
         [Min(0)] public int xpPerStar = 10;

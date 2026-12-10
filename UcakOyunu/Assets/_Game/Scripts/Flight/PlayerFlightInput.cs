@@ -7,7 +7,7 @@ namespace UcakOyunu.Flight
     /// <summary>
     /// Oyuncu girdisi: sanal joystick (OnScreenStick → &lt;Gamepad&gt;/leftStick), telefon eğme (ivmeölçer),
     /// editörde klavye/gamepad. Ekran düğmeleri: Boost = &lt;Gamepad&gt;/buttonSouth, Fren = &lt;Gamepad&gt;/buttonEast,
-    /// Ateş = &lt;Gamepad&gt;/buttonWest.
+    /// Ateş = &lt;Gamepad&gt;/buttonWest, Füze = &lt;Gamepad&gt;/buttonNorth.
     /// </summary>
     [DisallowMultipleComponent]
     public sealed class PlayerFlightInput : MonoBehaviour, IFlightInput
@@ -29,6 +29,7 @@ namespace UcakOyunu.Flight
         private InputAction _boost;
         private InputAction _brake;
         private InputAction _fire;
+        private InputAction _missile;
 
         private ControlScheme _scheme;
         private bool _invertPitch;
@@ -41,6 +42,8 @@ namespace UcakOyunu.Flight
         public float Throttle { get; private set; } = 1f;
         public bool Boost { get; private set; }
         public bool Fire { get; private set; }
+        /// <summary>Füze düğmesine bu karede basıldı mı.</summary>
+        public bool MissilePressed { get; private set; }
 
         public ControlScheme Scheme => _scheme;
 
@@ -70,6 +73,10 @@ namespace UcakOyunu.Flight
             _fire = new InputAction("Fire", InputActionType.Button);
             _fire.AddBinding("<Keyboard>/f");
             _fire.AddBinding("<Gamepad>/buttonWest");
+
+            _missile = new InputAction("Missile", InputActionType.Button);
+            _missile.AddBinding("<Keyboard>/r");
+            _missile.AddBinding("<Gamepad>/buttonNorth");
         }
 
         private void OnEnable()
@@ -79,6 +86,7 @@ namespace UcakOyunu.Flight
             _boost.Enable();
             _brake.Enable();
             _fire.Enable();
+            _missile.Enable();
             GameSettings.Changed += ApplySettings;
             ApplySettings();
         }
@@ -91,6 +99,7 @@ namespace UcakOyunu.Flight
             _boost.Disable();
             _brake.Disable();
             _fire.Disable();
+            _missile.Disable();
             if (Accelerometer.current != null && Accelerometer.current.enabled)
                 InputSystem.DisableDevice(Accelerometer.current);
         }
@@ -102,6 +111,7 @@ namespace UcakOyunu.Flight
             _boost?.Dispose();
             _brake?.Dispose();
             _fire?.Dispose();
+            _missile?.Dispose();
         }
 
         private void ApplySettings()
@@ -140,6 +150,7 @@ namespace UcakOyunu.Flight
             Throttle = _brake.IsPressed() ? 0f : 1f;
             Boost = _boost.IsPressed();
             Fire = _fire.IsPressed();
+            MissilePressed = _missile.WasPressedThisFrame();
         }
 
         private Vector2 ReadStick()

@@ -330,7 +330,7 @@ namespace UcakOyunu.UI
             SelectMode(Progression.IsModeUnlocked(SceneFlow.LastMode) ? SceneFlow.LastMode : GameModeType.Arcade);
         }
 
-        private static bool IsPlayable(GameModeType mode) => mode == GameModeType.Arcade || mode == GameModeType.Race;
+        private static bool IsPlayable(GameModeType mode) => Config.CoursesFor(mode).Count > 0;
 
         private void SelectMode(GameModeType mode)
         {
@@ -361,7 +361,7 @@ namespace UcakOyunu.UI
                 modeTabLabels[i].text = $"{ModeNames.Upper(mode)}\n<size=65%>{sub}</size>";
             }
 
-            // Kartlar sırayla dolar: Arcade'de ilk yuva eğitim, yarışta doğrudan 1. yarış.
+            // Kartlar sırayla dolar: Arcade'de ilk yuva eğitim, diğerlerinde doğrudan 1. bölüm.
             var courses = Config.CoursesFor(_mode);
             bool arcade = _mode == GameModeType.Arcade;
             if (arcade) ShowCard(tutorialCard, Config.tutorialCourse, 0);
@@ -375,9 +375,12 @@ namespace UcakOyunu.UI
             }
 
             if (modeInfoText != null)
-                modeInfoText.text = $"Uçak: {Progression.SelectedAircraft?.displayName}  ·  " + (arcade
-                    ? "Halkalardan geç, süreyi kısalt, 3 yıldızı topla!"
-                    : "İlk 3'e gir, sonraki yarışı aç. Hız ve ivme burada kazandırır!");
+                modeInfoText.text = $"Uçak: {Progression.SelectedAircraft?.displayName}  ·  " + _mode switch
+                {
+                    GameModeType.Race => "İlk 3'e gir, sonraki yarışı aç. Hız ve ivme burada kazandırır!",
+                    GameModeType.Dogfight => "Düşman dalgalarını temizle. Ateş, dayanıklılık ve manevra burada kazandırır!",
+                    _ => "Halkalardan geç, süreyi kısalt, 3 yıldızı topla!"
+                };
         }
 
         private static void ShowCard(CourseCardView card, CourseData course, int number)

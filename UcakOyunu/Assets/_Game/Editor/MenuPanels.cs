@@ -31,22 +31,24 @@ namespace UcakOyunu.EditorTools
 
         public static SettingsPanel CreateSettings(Transform canvas, bool withReset)
         {
-            var box = Modal(canvas, "SettingsPanel", new Vector2(980f, withReset ? 900f : 800f), out var owner, out var root);
+            var box = Modal(canvas, "SettingsPanel", new Vector2(980f, withReset ? 1010f : 910f), out var owner, out var root);
             Title(box, "AYARLAR");
 
             var scheme = UiKit.Button(box, "SchemeButton", "KONTROL", 34, UiKit.Blue, UiKit.TopCenter, new Vector2(0f, -140f), new Vector2(820f, 92f), out var schemeLabel);
             var invert = UiKit.Button(box, "InvertButton", "DİKEY", 34, UiKit.Grey, UiKit.TopCenter, new Vector2(0f, -250f), new Vector2(820f, 92f), out var invertLabel);
             var level = UiKit.Button(box, "AutoLevelButton", "KANAT", 34, UiKit.Grey, UiKit.TopCenter, new Vector2(0f, -360f), new Vector2(820f, 92f), out var levelLabel);
 
-            var sensitivityLabel = UiKit.Text(box, "SensitivityLabel", "HASSASİYET 1.0", 32, UiKit.TopCenter, new Vector2(0f, -475f),
+            var fire = UiKit.Button(box, "AutoFireButton", "ATEŞ", 34, UiKit.Grey, UiKit.TopCenter, new Vector2(0f, -470f), new Vector2(820f, 92f), out var fireLabel);
+
+            var sensitivityLabel = UiKit.Text(box, "SensitivityLabel", "HASSASİYET 1.0", 32, UiKit.TopCenter, new Vector2(0f, -585f),
                 new Vector2(820f, 44f), TextAlignmentOptions.Center);
-            var slider = UiKit.Slider(box, "SensitivitySlider", UiKit.TopCenter, new Vector2(0f, -535f), new Vector2(780f, 36f));
+            var slider = UiKit.Slider(box, "SensitivitySlider", UiKit.TopCenter, new Vector2(0f, -645f), new Vector2(780f, 36f));
 
             Button reset = null;
             TextMeshProUGUI resetLabel = null;
             if (withReset)
                 reset = UiKit.Button(box, "ResetButton", "İLERLEMEYİ SIFIRLA", 28, new Color(0.55f, 0.15f, 0.15f, 1f), UiKit.TopCenter,
-                    new Vector2(0f, -615f), new Vector2(520f, 76f), out resetLabel);
+                    new Vector2(0f, -725f), new Vector2(520f, 76f), out resetLabel);
 
             var credits = UiKit.Text(box, "Credits", "Yazı tipi: Liberation Sans (SIL OFL 1.1)  ·  Model kredileri: Assets/ThirdParty/LICENSES.md",
                 20, UiKit.BottomCenter, new Vector2(0f, 160f), new Vector2(900f, 30f), TextAlignmentOptions.Center);
@@ -55,7 +57,7 @@ namespace UcakOyunu.EditorTools
 
             var panel = owner.AddComponent<SettingsPanel>();
             UiKit.Set(panel, ("root", root), ("schemeButton", scheme), ("schemeLabel", schemeLabel), ("invertButton", invert),
-                ("invertLabel", invertLabel), ("autoLevelButton", level), ("autoLevelLabel", levelLabel),
+                ("invertLabel", invertLabel), ("autoLevelButton", level), ("autoLevelLabel", levelLabel), ("autoFireButton", fire), ("autoFireLabel", fireLabel),
                 ("sensitivitySlider", slider), ("sensitivityLabel", sensitivityLabel), ("resetButton", reset),
                 ("resetLabel", resetLabel), ("closeButton", close));
             return panel;

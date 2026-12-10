@@ -1,0 +1,53 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 68c5e3d1baeb38e43baa5f4a1ec471e9, type: 3}
+  m_Name: Dogfight_03_savas_kizil
+  m_EditorClassIdentifier: UcakOyunu.Runtime::UcakOyunu.Modes.DogfightData
+  id: savas_kizil
+  displayName: "K\u0131z\u0131l Filo"
+  description: "Jetlerden olu\u015Fan se\xE7kin filo."
+  order: 2
+  isTutorial: 0
+  spawnPosition: {x: 0, y: 280, z: -900}
+  spawnForward: {x: 0, y: 0, z: 1}
+  gates: []
+  threeStarTime: 40
+  twoStarTime: 55
+  waves:
+  - enemies:
+    - aircraft: {fileID: 11400000, guid: 04d24323e5dc66c4c890969b5a5bf4ae, type: 2}
+      count: 3
+      skill: 0.55
+  - enemies:
+    - aircraft: {fileID: 11400000, guid: b7432097dd83b8f45a344c310b71879c, type: 2}
+      count: 2
+      skill: 0.6
+    - aircraft: {fileID: 11400000, guid: 826e0654bb8735b408e81d1799a6f9bb, type: 2}
+      count: 1
+      skill: 0.55
+  - enemies:
+    - aircraft: {fileID: 11400000, guid: 826e0654bb8735b408e81d1799a6f9bb, type: 2}
+      count: 3
+      skill: 0.6
+  - enemies:
+    - aircraft: {fileID: 11400000, guid: 826e0654bb8735b408e81d1799a6f9bb, type: 2}
+      count: 2
+      skill: 0.65
+    - aircraft: {fileID: 11400000, guid: efe8e9f907a4d1c418920696726994d0, type: 2}
+      count: 2
+      skill: 0.75
+  enemyHealthScale: 0.7
+  enemyDamageScale: 0.7
+  maxAttackers: 3
+  arenaCenter: {x: 0, y: 260, z: 0}
+  arenaRadius: 1500
+  ceiling: 800

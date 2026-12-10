@@ -245,6 +245,19 @@ namespace UcakOyunu.Meta
             });
         }
 
+        /// <summary>Dogfight sonucunu ödüllere çevirir, profile uygular ve dökümü döndürür.</summary>
+        public RunRewards ApplyDogfightResult(DogfightData mission, int kills, float time, bool won, int stars)
+        {
+            int killCoins = kills * Economy.dogfightCoinsPerKill;
+            if (!won) killCoins = Mathf.FloorToInt(killCoins * Economy.failedRunCoinFactor);
+            return Commit(mission, new RunRewards
+            {
+                result = new RunResult(kills, mission.EnemyCount, time, won, stars),
+                killCoins = killCoins,
+                starCoins = Economy.StarBonus(stars)
+            });
+        }
+
         /// <summary>İlk bitiriş bonusu, XP, en iyi sonuç kaydı ve seviye atlama: tüm modlarda ortak.</summary>
         private RunRewards Commit(CourseData course, RunRewards rewards)
         {

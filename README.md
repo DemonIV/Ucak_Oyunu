@@ -13,8 +13,9 @@ Arcade tarzı bir mobil uçak oyunu. Pervanelilerden jetlere 8 uçak var ve her 
 | 2 | Uçuş çekirdeği: statlar, joystick + tilt, kamera | ✅ |
 | 3 | Arcade parkur (eğitim + 5 bölüm), sonuç ekranı, coin/XP/kayıt, Hangar (garaj, yükseltme), test reklamı | ✅ |
 | 4 | Hava yarışı: 3 yarış, 3-5 rakip, canlı sıralama | ✅ |
+| 6 | Dogfight: 3 görev, düşman pilotları, makineli, kilitlenen füze | ✅ |
 | 1 | Gerçek uçak modelleri (şimdilik yer tutucu modeller) | ⏳ |
-| 5+ | LevelPlay + IAP, Dogfight, Serbest Uçuş | ⏳ |
+| 5, 7, 8 | LevelPlay + IAP, Serbest Uçuş, cila + yayın | ⏳ |
 
 ## Klasörler
 ```
@@ -23,18 +24,19 @@ mobil-oyun/
   art-source/           Blender kaynak dosyaları (_downloads/ git'e girmez)
   UcakOyunu/            Unity projesi (Unity 6000.3.17f1 LTS, URP, Android)
     Assets/_Game/
-      Data/             FlightTuning, EconomyConfig, 8 AircraftData, Courses/ (6 parkur), Races/ (3 yarış)
+      Data/             FlightTuning, EconomyConfig, 8 AircraftData, Courses/ (6 parkur), Races/ (3 yarış), Dogfights/ (3 görev)
       Resources/        GameConfig (oyunun tüm verisine tek giriş noktası)
       Scripts/
         Core/           GameServices, ServicesHost, SceneFlow, BootLoader
         Flight/         Uçuş fiziği, girdi, kamera, AircraftFactory
+        Combat/         Can, silahlar, mermi/füze, kilitlenme, düşman pilotu
         Meta/           PlayerProfile, SaveService, ProgressionService, EconomyConfig
-        Modes/          CourseModeBase → ArcadeMode / RaceMode, CourseData, RaceData, RaceRival
+        Modes/          CourseModeBase → ArcadeMode / RaceMode / DogfightMode ve bölüm verileri
         Monetization/   IAdService + FakeAdService (editörde test reklamı)
         UI/             HUD'lar, Hangar, sonuç/kaza/duraklatma/ayar panelleri
       Editor/           Kurulum araçları (Tools > UcakOyunu menüsü)
-      Tests/EditMode/   Denge, ilerleme, kayıt ve yarış testleri
-      Scenes/           Boot → Hangar → Arcade / Race (+ FlightTest)
+      Tests/EditMode/   Denge, ilerleme, kayıt, yarış ve dogfight testleri
+      Scenes/           Boot → Hangar → Arcade / Race / Dogfight (+ FlightTest)
 ```
 
 ## Hızlı başlangıç
@@ -43,8 +45,8 @@ mobil-oyun/
    - İlk açılışta doğrudan **eğitim uçuşu** başlar (4 halka). Bitince Hangar açılır.
    - Hangar'da **UÇ** → bölüm seç. Uçakları ◄ ► ile gez, statları **YÜKSELT** ile geliştir.
 3. Kontroller:
-   - Editörde: **WASD/ok tuşları** yön, **Q/E** dümen, **Shift** boost, **Space** fren, **Esc** duraklat. Hangar'da **←/→** uçak değiştirir.
-   - Telefonda: soldaki sanal joystick, sağdaki BOOST ve FREN düğmeleri. Ayarlar'dan tilt seçilirse telefonu eğerek uçarsın.
+   - Editörde: **WASD/ok tuşları** yön, **Q/E** dümen, **Shift** boost, **Space** fren, **F** ateş, **R** füze, **Esc** duraklat. Hangar'da **←/→** uçak değiştirir.
+   - Telefonda: soldaki sanal joystick, sağdaki BOOST ve FREN düğmeleri (Dogfight'ta ayrıca ATEŞ ve FÜZE; makineli varsayılan olarak kendiliğinden ateş eder, Ayarlar'dan kapatılır). Ayarlar'dan tilt seçilirse telefonu eğerek uçarsın.
 4. Sadece uçuş denemek için: `FlightTest.unity` (**1-8** uçak seçimi, **R** yeniden başlat, **T** joystick ↔ tilt).
 5. Her şeyi baştan kurmak için: **Tools > UcakOyunu > Tüm Kurulumu Çalıştır**. Sadece sahneler için: **Tools > UcakOyunu > 6. Tüm Sahneleri Kur**.
 
@@ -59,4 +61,5 @@ mobil-oyun/
 - Parkurlar (halka konumları, yıldız süreleri): `Assets/_Game/Data/Courses/`. **Tools > UcakOyunu > 5. Ekonomi, Parkurlar ve GameConfig** parkurları ve yarışları sabit tohumla yeniden üretir.
 - Yarışlar (rota, tur sayısı, rakipler ve `skill` değerleri): `Assets/_Game/Editor/RaceSetup.cs` içindeki `Specs`; aynı menü komutu `Assets/_Game/Data/Races/` içine yazar.
 - Yarışı hemen denemek için: seviye 3 gerekir. `Race.unity` sahnesini açıp Play'e basarsan seviyeden bağımsız olarak ilk yarış başlar.
-- Testler: **Window > General > Test Runner > EditMode** (36 test)
+- Dogfight görevleri (dalgalar, düşman uçakları, beceri, can/hasar çarpanları): `Assets/_Game/Editor/DogfightSetup.cs` içindeki `Specs`; aynı menü komutu `Assets/_Game/Data/Dogfights/` içine yazar. Denemek için `Dogfight.unity` sahnesini açıp Play'e bas (oyun içinde seviye 6 gerekir).
+- Testler: **Window > General > Test Runner > EditMode** (49 test)

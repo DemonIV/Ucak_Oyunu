@@ -25,7 +25,7 @@ namespace UcakOyunu.Modes
 
     /// <summary>
     /// Arcade halka parkuru. Tek bir Arcade sahnesi, bu veriden halkaları dizer → yeni bölüm = yeni asset.
-    /// Yarışlar (<see cref="RaceData"/>) bundan türer.
+    /// Yarışlar (<see cref="RaceData"/>) ve Dogfight görevleri (<see cref="DogfightData"/>) bundan türer.
     /// </summary>
     [CreateAssetMenu(fileName = "Course_", menuName = "UcakOyunu/Course Data", order = 3)]
     public class CourseData : ScriptableObject
@@ -53,6 +53,8 @@ namespace UcakOyunu.Modes
 
         public virtual GameModeType Mode => GameModeType.Arcade;
         public int GateCount => gates?.Count ?? 0;
+        /// <summary>Oynanacak içerik var mı.</summary>
+        public virtual bool IsPlayable => GateCount > 0;
         public Quaternion SpawnRotation => Quaternion.LookRotation(spawnForward.sqrMagnitude > 1e-6f ? spawnForward : Vector3.forward, Vector3.up);
 
         /// <summary>Başlangıçtan son halkaya kadar düz çizgi uzunluğu (m).</summary>

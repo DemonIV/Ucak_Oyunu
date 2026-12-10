@@ -11,7 +11,7 @@ using UnityEngine.InputSystem;
 namespace UcakOyunu.Modes
 {
     /// <summary>
-    /// Halkalı modların (Arcade, Yarış) ortak akışı: kurulum → geri sayım → uçuş → bitiş → sonuç,
+    /// Uçuş modlarının (Arcade, Yarış, Dogfight) ortak akışı: kurulum → geri sayım → uçuş → bitiş → sonuç,
     /// artı duraklatma, parkurdan çıkma uyarısı ve x2 coin. Kurallar alt sınıflarda.
     /// </summary>
     public abstract class CourseModeBase : MonoBehaviour
@@ -48,6 +48,7 @@ namespace UcakOyunu.Modes
         private Vector3 _previousPosition;
         private bool _paused;
 
+        protected PlayerFlightInput PlayerInput => playerInput;
         protected static ProgressionService Progression => GameServices.Progression;
         protected static GameConfig Config => GameServices.Config;
 
@@ -66,6 +67,7 @@ namespace UcakOyunu.Modes
         protected abstract string CountdownSubtitle { get; }
         /// <summary>Uçak parkurdan fazla uzaklaştı mı (uyarı → süre dolunca <see cref="Respawn"/>).</summary>
         protected abstract bool IsOffCourse(Vector3 position);
+        protected virtual string OffCourseWarning => "PARKURA DÖN!";
         /// <summary>Uçak ve HUD hazır; geri sayım başlamadan önce.</summary>
         protected abstract void OnPrepared();
         protected abstract void OnFlyingStarted();
@@ -91,9 +93,9 @@ namespace UcakOyunu.Modes
         {
             GameServices.EnsureInitialized();
             Course = ResolveCourse();
-            if (Course == null || Course.GateCount == 0)
+            if (Course == null || !Course.IsPlayable)
             {
-                Debug.LogError($"[{GetType().Name}] Oynanacak parkur yok (GameConfig'teki bölüm listesi boş).", this);
+                Debug.LogError($"[{GetType().Name}] Oynanacak bölüm yok (GameConfig'teki bölüm listesi boş).", this);
                 enabled = false;
                 return;
             }
@@ -234,7 +236,7 @@ namespace UcakOyunu.Modes
 
             _lostTimer += Time.deltaTime;
             int secondsLeft = Mathf.CeilToInt(lostTimeout - _lostTimer);
-            hud.ShowWarning($"PARKURA DÖN!  {Mathf.Max(0, secondsLeft)}");
+            hud.ShowWarning($"{OffCourseWarning}  {Mathf.Max(0, secondsLeft)}");
             if (_lostTimer >= lostTimeout) Respawn();
         }
 
@@ -246,6 +248,11 @@ namespace UcakOyunu.Modes
             _lostTimer = 0f;
             hud.HideWarning();
             if (cameraEffects != null) cameraEffects.SetTarget(Aircraft);
+        }
+
+        protected void ShakeCamera(float force)
+        {
+            if (cameraEffects != null) cameraEffects.Shake(force);
         }
 
         private void OnCrashed(Collision _)

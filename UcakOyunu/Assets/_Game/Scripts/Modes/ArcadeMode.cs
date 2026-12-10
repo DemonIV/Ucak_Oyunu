@@ -143,7 +143,7 @@ namespace UcakOyunu.Modes
             bool canRevive = _revivesUsed < Config.economy.revivesPerRun &&
                              GameServices.Ads.IsRewardedReady(AdPlacements.Revive);
             hud.SetControlsVisible(false);
-            crashPanel.Show(canRevive, _passed, Gates.Count);
+            crashPanel.Show(canRevive, $"Halka {_passed}/{Gates.Count}");
         }
 
         private void OnReviveClicked()

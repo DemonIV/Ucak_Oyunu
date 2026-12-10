@@ -35,3 +35,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 42c4370410f855c45952b70075238305, type: 2}
   - {fileID: 11400000, guid: 813381d140bfe404ba7bc488d1a7527a, type: 2}
   - {fileID: 11400000, guid: b225576f731164b42a865eeeeb98ec33, type: 2}
+  dogfightMissions:
+  - {fileID: 11400000, guid: 5322377bf76aa8342897a157e9811101, type: 2}
+  - {fileID: 11400000, guid: 1aeb2084adc96224eb03a3ef4118ef90, type: 2}
+  - {fileID: 11400000, guid: 418ff46584ee3744cb8a739c898d1bc8, type: 2}

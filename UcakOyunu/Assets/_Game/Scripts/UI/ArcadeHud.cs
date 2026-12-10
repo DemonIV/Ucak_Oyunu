@@ -6,7 +6,7 @@ using UnityEngine.UI;
 
 namespace UcakOyunu.UI
 {
-    /// <summary>Halkalı modların (Arcade, Yarış) uçuş HUD'u: süre, halka/tur sayacı, coin, geri sayım, mesajlar, ipuçları, halka göstergesi.</summary>
+    /// <summary>Uçuş modlarının ortak HUD'u: süre, halka/tur/dalga sayacı, coin, geri sayım, mesajlar, ipuçları, halka göstergesi.</summary>
     public sealed class ArcadeHud : MonoBehaviour
     {
         [SerializeField] private TMP_Text timeText;

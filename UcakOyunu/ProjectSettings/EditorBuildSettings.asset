@@ -18,6 +18,9 @@ EditorBuildSettings:
     path: Assets/_Game/Scenes/Race.unity
     guid: d2341429898102f4f9c59cca422529b2
   - enabled: 1
+    path: Assets/_Game/Scenes/Dogfight.unity
+    guid: f246f9efe200be64d8f7147f25368285
+  - enabled: 1
     path: Assets/_Game/Scenes/FlightTest.unity
     guid: 6c8c6e6fc43217845806fcbc2f9d7b98
   m_configObjects:

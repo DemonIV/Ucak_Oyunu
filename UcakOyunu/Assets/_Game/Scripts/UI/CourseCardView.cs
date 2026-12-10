@@ -51,14 +51,19 @@ namespace UcakOyunu.UI
 
         private static string InfoLine(CourseData course, bool unlocked, float bestTime)
         {
-            var race = course as RaceData;
-            if (!unlocked) return race != null ? "Önceki yarışta ilk 3'e gir" : "Önceki bölümü bitir";
-            if (bestTime > 0f)
+            string best = bestTime > 0f ? $" · En iyi {ArcadeHud.FormatTime(bestTime)}" : null;
+            switch (course)
             {
-                string size = race != null ? $"{race.laps} tur" : $"{course.GateCount} halka";
-                return $"{size} · En iyi {ArcadeHud.FormatTime(bestTime)}";
+                case RaceData race:
+                    if (!unlocked) return "Önceki yarışta ilk 3'e gir";
+                    return $"{race.laps} tur" + (best ?? $" · {race.RacerCount} uçak");
+                case DogfightData mission:
+                    if (!unlocked) return "Önceki görevi tamamla";
+                    return $"{mission.EnemyCount} düşman" + (best ?? $" · {mission.waves.Count} dalga");
+                default:
+                    if (!unlocked) return "Önceki bölümü bitir";
+                    return $"{course.GateCount} halka" + best;
             }
-            return race != null ? $"{race.laps} tur · {race.RacerCount} uçak" : $"{course.GateCount} halka";
         }
     }
 }

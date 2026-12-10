@@ -139,6 +139,59 @@ namespace UcakOyunu.EditorTools
         public static Sprite ArrowSprite() => ShapeSprite("T_Arrow.png",
             new[] { new Vector2(0f, 0.95f), new Vector2(0.8f, -0.7f), new Vector2(0f, -0.35f), new Vector2(-0.8f, -0.7f) });
 
+        /// <summary>Düz beyaz (dolan çubuklar; köşeli yuvarlak sprite dolarken bozuluyor).</summary>
+        public static Sprite WhiteSprite() => AlphaSprite("T_White.png", _ => 1f);
+
+        /// <summary>Boş halka (kilitlenme göstergesi, nişan noktası).</summary>
+        public static Sprite RingSprite() => AlphaSprite("T_Ring.png", p => Band(p.magnitude, 0.88f, 0.07f));
+
+        /// <summary>Hedef çerçevesi: dört köşe ayraç.</summary>
+        public static Sprite BracketSprite() => AlphaSprite("T_Bracket.png", p =>
+        {
+            float x = Mathf.Abs(p.x), y = Mathf.Abs(p.y);
+            bool corner = x > 0.5f && y > 0.5f;
+            return corner ? Band(Mathf.Max(x, y), 0.88f, 0.07f) : 0f;
+        });
+
+        /// <summary>Nişangâh: dört kısa çizgi ve orta nokta.</summary>
+        public static Sprite CrosshairSprite() => AlphaSprite("T_Crosshair.png", p =>
+        {
+            float x = Mathf.Abs(p.x), y = Mathf.Abs(p.y);
+            float along = Mathf.Max(x, y), across = Mathf.Min(x, y);
+            return p.magnitude < 0.07f || (across < 0.035f && along > 0.45f && along < 0.92f) ? 1f : 0f;
+        });
+
+        /// <summary>Yumuşak nokta (parçacıklar).</summary>
+        public static Sprite SoftCircleSprite() => AlphaSprite("T_SoftCircle.png", p =>
+        {
+            float t = Mathf.Clamp01(1f - p.magnitude);
+            return t * t * (3f - 2f * t);
+        });
+
+        /// <summary>Kenarları dolu, ortası boş (hasar kızarması).</summary>
+        public static Sprite VignetteSprite() => AlphaSprite("T_Vignette.png", p =>
+        {
+            float t = Mathf.InverseLerp(0.55f, 1.25f, p.magnitude);
+            return t * t * (3f - 2f * t);
+        });
+
+        private static float Band(float value, float center, float halfWidth) => Mathf.Abs(value - center) <= halfWidth ? 1f : 0f;
+
+        /// <summary>Parçacıklar için yumuşak, vertex renkli şeffaf malzeme.</summary>
+        public static Material ParticleMaterial()
+        {
+            AircraftDataSetup.EnsureFolder(MaterialFolder);
+            string path = $"{MaterialFolder}/M_Particle.mat";
+            var mat = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (mat != null) return mat;
+
+            Shader shader = Shader.Find("Sprites/Default");
+            if (shader == null) throw new System.InvalidOperationException("Sprites/Default shader bulunamadı.");
+            mat = new Material(shader) { mainTexture = SoftCircleSprite().texture };
+            AssetDatabase.CreateAsset(mat, path);
+            return mat;
+        }
+
         private static bool InsidePolygon(Vector2[] polygon, Vector2 p)
         {
             bool inside = false;
@@ -151,8 +204,11 @@ namespace UcakOyunu.EditorTools
             return inside;
         }
 
-        /// <summary>-1..1 alanındaki çokgenden 4x4 örneklemeyle yumuşatılmış beyaz sprite üretir.</summary>
-        private static Sprite ShapeSprite(string fileName, Vector2[] polygon)
+        private static Sprite ShapeSprite(string fileName, Vector2[] polygon) =>
+            AlphaSprite(fileName, p => InsidePolygon(polygon, p) ? 1f : 0f);
+
+        /// <summary>-1..1 alanındaki saydamlık fonksiyonundan 4x4 örneklemeyle yumuşatılmış beyaz sprite üretir.</summary>
+        private static Sprite AlphaSprite(string fileName, System.Func<Vector2, float> alpha)
         {
             AircraftDataSetup.EnsureFolder(TextureFolder);
             string path = $"{TextureFolder}/{fileName}";
@@ -166,15 +222,15 @@ namespace UcakOyunu.EditorTools
             for (int y = 0; y < size; y++)
             for (int x = 0; x < size; x++)
             {
-                int hits = 0;
+                float sum = 0f;
                 for (int sy = 0; sy < samples; sy++)
                 for (int sx = 0; sx < samples; sx++)
                 {
                     float u = (x + (sx + 0.5f) / samples) / size * 2f - 1f;
                     float v = (y + (sy + 0.5f) / samples) / size * 2f - 1f;
-                    if (InsidePolygon(polygon, new Vector2(u, v))) hits++;
+                    sum += alpha(new Vector2(u, v));
                 }
-                pixels[y * size + x] = new Color(1f, 1f, 1f, hits / (float)(samples * samples));
+                pixels[y * size + x] = new Color(1f, 1f, 1f, sum / (samples * samples));
             }
             tex.SetPixels(pixels);
             tex.Apply();

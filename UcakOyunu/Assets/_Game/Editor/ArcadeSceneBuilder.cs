@@ -65,7 +65,7 @@ namespace UcakOyunu.EditorTools
             Debug.Log($"[UcakOyunu] Arcade sahnesi hazır: {ScenePath}");
         }
 
-        // ---------------- Yarış sahnesiyle ortak parçalar ----------------
+        // ---------------- Yarış ve Dogfight sahneleriyle ortak parçalar ----------------
 
         internal static void SetGateMaterials(CourseModeBase mode)
         {
@@ -179,7 +179,7 @@ namespace UcakOyunu.EditorTools
             return menu;
         }
 
-        private static CrashPanel CreateCrashPanel(Transform canvas)
+        internal static CrashPanel CreateCrashPanel(Transform canvas)
         {
             var box = MenuPanels.Modal(canvas, "CrashPanel", new Vector2(1000f, 580f), out var owner, out var root);
             var title = MenuPanels.Title(box, "DÜŞTÜN!", 96f, -30f);

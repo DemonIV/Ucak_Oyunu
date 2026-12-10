@@ -174,7 +174,9 @@ namespace UcakOyunu.EditorTools
             Color background, Color fill, Vector2? pivot = null)
         {
             var bg = Image(parent, name, background, anchor, position, size, Rounded, pivot);
-            var fillImage = Image(bg.transform, "Fill", fill, MiddleLeft, Vector2.zero, size, Rounded, MiddleLeft);
+            const float border = 3f;
+            var fillImage = Image(bg.transform, "Fill", fill, MiddleLeft, new Vector2(border, 0f), size - Vector2.one * (border * 2f),
+                EditorAssetUtil.WhiteSprite(), MiddleLeft);
             fillImage.type = UnityEngine.UI.Image.Type.Filled;
             fillImage.fillMethod = UnityEngine.UI.Image.FillMethod.Horizontal;
             fillImage.fillOrigin = 0;
