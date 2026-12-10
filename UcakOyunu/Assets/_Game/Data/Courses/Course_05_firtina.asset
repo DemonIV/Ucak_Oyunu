@@ -1,0 +1,84 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 18b9576b1f8e68f4dae7cb3681eb2184, type: 3}
+  m_Name: Course_05_firtina
+  m_EditorClassIdentifier: UcakOyunu.Runtime::UcakOyunu.Modes.CourseData
+  id: firtina
+  displayName: "F\u0131rt\u0131na Rotas\u0131"
+  description: "En uzun ve en zor parkur. H\u0131zl\u0131 bir u\xE7ak iste!"
+  order: 5
+  isTutorial: 0
+  spawnPosition: {x: 0, y: 180, z: 2200}
+  spawnForward: {x: -0.00000008742278, y: 0, z: -1}
+  gates:
+  - position: {x: -0.000029505187, y: 180, z: 1862.5}
+    forward: {x: -0.14700061, y: 0.03790821, z: -0.9884097}
+    radius: 18
+  - position: {x: -81.27262, y: 221.91682, z: 1653.5353}
+    forward: {x: -0.25020412, y: 0.024497679, z: -0.96788317}
+    radius: 18
+  - position: {x: -110.35701, y: 201.61028, z: 1435.5979}
+    forward: {x: -0.14771098, y: -0.1014912, z: -0.9838094}
+    radius: 18
+  - position: {x: -145.67009, y: 133.42271, z: 1224.6245}
+    forward: {x: -0.014458365, y: -0.0866419, z: -0.9961346}
+    radius: 18
+  - position: {x: -116.50206, y: 127.96172, z: 1012.2238}
+    forward: {x: 0.022248253, y: -0.077174105, z: -0.99676937}
+    radius: 18
+  - position: {x: -135.6591, y: 63.971073, z: 776.1109}
+    forward: {x: -0.18026868, y: -0.07099489, z: -0.9810519}
+    radius: 18
+  - position: {x: -202.78552, y: 60, z: 542.6549}
+    forward: {x: -0.38344806, y: -0.0014849647, z: -0.9235613}
+    radius: 18
+  - position: {x: -321.4904, y: 62.53175, z: 328.52338}
+    forward: {x: -0.6223746, y: 0.008089947, z: -0.78267777}
+    radius: 18
+  - position: {x: -493.85815, y: 67.567024, z: 176.61156}
+    forward: {x: -0.8877711, y: 0.0381228, z: -0.45870376}
+    radius: 18
+  - position: {x: -725.6881, y: 97.24599, z: 119.67786}
+    forward: {x: -0.9932819, y: 0.0952532, z: 0.0657112}
+    radius: 18
+  - position: {x: -962.5103, y: 157.45212, z: 207.61554}
+    forward: {x: -0.95907325, y: 0.08366577, z: 0.2705153}
+    radius: 18
+  - position: {x: -1208.7372, y: 181.52458, z: 255.92621}
+    forward: {x: -0.9458172, y: 0.08995636, z: 0.3119899}
+    radius: 18
+  - position: {x: -1403.801, y: 241.39415, z: 353.18094}
+    forward: {x: -0.8663876, y: 0.122852646, z: 0.48402458}
+    radius: 18
+  - position: {x: -1588.7617, y: 289.29855, z: 468.23444}
+    forward: {x: -0.85883284, y: 0.12774637, z: 0.49607155}
+    radius: 18
+  - position: {x: -1802.4918, y: 360, z: 583.46924}
+    forward: {x: -0.7761479, y: 0.05736208, z: 0.6279363}
+    radius: 18
+  - position: {x: -1959.2175, y: 344.05646, z: 767.9488}
+    forward: {x: -0.32493174, y: -0.0022971218, z: 0.9457347}
+    radius: 18
+  - position: {x: -1941.3491, y: 358.03668, z: 987.6223}
+    forward: {x: 0.48784477, y: 0.017865779, z: 0.8727476}
+    radius: 18
+  - position: {x: -1741.5396, y: 360, z: 1157.3717}
+    forward: {x: 0.9486854, y: -0.021231398, z: 0.31550783}
+    radius: 18
+  - position: {x: -1491.976, y: 337.9229, z: 1137.072}
+    forward: {x: 0.9374958, y: 0, z: -0.3479966}
+    radius: 18
+  - position: {x: -1322.9808, y: 360, z: 1002.00354}
+    forward: {x: 0.7801416, y: 0.050957847, z: -0.6235242}
+    radius: 18
+  threeStarTime: 59
+  twoStarTime: 75

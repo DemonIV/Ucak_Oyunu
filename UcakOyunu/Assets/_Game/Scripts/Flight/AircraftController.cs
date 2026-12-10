@@ -219,6 +219,7 @@ namespace UcakOyunu.Flight
         {
             if (IsCrashed) return;
             IsCrashed = true;
+            _speed = 0f; // HUD hız göstergesi kaza anında sıfırlanır
             if (_boosting)
             {
                 _boosting = false;

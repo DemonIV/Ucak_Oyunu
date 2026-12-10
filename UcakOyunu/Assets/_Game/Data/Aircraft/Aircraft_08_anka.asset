@@ -27,7 +27,7 @@ MonoBehaviour:
   coinPrice: 0
   requiredPlayerLevel: 1
   iapProductId: ucak_anka
-  modelPrefab: {fileID: 0}
+  modelPrefab: {fileID: 8171834204480839758, guid: 253f37ba747da6a4c919955e19f07e1b, type: 3}
   icon: {fileID: 0}
   upgradeBaseCost: 2200
   maxUpgradeLevel: 5

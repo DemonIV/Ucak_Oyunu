@@ -1,0 +1,60 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 18b9576b1f8e68f4dae7cb3681eb2184, type: 3}
+  m_Name: Course_02_yilan
+  m_EditorClassIdentifier: UcakOyunu.Runtime::UcakOyunu.Modes.CourseData
+  id: yilan
+  displayName: "Y\u0131lan Yolu"
+  description: "Sa\u011Fa, sola, sa\u011Fa... Yatarak d\xF6n!"
+  order: 2
+  isTutorial: 0
+  spawnPosition: {x: 1800, y: 150, z: -2000}
+  spawnForward: {x: -0.34202012, y: 0, z: 0.9396926}
+  gates:
+  - position: {x: 1574.2244, y: 150, z: -1749.1382}
+    forward: {x: -0.6688861, y: 0.015327024, z: 0.74320686}
+    radius: 24
+  - position: {x: 1408.122, y: 167.95918, z: -1564.58}
+    forward: {x: -0.66873246, y: 0.02635323, z: 0.7430359}
+    radius: 24
+  - position: {x: 1241.2084, y: 176.24681, z: -1379.1205}
+    forward: {x: -0.8094464, y: 0.026096033, z: 0.5866136}
+    radius: 24
+  - position: {x: 996.8539, y: 194.47722, z: -1266.53}
+    forward: {x: -0.7780943, y: 0.015032516, z: 0.6279676}
+    radius: 24
+  - position: {x: 865.22894, y: 190.7744, z: -1075.6831}
+    forward: {x: -0.7439847, y: -0.027045362, z: 0.66764915}
+    radius: 24
+  - position: {x: 653.70654, y: 169.529, z: -958.5909}
+    forward: {x: -0.7429439, y: -0.035574764, z: 0.66840774}
+    radius: 24
+  - position: {x: 511.35425, y: 156.88487, z: -757.31104}
+    forward: {x: -0.73257977, y: 0.005824137, z: 0.6806563}
+    radius: 24
+  - position: {x: 311.80203, y: 174.96541, z: -640.91974}
+    forward: {x: -0.7106796, y: -0.0061189677, z: 0.7034892}
+    radius: 24
+  - position: {x: 169.31456, y: 150.99493, z: -418.73203}
+    forward: {x: -0.7477033, y: -0.014252755, z: 0.66388}
+    radius: 24
+  - position: {x: -46.337967, y: 161.31165, z: -322.93}
+    forward: {x: -0.74858105, y: 0.016772637, z: 0.6628311}
+    radius: 24
+  - position: {x: -190.20218, y: 167.10553, z: -100.39792}
+    forward: {x: -0.7327353, y: 0.008266214, z: 0.68046355}
+    radius: 24
+  - position: {x: -408.04962, y: 169.47281, z: 12.977966}
+    forward: {x: -0.88704777, y: 0.004819633, z: 0.46165252}
+    radius: 24
+  threeStarTime: 47
+  twoStarTime: 60

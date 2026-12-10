@@ -27,7 +27,7 @@ MonoBehaviour:
   coinPrice: 80000
   requiredPlayerLevel: 10
   iapProductId: 
-  modelPrefab: {fileID: 0}
+  modelPrefab: {fileID: 6981727474967206200, guid: dd2f2eee622d23f40bd902321973370f, type: 3}
   icon: {fileID: 0}
   upgradeBaseCost: 1300
   maxUpgradeLevel: 5

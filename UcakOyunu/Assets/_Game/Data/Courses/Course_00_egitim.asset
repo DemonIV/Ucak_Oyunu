@@ -1,0 +1,36 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 18b9576b1f8e68f4dae7cb3681eb2184, type: 3}
+  m_Name: Course_00_egitim
+  m_EditorClassIdentifier: UcakOyunu.Runtime::UcakOyunu.Modes.CourseData
+  id: egitim
+  displayName: "E\u011Fitim U\xE7u\u015Fu"
+  description: "Halkalardan ge\xE7meyi \xF6\u011Fren."
+  order: 0
+  isTutorial: 1
+  spawnPosition: {x: 0, y: 130, z: -2200}
+  spawnForward: {x: 0, y: 0, z: 1}
+  gates:
+  - position: {x: 0, y: 130, z: -1787.5}
+    forward: {x: -0.011698785, y: 0.0037213836, z: 0.99992466}
+    radius: 30
+  - position: {x: -8.640475, y: 135.49707, z: -1461.4768}
+    forward: {x: -0.080518246, y: 0.00883012, z: 0.99671406}
+    radius: 30
+  - position: {x: -51.223896, y: 141.23505, z: -1153.413}
+    forward: {x: -0.20906454, y: 0.013765582, z: 0.97780496}
+    radius: 30
+  - position: {x: -142.03372, y: 153.06328, z: -837.59015}
+    forward: {x: -0.27629295, y: 0.01799396, z: 0.960905}
+    radius: 30
+  threeStarTime: 28
+  twoStarTime: 35

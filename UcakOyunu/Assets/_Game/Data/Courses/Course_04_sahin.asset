@@ -1,0 +1,72 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 18b9576b1f8e68f4dae7cb3681eb2184, type: 3}
+  m_Name: Course_04_sahin
+  m_EditorClassIdentifier: UcakOyunu.Runtime::UcakOyunu.Modes.CourseData
+  id: sahin
+  displayName: "\u015Eahin Dal\u0131\u015F\u0131"
+  description: "Keskin d\xF6n\xFC\u015Fler, k\xFC\xE7\xFCk halkalar."
+  order: 4
+  isTutorial: 0
+  spawnPosition: {x: 2000, y: 170, z: 600}
+  spawnForward: {x: -1, y: 0, z: -0.00000004371139}
+  gates:
+  - position: {x: 1664.7607, y: 170, z: 499.42822}
+    forward: {x: -0.9271052, y: -0.010163121, z: -0.3746635}
+    radius: 20
+  - position: {x: 1431.2549, y: 157.5306, z: 370.15765}
+    forward: {x: -0.8439055, y: -0.061722815, z: -0.5329294}
+    radius: 20
+  - position: {x: 1242.121, y: 108.17669, z: 232.52965}
+    forward: {x: -0.8535466, y: -0.08327165, z: -0.51431894}
+    radius: 20
+  - position: {x: 1042.5781, y: 81.692314, z: 135.95392}
+    forward: {x: -0.81522244, y: -0.049289174, z: -0.57704675}
+    radius: 20
+  - position: {x: 843.7098, y: 60, z: -49.481567}
+    forward: {x: -0.749777, y: 0.00061362924, z: -0.6616903}
+    radius: 20
+  - position: {x: 673.81244, y: 82.29592, z: -189.48775}
+    forward: {x: -0.87324595, y: 0.04168221, z: -0.48549363}
+    radius: 20
+  - position: {x: 449.349, y: 97.64765, z: -268.73212}
+    forward: {x: -0.89353967, y: 0.029491954, z: -0.44801462}
+    radius: 20
+  - position: {x: 264.4776, y: 109.316734, z: -394.7254}
+    forward: {x: -0.7560779, y: 0.065150686, z: -0.65123093}
+    radius: 20
+  - position: {x: 87.378235, y: 160.02917, z: -580.5076}
+    forward: {x: -0.720254, y: 0.08918197, z: -0.687954}
+    radius: 20
+  - position: {x: -94.05527, y: 198.10393, z: -737.17975}
+    forward: {x: -0.70406497, y: -0.01243846, z: -0.7100266}
+    radius: 20
+  - position: {x: -262.11584, y: 147.6804, z: -932.96106}
+    forward: {x: -0.45056456, y: -0.0032403586, z: -0.892738}
+    radius: 20
+  - position: {x: -326.83762, y: 194.75569, z: -1198.4092}
+    forward: {x: -0.065329194, y: 0.11065509, z: -0.9917094}
+    radius: 20
+  - position: {x: -295.74734, y: 261.611, z: -1443.4935}
+    forward: {x: 0.27651626, y: 0.012685356, z: -0.9609255}
+    radius: 20
+  - position: {x: -197.08496, y: 206.66066, z: -1649.3145}
+    forward: {x: 0.31091234, y: 0.0017701295, z: -0.95043695}
+    radius: 20
+  - position: {x: -145.25368, y: 263.32462, z: -1903.542}
+    forward: {x: 0.23816547, y: 0.09694344, z: -0.9663743}
+    radius: 20
+  - position: {x: -81.82124, y: 300.4951, z: -2117.0056}
+    forward: {x: 0.28386077, y: 0.08316911, z: -0.9552518}
+    radius: 20
+  threeStarTime: 53
+  twoStarTime: 67

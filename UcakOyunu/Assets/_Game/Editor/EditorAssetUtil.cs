@@ -109,6 +109,88 @@ namespace UcakOyunu.EditorTools
             return AssetDatabase.LoadAssetAtPath<Texture2D>(path);
         }
 
+        /// <summary>Halka mesh'ini asset olarak kaydeder (sahneye kaydedilen objeler için; çalışma anında RingMesh.Shared kullanılır).</summary>
+        public static Mesh RingMeshAsset()
+        {
+            const string folder = "Assets/_Game/Art/Meshes";
+            AircraftDataSetup.EnsureFolder(folder);
+            string path = $"{folder}/RingMesh.asset";
+            var mesh = AssetDatabase.LoadAssetAtPath<Mesh>(path);
+            if (mesh != null) return mesh;
+            mesh = Modes.RingMesh.Build(1f, 0.07f, 48, 10);
+            AssetDatabase.CreateAsset(mesh, path);
+            return mesh;
+        }
+
+        /// <summary>Beş köşeli yıldız sprite'ı (yumuşatılmış kenarlı) üretir.</summary>
+        public static Sprite StarSprite()
+        {
+            var polygon = new Vector2[10];
+            for (int i = 0; i < 10; i++)
+            {
+                float angle = Mathf.PI * 0.5f + i * Mathf.PI / 5f;
+                float radius = i % 2 == 0 ? 0.96f : 0.42f;
+                polygon[i] = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle) - 0.06f) * radius;
+            }
+            return ShapeSprite("T_Star.png", polygon);
+        }
+
+        /// <summary>Yukarıyı gösteren üçgen ok sprite'ı.</summary>
+        public static Sprite ArrowSprite() => ShapeSprite("T_Arrow.png",
+            new[] { new Vector2(0f, 0.95f), new Vector2(0.8f, -0.7f), new Vector2(0f, -0.35f), new Vector2(-0.8f, -0.7f) });
+
+        private static bool InsidePolygon(Vector2[] polygon, Vector2 p)
+        {
+            bool inside = false;
+            for (int i = 0, j = polygon.Length - 1; i < polygon.Length; j = i++)
+            {
+                Vector2 a = polygon[i], b = polygon[j];
+                if ((a.y > p.y) != (b.y > p.y) && p.x < (b.x - a.x) * (p.y - a.y) / (b.y - a.y) + a.x)
+                    inside = !inside;
+            }
+            return inside;
+        }
+
+        /// <summary>-1..1 alanındaki çokgenden 4x4 örneklemeyle yumuşatılmış beyaz sprite üretir.</summary>
+        private static Sprite ShapeSprite(string fileName, Vector2[] polygon)
+        {
+            AircraftDataSetup.EnsureFolder(TextureFolder);
+            string path = $"{TextureFolder}/{fileName}";
+            var existing = AssetDatabase.LoadAssetAtPath<Sprite>(path);
+            if (existing != null) return existing;
+
+            const int size = 128;
+            const int samples = 4;
+            var tex = new Texture2D(size, size, TextureFormat.RGBA32, false);
+            var pixels = new Color[size * size];
+            for (int y = 0; y < size; y++)
+            for (int x = 0; x < size; x++)
+            {
+                int hits = 0;
+                for (int sy = 0; sy < samples; sy++)
+                for (int sx = 0; sx < samples; sx++)
+                {
+                    float u = (x + (sx + 0.5f) / samples) / size * 2f - 1f;
+                    float v = (y + (sy + 0.5f) / samples) / size * 2f - 1f;
+                    if (InsidePolygon(polygon, new Vector2(u, v))) hits++;
+                }
+                pixels[y * size + x] = new Color(1f, 1f, 1f, hits / (float)(samples * samples));
+            }
+            tex.SetPixels(pixels);
+            tex.Apply();
+            System.IO.File.WriteAllBytes(path, tex.EncodeToPNG());
+            Object.DestroyImmediate(tex);
+            AssetDatabase.ImportAsset(path);
+
+            var importer = (TextureImporter)AssetImporter.GetAtPath(path);
+            importer.textureType = TextureImporterType.Sprite;
+            importer.spriteImportMode = SpriteImportMode.Single;
+            importer.alphaIsTransparency = true;
+            importer.mipmapEnabled = false;
+            importer.SaveAndReimport();
+            return AssetDatabase.LoadAssetAtPath<Sprite>(path);
+        }
+
         /// <summary>Primitif oluşturur ve çarpıştırıcısını kaldırır (görsel parça).</summary>
         public static GameObject VisualPrimitive(PrimitiveType type, string name, Transform parent, Vector3 localPos,
             Vector3 localScale, Material material, Vector3? localEuler = null)

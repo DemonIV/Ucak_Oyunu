@@ -122,7 +122,7 @@ namespace UcakOyunu.Data
             return 1f - highSpeedManeuverPenalty * t * t;
         }
 
-        /// <summary>m/s → ekranda gösterilecek km/s.</summary>
+        /// <summary>m/s → ekranda gösterilecek km/sa.</summary>
         public int ToDisplaySpeed(float metersPerSecond) =>
             Mathf.RoundToInt(metersPerSecond * 3.6f * speedDisplayMultiplier);
     }

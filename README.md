@@ -6,6 +6,15 @@ Arcade tarzı bir mobil uçak oyunu. Pervanelilerden jetlere 8 uçak var ve her 
 - **Model adayları ve lisans kuralları:** [docs/model-shortlist.md](docs/model-shortlist.md)
 - **Lisans kaydı:** [UcakOyunu/Assets/ThirdParty/LICENSES.md](UcakOyunu/Assets/ThirdParty/LICENSES.md)
 
+## Durum
+| Faz | İçerik | Durum |
+|---|---|---|
+| 0 | Kurulum (URP, Input System, Cinemachine, Android) | ✅ |
+| 2 | Uçuş çekirdeği: statlar, joystick + tilt, kamera | ✅ |
+| 3 | Arcade parkur (eğitim + 5 bölüm), sonuç ekranı, coin/XP/kayıt, Hangar (garaj, yükseltme), test reklamı | ✅ |
+| 1 | Gerçek uçak modelleri (şimdilik yer tutucu modeller) | ⏳ |
+| 4+ | Hava Yarışı, LevelPlay + IAP, Dogfight, Serbest Uçuş | ⏳ |
+
 ## Klasörler
 ```
 mobil-oyun/
@@ -13,22 +22,38 @@ mobil-oyun/
   art-source/           Blender kaynak dosyaları (_downloads/ git'e girmez)
   UcakOyunu/            Unity projesi (Unity 6000.3.17f1 LTS, URP, Android)
     Assets/_Game/
-      Data/             FlightTuning + 8 uçağın AircraftData asset'leri
-      Scripts/          Runtime kodu (Core, Data, Flight, UI)
+      Data/             FlightTuning, EconomyConfig, 8 AircraftData, Courses/ (6 parkur)
+      Resources/        GameConfig (oyunun tüm verisine tek giriş noktası)
+      Scripts/
+        Core/           GameServices, ServicesHost, SceneFlow, BootLoader
+        Flight/         Uçuş fiziği, girdi, kamera, AircraftFactory
+        Meta/           PlayerProfile, SaveService, ProgressionService, EconomyConfig
+        Modes/          ArcadeMode, CourseData, RingGate
+        Monetization/   IAdService + FakeAdService (editörde test reklamı)
+        UI/             HUD'lar, Hangar, sonuç/kaza/duraklatma/ayar panelleri
       Editor/           Kurulum araçları (Tools > UcakOyunu menüsü)
-      Tests/EditMode/   Denge testleri
-      Scenes/           FlightTest.unity
+      Tests/EditMode/   Denge, ilerleme ve kayıt testleri
+      Scenes/           Boot → Hangar → Arcade (+ FlightTest)
 ```
 
 ## Hızlı başlangıç
 1. Unity Hub ile `UcakOyunu/` klasörünü **6000.3.17f1** sürümüyle aç.
-2. `Assets/_Game/Scenes/FlightTest.unity` sahnesini aç ve **Play**'e bas.
+2. `Assets/_Game/Scenes/Boot.unity` sahnesini aç ve **Play**'e bas.
+   - İlk açılışta doğrudan **eğitim uçuşu** başlar (4 halka). Bitince Hangar açılır.
+   - Hangar'da **UÇ** → bölüm seç. Uçakları ◄ ► ile gez, statları **YÜKSELT** ile geliştir.
 3. Kontroller:
-   - Editörde: **WASD/ok tuşları** yön, **Q/E** dümen, **Shift** boost, **Space** fren, **1-8** uçak seçimi, **R** yeniden başlatma, **T** joystick ↔ tilt geçişi.
-   - Telefonda: soldaki sanal joystick, sağdaki BOOST ve FREN düğmeleri. Tilt seçilirse telefonu eğerek uçarsın.
-4. Sahneyi baştan kurmak için: **Tools > UcakOyunu > Tüm Kurulumu Çalıştır**.
+   - Editörde: **WASD/ok tuşları** yön, **Q/E** dümen, **Shift** boost, **Space** fren, **Esc** duraklat. Hangar'da **←/→** uçak değiştirir.
+   - Telefonda: soldaki sanal joystick, sağdaki BOOST ve FREN düğmeleri. Ayarlar'dan tilt seçilirse telefonu eğerek uçarsın.
+4. Sadece uçuş denemek için: `FlightTest.unity` (**1-8** uçak seçimi, **R** yeniden başlat, **T** joystick ↔ tilt).
+5. Her şeyi baştan kurmak için: **Tools > UcakOyunu > Tüm Kurulumu Çalıştır**. Sadece sahneler için: **Tools > UcakOyunu > 6. Tüm Sahneleri Kur**.
+
+## Kayıt ve sıfırlama
+- Profil `Application.persistentDataPath/profile.json` dosyasında tutulur (SHA-256 imzalı, bir önceki sürüm `.bak` olarak yedeklenir). Elle değiştirilen dosya reddedilir ve yedekten dönülür.
+- Oyunda sıfırlamak için: Hangar → **≡** (Ayarlar) → **İLERLEMEYİ SIFIRLA** (3 sn içinde iki kez dokun).
 
 ## Denge ayarı
 - Bir uçağın statları ve fiyatı: `Assets/_Game/Data/Aircraft/Aircraft_XX_*.asset`
 - Statların fiziğe nasıl çevrildiği (hız, dönüş ve boost aralıkları): `Assets/_Game/Data/FlightTuning.asset`
-- Testler: **Window > General > Test Runner > EditMode**
+- Ödüller, XP eğrisi, mod açılış seviyeleri, günlük reklam limiti: `Assets/_Game/Data/EconomyConfig.asset`
+- Parkurlar (halka konumları, yıldız süreleri): `Assets/_Game/Data/Courses/`. **Tools > UcakOyunu > 5. Ekonomi, Parkurlar ve GameConfig** parkurları sabit tohumla yeniden üretir.
+- Testler: **Window > General > Test Runner > EditMode** (23 test)

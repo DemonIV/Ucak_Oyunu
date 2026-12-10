@@ -115,6 +115,23 @@ Arcade ve Yarış aynı halka/checkpoint/parkur altyapısını paylaşır → ö
   - **Başlangıç Paketi** (tek seferlik, 3. oturumda teklif): coin + Doğan
 - Bütün fiyat/ödül sayıları **Remote Config**'den gelir → soft launch verisine göre ayarlanır.
 
+### 5.1 Faz 3'te uygulanan değerler (`Data/EconomyConfig.asset`)
+| Kalem | Değer |
+|---|---|
+| Halka başına coin | 3 (bitirilemeyen koşuda yarısı) |
+| Yıldız bonusu (0/1/2/3★) | 0 / 10 / 20 / 35 |
+| İlk bitirme bonusu | 60 (yalnızca bir kez) |
+| Eğitim ödülü | 200 |
+| XP | koşu 15 + yıldız başına 10 + ilk bitirme 25 |
+| Seviye eğrisi | 100 + 60 × (seviye − 1) XP, en fazla 50. seviye |
+| Ödüllü reklam: bedava coin | 100, günde 3 |
+| Reklamla devam | koşu başına 1 (eğitimde bedava ve otomatik) |
+| Mod açılış seviyeleri | Yarış 3, Dogfight 6, Serbest Uçuş 10 |
+
+**Yıldız kuralı:** 0★ = bitirilemedi ya da halkaların %50'sinden azı geçildi; 1★ = bitirdi ve en az %50; 2★ = en az %90 ve süre ≤ 2★ süresi; 3★ = tüm halkalar ve süre ≤ 3★ süresi.
+
+**Arcade parkurları** (sabit tohumla üretilir, `Data/Courses/`): Eğitim Uçuşu (4 halka), Isınma Turu (10), Yılan Yolu (12), Rüzgâr Koridoru (14), Şahin Dalışı (16), Fırtına Rotası (20). Bir bölüm, önceki bitirilince açılır. Eğitimde halka "kaçırılamaz": oyuncu yönlendirmeyi öğrenmeden bitiremez.
+
 ---
 
 ## 6. Reklam Yerleşimi (akışı bozmadan)

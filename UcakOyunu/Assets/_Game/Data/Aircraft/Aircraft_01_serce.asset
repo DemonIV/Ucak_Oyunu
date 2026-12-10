@@ -28,7 +28,7 @@ MonoBehaviour:
   coinPrice: 0
   requiredPlayerLevel: 1
   iapProductId: 
-  modelPrefab: {fileID: 0}
+  modelPrefab: {fileID: 7089094588655519934, guid: c776c69a33872914ab4fd599e0aa5e2c, type: 3}
   icon: {fileID: 0}
   upgradeBaseCost: 25
   maxUpgradeLevel: 5

@@ -1,0 +1,73 @@
+using System.Collections.Generic;
+using UcakOyunu.Data;
+using UcakOyunu.Modes;
+using UnityEngine;
+
+namespace UcakOyunu.Meta
+{
+    /// <summary>Bir koşunun ham sonucu (ödül hesaplanmadan önce).</summary>
+    public readonly struct RunResult
+    {
+        public readonly int gatesPassed;
+        public readonly int totalGates;
+        public readonly float time;
+        /// <summary>Parkur sonuna ulaşıldı mı (düşüp bırakınca false).</summary>
+        public readonly bool finished;
+        public readonly int stars;
+
+        public RunResult(int gatesPassed, int totalGates, float time, bool finished, int stars)
+        {
+            this.gatesPassed = gatesPassed;
+            this.totalGates = totalGates;
+            this.time = time;
+            this.finished = finished;
+            this.stars = stars;
+        }
+
+        public float GateRatio => totalGates > 0 ? (float)gatesPassed / totalGates : 0f;
+    }
+
+    /// <summary>Koşu sonunda verilen ödüllerin dökümü (sonuç ekranı bunu gösterir).</summary>
+    public sealed class RunRewards
+    {
+        public string courseId;
+        public RunResult result;
+        public int gateCoins;
+        public int starCoins;
+        public int firstClearCoins;
+        public int TotalCoins => gateCoins + starCoins + firstClearCoins;
+        public int xp;
+        public bool firstClear;
+        public bool newBestTime;
+        public int previousBestStars;
+        public int levelBefore;
+        public int levelAfter;
+        public bool doubled;
+        public readonly List<GameModeType> unlockedModes = new List<GameModeType>();
+        public readonly List<AircraftData> unlockedAircraft = new List<AircraftData>();
+
+        public bool LeveledUp => levelAfter > levelBefore;
+    }
+
+    public static class StarRating
+    {
+        public const float TwoStarGateRatio = 0.9f;
+        public const float OneStarGateRatio = 0.5f;
+
+        /// <summary>
+        /// 0 = bitirilemedi ya da halkaların yarısından azı; 1 = bitirdi; 2 = %90 halka + iki yıldız süresi;
+        /// 3 = tüm halkalar + üç yıldız süresi.
+        /// </summary>
+        public static int Evaluate(CourseData course, int gatesPassed, int totalGates, float time, bool finished)
+        {
+            if (!finished || totalGates <= 0) return 0;
+            float ratio = (float)gatesPassed / totalGates;
+            if (ratio < OneStarGateRatio) return 0;
+
+            int stars = 1;
+            if (ratio >= TwoStarGateRatio && time <= course.twoStarTime) stars = 2;
+            if (gatesPassed >= totalGates && time <= course.threeStarTime) stars = 3;
+            return stars;
+        }
+    }
+}

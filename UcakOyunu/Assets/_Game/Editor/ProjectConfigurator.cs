@@ -43,10 +43,31 @@ namespace UcakOyunu.EditorTools
         [MenuItem("Tools/UcakOyunu/Tüm Kurulumu Çalıştır")]
         public static void RunAll()
         {
+            FlightTestSceneBuilder.ImportTmpEssentials();
             AircraftDataSetup.CreateAll();
             PlaceholderPlaneBuilder.Build();
+            MetaSetup.CreateAll();
             Apply();
+            BuildAllScenes();
+        }
+
+        [MenuItem("Tools/UcakOyunu/6. Tüm Sahneleri Kur")]
+        public static void BuildAllScenes()
+        {
             FlightTestSceneBuilder.Build();
+            ArcadeSceneBuilder.Build();
+            HangarSceneBuilder.Build();
+            HangarSceneBuilder.BuildBoot();
+
+            // Boot ilk sahne olmalı; FlightTest geliştirme için listede ama sona.
+            EditorBuildSettings.scenes = new[]
+            {
+                new EditorBuildSettingsScene(HangarSceneBuilder.BootPath, true),
+                new EditorBuildSettingsScene(HangarSceneBuilder.HangarPath, true),
+                new EditorBuildSettingsScene(ArcadeSceneBuilder.ScenePath, true),
+                new EditorBuildSettingsScene(FlightTestSceneBuilder.ScenePath, true),
+            };
+            Debug.Log("[UcakOyunu] Sahneler kuruldu: Boot → Hangar → Arcade (+ FlightTest)");
         }
     }
 }

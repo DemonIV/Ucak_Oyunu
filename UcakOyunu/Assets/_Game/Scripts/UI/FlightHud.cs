@@ -37,7 +37,7 @@ namespace UcakOyunu.UI
             if (speed != _lastSpeed && speedText != null)
             {
                 _lastSpeed = speed;
-                speedText.SetText("{0} km/s", speed);
+                speedText.SetText("{0} km/sa", speed);
             }
 
             int altitude = Mathf.RoundToInt(target.Altitude);

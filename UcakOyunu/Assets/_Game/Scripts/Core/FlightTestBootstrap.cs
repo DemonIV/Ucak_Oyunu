@@ -52,8 +52,9 @@ namespace UcakOyunu.Core
             Vector3 position = spawnPoint != null ? spawnPoint.position : new Vector3(0f, 120f, 0f);
             Quaternion rotation = spawnPoint != null ? spawnPoint.rotation : Quaternion.identity;
 
-            _current = CreateAircraft(data, position, rotation);
-            _current.Initialize(data, data.baseStats, tuning, playerInput);
+            GameObject model = data.modelPrefab != null ? data.modelPrefab : placeholderModel;
+            _current = AircraftFactory.Create(data, model, data.baseStats, tuning, playerInput, position, rotation,
+                gameObject.layer);
             _current.AutoLevelAssist = GameSettings.AutoLevel;
             _current.Crashed += OnCrashed;
             _crashTime = -1f;
@@ -62,33 +63,6 @@ namespace UcakOyunu.Core
             if (hud != null) hud.SetTarget(_current);
 
             Debug.Log($"[FlightTest] {data.displayName}: {data.baseStats}");
-        }
-
-        private AircraftController CreateAircraft(AircraftData data, Vector3 position, Quaternion rotation)
-        {
-            var root = new GameObject($"Aircraft_{data.id}");
-            root.transform.SetPositionAndRotation(position, rotation);
-            root.layer = gameObject.layer;
-
-            var body = root.AddComponent<Rigidbody>();
-            body.mass = 1000f;
-
-            var collider = root.AddComponent<CapsuleCollider>();
-            collider.direction = 2; // Z ekseni
-            collider.radius = 1.2f;
-            collider.height = 9f;
-
-            GameObject modelSource = data.modelPrefab != null ? data.modelPrefab : placeholderModel;
-            if (modelSource != null)
-            {
-                var model = Instantiate(modelSource, root.transform);
-                model.name = "Model";
-                model.transform.localPosition = Vector3.zero;
-                model.transform.localRotation = Quaternion.identity;
-                foreach (var c in model.GetComponentsInChildren<Collider>()) Destroy(c);
-            }
-
-            return root.AddComponent<AircraftController>();
         }
 
         private void OnCrashed(Collision _) => _crashTime = Time.time;
