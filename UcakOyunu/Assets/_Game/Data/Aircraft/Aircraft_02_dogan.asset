@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c29eaa1686f96dc4d98ab53d6360fa37, type: 3}
+  m_Name: Aircraft_02_dogan
+  m_EditorClassIdentifier: UcakOyunu.Runtime::UcakOyunu.Data.AircraftData
+  id: dogan
+  displayName: "Do\u011Fan"
+  description: "\xC7evik pervaneli avc\u0131. Dar parkurlarda rakipsiz manevra."
+  era: 0
+  sortOrder: 1
+  baseStats:
+    speed: 35
+    acceleration: 35
+    maneuver: 70
+    durability: 40
+    firepower: 35
+  unlockType: 1
+  coinPrice: 2500
+  requiredPlayerLevel: 1
+  iapProductId: 
+  modelPrefab: {fileID: 0}
+  icon: {fileID: 0}
+  upgradeBaseCost: 40
+  maxUpgradeLevel: 5
+  pointsPerUpgradeLevel: 2
+  upgradeCostGrowth: 1.6

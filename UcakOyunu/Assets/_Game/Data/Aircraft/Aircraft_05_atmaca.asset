@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c29eaa1686f96dc4d98ab53d6360fa37, type: 3}
+  m_Name: Aircraft_05_atmaca
+  m_EditorClassIdentifier: UcakOyunu.Runtime::UcakOyunu.Data.AircraftData
+  id: atmaca
+  displayName: Atmaca
+  description: "Dengeli jet. H\u0131z ve manevra bir arada."
+  era: 1
+  sortOrder: 4
+  baseStats:
+    speed: 70
+    acceleration: 65
+    maneuver: 60
+    durability: 55
+    firepower: 60
+  unlockType: 1
+  coinPrice: 35000
+  requiredPlayerLevel: 8
+  iapProductId: 
+  modelPrefab: {fileID: 0}
+  icon: {fileID: 0}
+  upgradeBaseCost: 580
+  maxUpgradeLevel: 5
+  pointsPerUpgradeLevel: 2
+  upgradeCostGrowth: 1.6

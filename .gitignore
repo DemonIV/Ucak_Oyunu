@@ -1,0 +1,60 @@
+# ---- Unity (proje alt klasörde: UcakOyunu/) ----
+**/[Ll]ibrary/
+**/[Tt]emp/
+**/[Oo]bj/
+**/[Bb]uild/
+**/[Bb]uilds/
+**/[Ll]ogs/
+**/[Uu]ser[Ss]ettings/
+**/[Mm]emoryCaptures/
+**/[Rr]ecordings/
+
+# Asset Store araçları
+**/Assets/AssetStoreTools*
+
+# IDE / derleme çıktıları
+.vs/
+.vscode/
+.idea/
+*.csproj
+*.unityproj
+*.sln
+*.slnx
+*.suo
+*.tmp
+*.user
+*.userprefs
+*.pidb
+*.booproj
+*.svd
+*.pdb
+*.mdb
+*.opendb
+*.VC.db
+*.pidb.meta
+*.pdb.meta
+*.mdb.meta
+
+# Crash / profiler
+sysinfo.txt
+crashlytics-build.properties
+*.apk
+*.aab
+*.unitypackage
+*.app
+
+# Otomatik oluşan
+**/Assets/[Ss]treamingAssets/aa.meta
+**/Assets/[Ss]treamingAssets/aa/*
+
+# Blender yedekleri
+*.blend1
+*.blend2
+
+# İndirilen ham modeller (lisansları kontrol edilmeden repoya girmesin)
+art-source/_downloads/
+
+# İşletim sistemi
+.DS_Store
+Thumbs.db
+desktop.ini

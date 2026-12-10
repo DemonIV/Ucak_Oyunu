@@ -1,0 +1,252 @@
+# Mobil Uçak Oyunu (Unity) — Oyun Tasarımı, Akış ve Geliştirme Planı
+
+## Context (Neden / Ne)
+Boş klasörde (`C:\Users\alper\Desktop\mobil-oyun`) sıfırdan, Unity ile mobil bir uçak oyunu başlatılıyor.
+Kullanıcı kararları:
+- **4 oyun modu**: Arcade Parkur, Hava Yarışı, Dogfight, Serbest Uçuş + Görevler
+- **Uçaklar**: pervaneliden jete "evrim" (8 uçak), **son 2 uçak sadece gerçek parayla** (IAP)
+- **Statlar modelden modele değişir**: hız, ivme, manevra (+ dayanıklılık, ateş gücü)
+- **Ekonomi zor** olacak, **coin paketi satın alma** olacak, **reklam** olacak
+- **Kontrol**: sanal joystick (varsayılan) + ayarlardan tilt/gyro
+- Geliştirici: orta seviye Unity/C#
+- Modeller: Sketchfab / Tripo3D gibi ücretsiz kaynaklar, **görsel kalite kritik**
+
+Hedef: ilk açılıştan satın almaya kadar **akıcı (sürtünmesiz) bir oyuncu akışı** ve bunu taşıyan temiz bir mimari.
+Kullanılan skill'ler: `ux-superpowers:ux-discover` → `ux-superpowers:user-journey` (akış), uygulamada `unity:new-unity-project`, `unity:levelplay-unity-integration`, `unity:implement-in-app-purchases`, `unity:build-live-game` (Remote Config/Analytics), `unity:urp-postprocessing`, `unity-mcp-skill`.
+
+---
+
+## 1. Temel Teknik Kararlar
+| Konu | Karar | Gerekçe |
+|---|---|---|
+| Motor | Unity 6 güncel **LTS**, **URP (Mobile)** | Mobil performans + güzel ışık/post-process |
+| Platform | **Önce Android** (Google Play, tek seferlik $25), iOS sonra | iOS build için Mac + $99/yıl gerekir |
+| Input | **Input System** paketi (On-Screen Stick + Accelerometer/Attitude) | Joystick + tilt tek API'de |
+| Kamera | **Cinemachine 3** | Takip kamerası, hız hissi, sarsıntı |
+| Reklam | **LevelPlay Ads Mediation** paketi | Eski `com.unity.ads` 31 Ocak 2026'dan itibaren monetizasyon için desteklenmiyor |
+| IAP | **Unity IAP** (Unity Gaming Services) | Coin paketleri, premium uçaklar, reklamsız |
+| Uzaktan ayar | **UGS Remote Config + Analytics** | "Zor ekonomi"yi güncelleme çıkarmadan ayarlamak |
+| Kayıt | JSON + basit checksum (PlayerPrefs değil) | Hile/bozulmaya karşı temel koruma |
+
+---
+
+## 2. Uçak Modelleri — Kaynak, Lisans ve Kalite Hattı
+
+### 2.1 Lisans kuralları (çok önemli — reklam + IAP = ticari kullanım)
+- **Sketchfab**: Sadece **CC0** ve **CC BY** (kredi ver) kullan.
+  - ❌ **CC BY-NC** (ticari yasak), ❌ **CC BY-ND** (değiştirme yasak — poligon azaltma/retexture değişiklik sayılır), ⚠️ CC BY-SA (riskli, kaçın).
+  - Premium 2 uçak için Sketchfab Store **Standard License** ile ucuz ($5–30) kaliteli model almak değerli — en çok satılacak uçaklar bunlar.
+- **Tripo3D**: Ücretsiz plan çıktıları Tripo'nun kendi sayfalarında **ticari kullanım dışı** (public, IP Tripo'da) olarak geçiyor → **sadece prototip/yer tutucu**. Yayında kullanılacaksa **ücretli plan (Pro)** ile üret. AI modelleri retopology/temizlik ister.
+- **Marka**: Gerçek isim/logo yok (F-16, F-22, Boeing, Lockheed vb. lisans ister). **Kurgusal isimler**, kurgusal nişan/kamuflaj. Ülke bayrağı/kendi logomuz OK.
+- **Lisans kaydı**: `Assets/ThirdParty/LICENSES.md` (model adı, yazar, link, lisans, tarih) + oyunda **Krediler** ekranı (CC BY zorunlu kılıyor).
+
+### 2.2 Sketchfab arama stratejisi
+Filtreler: *Downloadable* + *License: CC0 / CC BY* + *Face count* düşük. Aramalar: `low poly fighter jet game ready`, `ww2 fighter game ready`, `stylized jet`, `propeller trainer aircraft`, `stealth fighter low poly`.
+Seçim kriterleri: PBR doku, **ayrık hareketli parçalar** (pervane, kanatçık, irtifa dümeni, istikamet dümeni, iniş takımı), temiz topoloji, **8 uçağın stili birbirine yakın** (karışık stil en büyük görsel kalite katili).
+
+### 2.3 Blender → Unity temizlik hattı (her uçak için aynı checklist)
+1. Ölçek (1 birim = 1 m), pivot ağırlık merkezinde, burun **+Z** yönü, dönüşler uygulanmış
+2. Poligon bütçesi: **LOD0 8k–20k tri**, LOD1 %50, LOD2 %15 (Decimate)
+3. Hareketli parçaları ayrı obje yap: `Prop`, `Aileron_L/R`, `Elevator`, `Rudder`, `Gear`, `Nozzle`
+4. Tek malzeme + doku atlası; **1024–2048 px**, Unity'de **ASTC** sıkıştırma
+5. Tüm uçaklara ortak renk paleti/kamuflaj seti → tutarlı görünüm
+6. FBX export → Unity prefab: model + `AircraftVisuals` (pervane dönüşü, kontrol yüzeyi animasyonu, afterburner VFX, kanat ucu iz (trail), motor sesi)
+
+**Görsel kaliteyi asıl artıran şeyler**: hareketli kontrol yüzeyleri, iz/kontrail, afterburner, hıza bağlı FOV + kamera sarsıntısı, Hangar'da döner platform + iyi ışık + reflection probe + bloom.
+
+---
+
+## 3. Uçak Kadrosu ve Stat Sistemi
+
+### 3.1 Kadro (kurgusal isimler, 1–100 ölçek)
+| # | Uçak | Dönem | Hız | İvme | Manevra | Dayanıklılık | Ateş | Açılış |
+|---|---|---|---|---|---|---|---|---|
+| 1 | **Serçe** | Pervaneli eğitim | 25 | 30 | 55 | 30 | 15 | Başlangıç (bedava) |
+| 2 | **Doğan** | WW2 avcı | 35 | 35 | 70 | 40 | 35 | Coin |
+| 3 | **Kartal** | Ağır pervaneli | 40 | 30 | 45 | 70 | 50 | Coin |
+| 4 | **Şimşek** | İlk jet | 60 | 55 | 45 | 50 | 50 | Coin + Seviye |
+| 5 | **Atmaca** | 3. nesil jet | 70 | 65 | 60 | 55 | 60 | Coin + Seviye |
+| 6 | **Yıldırım** | Modern jet | 80 | 75 | 75 | 65 | 70 | Coin + Seviye |
+| 7 | **Hayalet** | Stealth | 88 | 85 | 82 | 70 | 80 | 💳 **Sadece IAP** |
+| 8 | **Anka** | Konsept 6. nesil | 95 | 92 | 90 | 80 | 88 | 💳 **Sadece IAP** |
+
+Her uçağın bir **karakteri** var (Doğan çevik ama yavaş, Kartal tank) → erken uçaklar da belirli modlarda anlamlı kalır.
+
+### 3.2 Stat → fizik dönüşümü (arcade uçuş modeli, Rigidbody)
+`AircraftData` (ScriptableObject) statları tutar; `AircraftController` bunları fiziğe çevirir:
+- `maxSpeed = Lerp(50, 160, hız/100)` m/s *(uygulamada 60–260'tan düşürüldü: halka parkurunda mobilde kontrol edilebilir kalsın; ekranda m/s × 3.6 × 2.5 gösterilir → jetler ~1300 km/s)*
+- `acceleration = Lerp(8, 45, ivme/100)` m/s² (hız, hedef hıza `MoveTowards` ile yaklaşır; boost = geçici +%30, depo süresi 2.5–5 sn ivmeye bağlı)
+- `pitchRate = Lerp(45, 120, manevra/100)`°/s, `rollRate = Lerp(100, 270, manevra/100)`°/s
+- **Hızda manevra cezası**: çok hızlıyken dönüş oranı %20'ye kadar düşer → hız/manevra dengesi oyuncu tarafından hissedilir
+- `maxHP = Lerp(100, 400, dayanıklılık/100)`, `fireRate/damage` ← ateş gücü
+- Tüm aralıklar tek bir `FlightTuning` ScriptableObject'te (tasarımcı ayarı, kod değişmeden denge)
+
+### 3.3 Yükseltmeler
+- Her stat için **5 seviye**, seviye başına **+2** puan; maliyet `taban × 1.6^seviye` (taban ≈ uçak fiyatı / 60 → tüm statları full yükseltmek ≈ uçak fiyatının 1.3 katı)
+- Yükseltme kademeli uçakları "üst sınıfa yaklaştırır" ama **geçmez** (premium değerini korur)
+- Premium uçaklar da yükseltilebilir (coin harcatır → ekonomi döngüsü devam eder)
+
+---
+
+## 4. Oyun Modları ve Açılma Sırası
+Modlar **oyuncu seviyesiyle** açılır → ilk açılışta karmaşa yok, sürekli "yeni şey açılıyor" hissi:
+
+| Mod | Açılış | Öne çıkan stat | Oynanış | Ödül (yaklaşık) |
+|---|---|---|---|---|
+| **Arcade Parkur** | Baştan | Manevra | Halka/engel parkuru, bölümler (3 yıldız) + sonsuz mod | 40–120 coin |
+| **Hava Yarışı** | Seviye 3 | Hız + İvme | Checkpoint'li parkur, 3–5 AI rakip (spline takip, statlarına göre hız) | 1.: 150, 2.: 80, 3.: 40 |
+| **Dogfight** | Seviye 6 | Ateş + Dayanıklılık + Manevra | Dalga dalga düşman, kilitlenme + füze, makineli | 100–250 coin |
+| **Serbest Uçuş + Görevler** | Seviye 10 | Hepsi | Açık harita, veriye dayalı görevler (teslimat, keşif, iniş, zaman) | Görev başına 80–300 |
+
+Arcade ve Yarış aynı halka/checkpoint/parkur altyapısını paylaşır → önce bunlar yapılır.
+
+---
+
+## 5. Ekonomi ("zor ama adil")
+- **Tek para birimi: Coin** (kazanılır + satın alınır). İkinci para birimi yok → akış ve anlaşılırlık basit kalır.
+- Hedef tempo: ortalama koşu ~3 dk, ~80–150 coin
+  - Doğan 2.500 (~20 koşu), Kartal 6.000, Şimşek 15.000, Atmaca 35.000, Yıldırım 80.000
+  - Tam yükseltme bir uçak için ~uçak fiyatının 1–1.5 katı
+- **Coin kaynakları**: koşu ödülü, yıldız/ilk bitirme bonusu, günlük giriş ödülü (7 günlük seri), günlük 3 görev, seviye atlama, **ödüllü reklamlar**
+- **IAP**:
+  - Coin paketleri (tüketilebilir): ~$0.99 / $4.99 / $9.99 / $19.99 (büyük pakette bonus %)
+  - **Hayalet** (~$4.99) ve **Anka** (~$9.99) — tüketilemez; ikisi + coin "Elit Paket" indirimli
+  - **Reklamsız** (~$2.99) — geçiş/banner reklamları kaldırır, *isteğe bağlı ödüllü reklamlar kalır*
+  - **Başlangıç Paketi** (tek seferlik, 3. oturumda teklif): coin + Doğan
+- Bütün fiyat/ödül sayıları **Remote Config**'den gelir → soft launch verisine göre ayarlanır.
+
+---
+
+## 6. Reklam Yerleşimi (akışı bozmadan)
+| Tür | Nerede | Kural |
+|---|---|---|
+| **Ödüllü** (isteğe bağlı) | Sonuç ekranında **x2 coin** | Her koşu sonunda teklif |
+| Ödüllü | **Devam et / canlan** | Koşu başına 1 kez |
+| Ödüllü | Hangar'da **"Premium uçağı 1 tur dene"** | Günde 1 — en güçlü satış tetikleyicisi |
+| Ödüllü | Günlük bedava coin sandığı | Günde 3 |
+| **Geçiş** | Sadece sonuç → menü dönüşünde | İlk 2 oturumda yok, her 3 koşuda 1, min 120 sn ara, satın almadan hemen sonra asla |
+| Banner | Yok (veya sadece menüde) | Uçuşta kesinlikle yok |
+
+---
+
+## 7. Oyuncu Akışı (User Journey — desired state)
+
+### 7.1 Ana ekran akışı
+```mermaid
+flowchart TD
+    A[Uygulama açılışı / Splash] --> B{İlk açılış mı?}
+    B -- Evet --> T[Eğitim uçuşu: Serçe ile 60 sn<br/>joystick öğretimi, 3 halka]
+    T --> R1[İlk ödül: 200 coin + 'Doğan'ı hedefle' ipucu]
+    R1 --> H
+    B -- Hayır --> D[Günlük ödül popup'ı<br/>7 günlük seri]
+    D --> H[HANGAR / Ana Menü<br/>döner platformda seçili uçak]
+    H --> M[Mod Seçimi<br/>kilitli modlar: 'Seviye X'te açılır']
+    H --> G[Garaj: Uçak seç / Yükselt / Satın al]
+    H --> S[Mağaza: Coin paketleri, Premium, Reklamsız]
+    H --> Q[Günlük görevler]
+    G -- Coin yetmiyor --> W{Eksik coin}
+    W --> AD1[Ödüllü reklam: +coin]
+    W --> S
+    G -- Premium uçak --> TRY[Ödüllü reklamla 1 tur dene]
+    TRY --> F
+    M --> P[Uçak onayı + stat karşılaştırma<br/>'Bu mod için önerilen stat' ipucu]
+    P --> F[UÇUŞ]
+    F -- Düştü --> C{Devam teklifi}
+    C -- Ödüllü reklam --> F
+    C -- Hayır --> RES
+    F -- Bitti --> RES[Sonuç ekranı: coin, XP, yıldız<br/>x2 Coin ödüllü reklam]
+    RES --> L{Seviye atladı mı?}
+    L -- Evet --> U[Yeni mod / uçak açıldı kutlaması]
+    U --> NXT
+    L -- Hayır --> NXT{Sonraki}
+    NXT -- Tekrar oyna --> F
+    NXT -- Hangara dön --> I[Geçiş reklamı<br/>kurallara göre]
+    I --> H
+```
+
+### 7.2 Çekirdek döngü (core loop)
+```mermaid
+flowchart LR
+    U[Uç] --> K[Kazan: coin + XP]
+    K --> Y[Yükselt / Yeni uçak]
+    Y --> A[Yeni mod / zor bölüm açılır]
+    A --> U
+    K -. hızlandır .-> R[Ödüllü reklam x2]
+    Y -. kısayol .-> IAP[Coin paketi / Premium uçak]
+```
+
+### 7.3 Uzun vadeli ilerleme
+```mermaid
+flowchart LR
+    S1[Sv1: Arcade + Serçe] --> S3[Sv3: Yarış açılır] --> S6[Sv6: Dogfight] --> S10[Sv10: Serbest Uçuş]
+    S1 -.-> P1[Doğan / Kartal<br/>pervaneli dönem]
+    S6 -.-> P2[Şimşek / Atmaca<br/>ilk jetler]
+    S10 -.-> P3[Yıldırım]
+    P3 -.-> P4[Hayalet / Anka<br/>💳 IAP]
+```
+
+### 7.4 Kritik anlar (Moments of Truth) ve tasarım cevabı
+| An | Risk | Tasarım |
+|---|---|---|
+| İlk 30 sn | Uzun menü → uygulama silinir | Açılıştan **30 sn içinde havada**; menü eğitimden sonra |
+| İlk düşüş | Sinir → çıkış | Anında "Devam et" + "Tekrar" tek dokunuş, yükleme <2 sn |
+| İlk "duvar" (coin yetmiyor) | "Pay-to-win" algısı | İlerleme çubuğu ("Doğan'a 340 coin kaldı") + ödüllü reklam + makul paket |
+| Premium tanışma | Görmeden satın alınmaz | Hangar'da premium uçak görünür, **reklamla 1 tur dene** |
+| Geri dönüş | Oyuncu unutur | Günlük ödül serisi, günlük 3 görev, (sonra) push bildirim |
+
+---
+
+## 8. Mimari ve Klasör Yapısı
+```
+Assets/_Game/
+  Art/Aircraft/<UcakAdi>/      (fbx, doku, malzeme, prefab)
+  Data/                        AircraftData, FlightTuning, EconomyConfig, ModeData, MissionData (ScriptableObject)
+  Scenes/                      Boot, Hangar, Arcade_01.., Race_01.., Dogfight_01, FreeFlight
+  Scripts/
+    Core/        GameBootstrap, SceneLoader, ServiceLocator, EventBus
+    Flight/      AircraftController, AircraftVisuals, IFlightInput, JoystickInput, TiltInput, FlightCameraRig
+    Combat/      WeaponSystem, Missile, LockOn, Health, EnemyAI (durum makinesi: devriye/takip/kaç/saldır)
+    Modes/       GameModeBase, ArcadeMode, RaceMode (+RaceAI), DogfightMode, FreeFlightMode, RingGate, Checkpoint, MissionRunner
+    Meta/        PlayerProfile, SaveService, EconomyService, UpgradeService, ProgressionService, DailyRewards, DailyQuests
+    Monetization/ AdService (LevelPlay sarmalayıcı), IAPService (Unity IAP), OfferService
+    Analytics/   AnalyticsService (olay sarmalayıcı)
+    UI/          ScreenManager + ekranlar (Hangar, Garage, ModeSelect, Shop, Result, Settings, Credits)
+Assets/ThirdParty/LICENSES.md
+docs/GDD.md, docs/economy.xlsx (denge simülasyonu)
+```
+İlkeler: veriye dayalı (yeni uçak = yeni `AircraftData` + prefab, kod yok); modlar `GameModeBase`'den türer; reklam/IAP/analitik **arayüz arkasında** (editörde sahte implementasyonla test).
+
+---
+
+## 9. Yol Haritası (sırayla)
+| Faz | İçerik | Çıktı |
+|---|---|---|
+| **0. Kurulum** | Unity 6 LTS + URP Mobile, Input System, Cinemachine, git + Unity .gitignore, klasör yapısı, `docs/GDD.md` (bu planın detayı) | Boş ama düzenli proje |
+| **1. Modeller** | 8 model seç (lisans kaydıyla), 2–3'ünü Blender hattından geçir, prefab + `AircraftVisuals` | Hangar'da dönen 3 uçak |
+| **2. Uçuş çekirdeği** | `AircraftData`, `FlightTuning`, `AircraftController`, joystick + tilt, kamera, test sahnesi | Stat farkı **hissedilen** uçuş |
+| **3. Arcade + Meta** | Halka parkuru, 5 bölüm, sonuç ekranı, coin/XP/kayıt, Garaj/yükseltme, eğitim | **Oynanabilir dikey dilim** |
+| **4. Yarış** | Checkpoint, spline'lı AI rakipler, 3 parkur | 2. mod |
+| **5. Monetizasyon** | LevelPlay (ödüllü/geçiş), Unity IAP (paketler, premium, reklamsız, restore), Remote Config, Analytics | Para kazanan yapı |
+| **6. Dogfight** | Silah, kilitlenme, düşman AI, dalgalar | 3. mod |
+| **7. Serbest Uçuş** | Arazi (optimize), görev sistemi (veriye dayalı), iniş/kalkış | 4. mod |
+| **8. Cila + Yayın** | Ses, VFX, post-process, performans, kalan 5 uçak, Google Play kapalı test → **soft launch** → ekonomi ayarı → yayın | Mağazada oyun |
+
+Not: Faz 5 sonrası (2 mod + monetizasyon) kapalı testte ekonomi verisi toplamak, 4 modu bitirip sonra ayarlamaktan çok daha verimli.
+
+---
+
+## 10. Doğrulama / Test
+- **Uçuş hissi**: Test sahnesinde 8 uçağı sırayla uçur; aynı parkurda süre ölç → hız/ivme sıralaması stat sıralamasıyla tutarlı mı; manevra testinde dönüş yarıçapı ölç
+- **Performans**: Orta seviye Android cihazda Unity Profiler; hedef 60 FPS (düşük ayarda 30), draw call < 150, APK < 150 MB
+- **Ekonomi**: `docs/economy.xlsx` ile "X dakika oyun → hangi uçak" simülasyonu; Analytics'te `run_end`, `coins_earned`, `upgrade`, `plane_unlocked`, `ad_rewarded`, `iap_purchase` olayları
+- **Reklam**: LevelPlay test reklamları / Integration Test Suite; geçiş kuralları (cooldown, ilk 2 oturum) için birim testi
+- **IAP**: Editörde Fake Store; Google Play Console lisans test hesaplarıyla gerçek akış; restore purchases ve reklamsız durumunun kayıtta kalması
+- **Kayıt**: Uygulama kapat/aç, bozuk kayıt dosyası senaryosu
+- **Lisans**: Yayın öncesi `LICENSES.md` ↔ Krediler ekranı ↔ projedeki her model kontrolü (NC/ND kalmadığından emin ol)
+- Geliştirme sırasında Unity Editor'ü `unity-mcp-skill` (Unity MCP) ile sürmek mümkün: sahne kurma, Play Mode testleri, konsol okuma
+
+## Kaynaklar
+- Sketchfab lisansları: https://sketchfab.com/licenses , https://help.sketchfab.com/en/articles/16152215-crediting-users-for-3d-model-downloads
+- Tripo3D ticari kullanım: https://www.tripo3d.ai/help/privacy-policy/how-to-use-tripo-models-commercially
+- Lockheed Martin lisans: https://www.lockheedmartin.com/en-us/contact/licensing-information.html
+- Unity Ads → LevelPlay geçişi: https://docs.unity.com/grow/levelplay/sdk/unity/migrate-from-unity-ads-to-levelplay , https://docs.unity3d.com/Manual/com.unity.ads.html

@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c29eaa1686f96dc4d98ab53d6360fa37, type: 3}
+  m_Name: Aircraft_03_kartal
+  m_EditorClassIdentifier: UcakOyunu.Runtime::UcakOyunu.Data.AircraftData
+  id: kartal
+  displayName: Kartal
+  description: "A\u011F\u0131r z\u0131rhl\u0131 pervaneli. Hantal ama darbelere dayan\u0131kl\u0131."
+  era: 0
+  sortOrder: 2
+  baseStats:
+    speed: 40
+    acceleration: 30
+    maneuver: 45
+    durability: 70
+    firepower: 50
+  unlockType: 1
+  coinPrice: 6000
+  requiredPlayerLevel: 3
+  iapProductId: 
+  modelPrefab: {fileID: 0}
+  icon: {fileID: 0}
+  upgradeBaseCost: 100
+  maxUpgradeLevel: 5
+  pointsPerUpgradeLevel: 2
+  upgradeCostGrowth: 1.6
