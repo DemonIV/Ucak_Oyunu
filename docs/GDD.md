@@ -115,13 +115,15 @@ Arcade ve Yarış aynı halka/checkpoint/parkur altyapısını paylaşır → ö
   - **Başlangıç Paketi** (tek seferlik, 3. oturumda teklif): coin + Doğan
 - Bütün fiyat/ödül sayıları **Remote Config**'den gelir → soft launch verisine göre ayarlanır.
 
-### 5.1 Faz 3'te uygulanan değerler (`Data/EconomyConfig.asset`)
+### 5.1 Uygulanan değerler (`Data/EconomyConfig.asset`)
 | Kalem | Değer |
 |---|---|
 | Halka başına coin | 3 (bitirilemeyen koşuda yarısı) |
 | Yıldız bonusu (0/1/2/3★) | 0 / 10 / 20 / 35 |
 | İlk bitirme bonusu | 60 (yalnızca bir kez) |
 | Eğitim ödülü | 200 |
+| Yarış ödülü (1. / 2. / 3. / diğer) | 150 / 80 / 40 / 10 |
+| Yarış yıldızı | 1. = 3★, 2. = 2★, 3. = 1★; ilk 3'e ilk girişte 60 bonus |
 | XP | koşu 15 + yıldız başına 10 + ilk bitirme 25 |
 | Seviye eğrisi | 100 + 60 × (seviye − 1) XP, en fazla 50. seviye |
 | Ödüllü reklam: bedava coin | 100, günde 3 |
@@ -131,6 +133,18 @@ Arcade ve Yarış aynı halka/checkpoint/parkur altyapısını paylaşır → ö
 **Yıldız kuralı:** 0★ = bitirilemedi ya da halkaların %50'sinden azı geçildi; 1★ = bitirdi ve en az %50; 2★ = en az %90 ve süre ≤ 2★ süresi; 3★ = tüm halkalar ve süre ≤ 3★ süresi.
 
 **Arcade parkurları** (sabit tohumla üretilir, `Data/Courses/`): Eğitim Uçuşu (4 halka), Isınma Turu (10), Yılan Yolu (12), Rüzgâr Koridoru (14), Şahin Dalışı (16), Fırtına Rotası (20). Bir bölüm, önceki bitirilince açılır. Eğitimde halka "kaçırılamaz": oyuncu yönlendirmeyi öğrenmeden bitiremez.
+
+### 5.2 Hava Yarışı (`Data/Races/`)
+| Yarış | Tur × uzunluk | Rakip | Hedef uçak |
+|---|---|---|---|
+| Meltem Kupası | 2 × 3,3 km, 8 halka | 3 (hepsi Serçe) | Serçe |
+| Bora Grand Prix | 3 × 3,6 km, 10 halka | 4 (Serçe, Doğan, Kartal) | Doğan |
+| Karayel Şampiyonası | 3 × 4,6 km, 12 halka | 5 (Doğan'dan Atmaca'ya) | Şimşek |
+
+- Yarışlar seviye 3'te açılır; sonraki yarış için öncekinde **ilk 3** gerekir.
+- **Akış kesilmez:** kaza yarışı bitirmez, 1,4 sn sonra rotada yeniden havalanılır (süre işler). Bu yüzden yarışta reklamla devam yoktur; reklam geliri x2 coin'den gelir.
+- Kontrol noktası kaçırılırsa 170 m geriden devam edilir. Rotadan 180 m sapınca uyarı çıkar, 3 sn sonra rotaya dönülür.
+- **Rakipler** rotayı (kapalı Catmull-Rom eğrisi) izler. Hız, ivme, boost ve viraj kaybı uçaklarının statlarından gelir; `skill` azami hızı ne kadar kullandıklarıdır. Oyuncuyla arayı kapatan lastik bant en çok ±%5'tir, yani sonucu statlar belirler. Rakiplere çarpılmaz.
 
 ---
 

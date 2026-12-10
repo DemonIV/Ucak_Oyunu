@@ -1,0 +1,60 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 36b8a2e9bbdfd1346938f780920dcc70, type: 3}
+  m_Name: Race_01_yaris_meltem
+  m_EditorClassIdentifier: UcakOyunu.Runtime::UcakOyunu.Modes.RaceData
+  id: yaris_meltem
+  displayName: "Meltem Kupas\u0131"
+  description: "Geni\u015F virajl\u0131 ilk yar\u0131\u015F."
+  order: 0
+  isTutorial: 0
+  spawnPosition: {x: -858.1069, y: 164.30083, z: -201.30821}
+  spawnForward: {x: 0.9653286, y: 0.0380594, z: 0.25824848}
+  gates:
+  - position: {x: -700, y: 168.10423, z: -180.91522}
+    forward: {x: 0.99949086, y: -0.0000867958, z: -0.03190652}
+    radius: 36
+  - position: {x: -342.1727, y: 154.6359, z: -342.1727}
+    forward: {x: 0.72880363, y: 0.009953754, z: -0.6846504}
+    radius: 36
+  - position: {x: -148.16632, y: 182.90253, z: -700}
+    forward: {x: -0.02214456, y: -0.00013738977, z: -0.9997548}
+    radius: 36
+  - position: {x: -357.32593, y: 154.4921, z: -1042.6741}
+    forward: {x: -0.73009586, y: -0.00830387, z: -0.6832943}
+    radius: 36
+  - position: {x: -700.00006, y: 170.7026, z: -1217.1853}
+    forward: {x: -0.9984042, y: 0.006166816, z: -0.05613377}
+    radius: 36
+  - position: {x: -1082.5276, y: 162.77895, z: -1082.5276}
+    forward: {x: -0.675427, y: -0.014617264, z: 0.7372819}
+    radius: 36
+  - position: {x: -1174.7825, y: 150.61176, z: -700}
+    forward: {x: 0.0022126357, y: -0.005655573, z: 0.9999816}
+    radius: 36
+  - position: {x: -1080.8816, y: 154.2791, z: -319.1181}
+    forward: {x: 0.67405576, y: 0.012794372, z: 0.7385696}
+    radius: 36
+  threeStarTime: 40
+  twoStarTime: 55
+  laps: 2
+  startDistance: 160
+  rivals:
+  - pilotName: Meltem
+    aircraft: {fileID: 11400000, guid: 10e32fb77a5f6f543a421811f3587e70, type: 2}
+    skill: 0.84
+  - pilotName: Lodos
+    aircraft: {fileID: 11400000, guid: 10e32fb77a5f6f543a421811f3587e70, type: 2}
+    skill: 0.91
+  - pilotName: Poyraz
+    aircraft: {fileID: 11400000, guid: 10e32fb77a5f6f543a421811f3587e70, type: 2}
+    skill: 0.97

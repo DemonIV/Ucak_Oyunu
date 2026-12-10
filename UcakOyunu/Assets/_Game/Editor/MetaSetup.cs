@@ -78,6 +78,7 @@ namespace UcakOyunu.EditorTools
             config.placeholderModel = AssetDatabase.LoadAssetAtPath<GameObject>(PlaceholderPlaneBuilder.PrefabPath);
             config.tutorialCourse = courses.Find(c => c.isTutorial);
             config.arcadeCourses = courses.FindAll(c => !c.isTutorial);
+            config.raceCourses = RaceSetup.CreateAll(config);
             EditorUtility.SetDirty(config);
             AssetDatabase.SaveAssets();
 

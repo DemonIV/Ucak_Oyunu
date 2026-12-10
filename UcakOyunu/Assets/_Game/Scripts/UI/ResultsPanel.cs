@@ -32,6 +32,7 @@ namespace UcakOyunu.UI
         [SerializeField] private Button hangarButton;
         [SerializeField] private Color starOn = new Color(1f, 0.8f, 0.2f);
         [SerializeField] private Color starOff = new Color(1f, 1f, 1f, 0.15f);
+        [SerializeField] private Color failColor = new Color(1f, 0.45f, 0.4f);
 
         public event Action DoubleClicked;
         public event Action RetryClicked;
@@ -49,17 +50,11 @@ namespace UcakOyunu.UI
 
         public void Show(RunRewards rewards, CourseData course, bool hasNext, bool canDouble, ProgressionService progression)
         {
-            root.SetActive(true);
             var r = rewards.result;
-
             titleText.text = r.finished
                 ? (course.isTutorial ? "EĞİTİM TAMAMLANDI!" : $"{TextUtil.UpperTr(course.displayName)} TAMAMLANDI")
                 : "UÇAK DÜŞTÜ";
-            titleText.color = r.finished ? Color.white : new Color(1f, 0.45f, 0.4f);
-
-            var best = progression.GetCourseProgress(course.id);
-            string bestLine = best != null && best.bestTime > 0f ? $"   ·   En iyi {ArcadeHud.FormatTime(best.bestTime)}" : string.Empty;
-            timeText.text = $"Süre {ArcadeHud.FormatTime(r.time)}{bestLine}" + (rewards.newBestTime ? "   <color=#7CFF8A>YENİ REKOR!</color>" : string.Empty);
+            titleText.color = r.finished ? Color.white : failColor;
             gatesText.text = $"Halka {r.gatesPassed}/{r.totalGates}";
 
             var sb = new StringBuilder();
@@ -69,11 +64,42 @@ namespace UcakOyunu.UI
             if (rewards.firstClearCoins > 0) sb.Append(course.isTutorial ? "\nEğitim ödülü  +" : "\nİlk bitiriş  +").Append(rewards.firstClearCoins);
             coinBreakdownText.text = sb.ToString();
 
+            nextLabel.text = "SONRAKİ BÖLÜM";
+            ShowCommon(rewards, course, hasNext, canDouble, progression);
+        }
+
+        /// <param name="standings">Tek satırlık sıralama ("1. Poyraz   2. SEN   ...").</param>
+        public void ShowRace(RunRewards rewards, RaceData race, string standings, bool hasNext, bool canDouble,
+            ProgressionService progression)
+        {
+            int position = rewards.racePosition;
+            bool podium = rewards.result.stars > 0;
+            titleText.text = position == 1 ? "YARIŞI KAZANDIN!" : podium ? $"{position}. OLDUN!" : $"{position}. OLDUN, İLK 3'E GİR!";
+            titleText.color = position == 1 ? starOn : podium ? Color.white : failColor;
+            gatesText.text = standings;
+
+            var sb = new StringBuilder();
+            sb.Append(podium ? $"{position}. sıra ödülü  +" : "Katılım  +").Append(rewards.positionCoins);
+            if (rewards.firstClearCoins > 0) sb.Append("\nİlk podyum  +").Append(rewards.firstClearCoins);
+            coinBreakdownText.text = sb.ToString();
+
+            nextLabel.text = "SONRAKİ YARIŞ";
+            ShowCommon(rewards, race, hasNext, canDouble, progression);
+        }
+
+        private void ShowCommon(RunRewards rewards, CourseData course, bool hasNext, bool canDouble, ProgressionService progression)
+        {
+            root.SetActive(true);
+            var r = rewards.result;
+
+            var best = progression.GetCourseProgress(course.id);
+            string bestLine = best != null && best.bestTime > 0f ? $"   ·   En iyi {ArcadeHud.FormatTime(best.bestTime)}" : string.Empty;
+            timeText.text = $"Süre {ArcadeHud.FormatTime(r.time)}{bestLine}" + (rewards.newBestTime ? "   <color=#7CFF8A>YENİ REKOR!</color>" : string.Empty);
+
             levelUpBanner.SetActive(rewards.LeveledUp);
             if (rewards.LeveledUp) levelUpText.text = BuildLevelUpText(rewards);
 
             nextButton.gameObject.SetActive(hasNext);
-            if (nextLabel != null) nextLabel.text = "SONRAKİ BÖLÜM";
 
             Refresh(rewards, canDouble, progression);
             StopAllCoroutines();
@@ -136,5 +162,9 @@ namespace UcakOyunu.UI
             GameModeType.FreeFlight => "Serbest Uçuş",
             _ => mode.ToString()
         };
+
+        /// <summary>Büyük harfli ad. Dogfight İngilizce olduğu için Türkçe i→İ kuralına girmez.</summary>
+        public static string Upper(GameModeType mode) =>
+            mode == GameModeType.Dogfight ? "DOGFIGHT" : TextUtil.UpperTr(Get(mode));
     }
 }

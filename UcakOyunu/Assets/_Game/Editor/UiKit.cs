@@ -237,6 +237,15 @@ namespace UcakOyunu.EditorTools
             so.ApplyModifiedPropertiesWithoutUndo();
         }
 
+        public static void SetFloat(Object target, string field, float value)
+        {
+            var so = new SerializedObject(target);
+            var property = so.FindProperty(field);
+            if (property == null) throw new System.ArgumentException($"{target.GetType().Name}.{field} alanı yok.");
+            property.floatValue = value;
+            so.ApplyModifiedPropertiesWithoutUndo();
+        }
+
         public static void SetEnum(Object target, string field, int value)
         {
             var so = new SerializedObject(target);

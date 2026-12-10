@@ -38,9 +38,7 @@ namespace UcakOyunu.UI
 
             numberText.text = number > 0 ? number.ToString() : "E";
             nameText.text = course.displayName;
-            infoText.text = unlocked
-                ? (bestTime > 0f ? $"{course.GateCount} halka · En iyi {ArcadeHud.FormatTime(bestTime)}" : $"{course.GateCount} halka")
-                : "Önceki bölümü bitir";
+            infoText.text = InfoLine(course, unlocked, bestTime);
             background.color = unlocked ? unlockedColor : lockedColor;
             button.interactable = unlocked;
             lockIcon.SetActive(!unlocked);
@@ -49,6 +47,18 @@ namespace UcakOyunu.UI
                 stars[i].gameObject.SetActive(unlocked);
                 stars[i].color = i < bestStars ? starOn : starOff;
             }
+        }
+
+        private static string InfoLine(CourseData course, bool unlocked, float bestTime)
+        {
+            var race = course as RaceData;
+            if (!unlocked) return race != null ? "Önceki yarışta ilk 3'e gir" : "Önceki bölümü bitir";
+            if (bestTime > 0f)
+            {
+                string size = race != null ? $"{race.laps} tur" : $"{course.GateCount} halka";
+                return $"{size} · En iyi {ArcadeHud.FormatTime(bestTime)}";
+            }
+            return race != null ? $"{race.laps} tur · {race.RacerCount} uçak" : $"{course.GateCount} halka";
         }
     }
 }

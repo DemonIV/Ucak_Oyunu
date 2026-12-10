@@ -1,0 +1,69 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 36b8a2e9bbdfd1346938f780920dcc70, type: 3}
+  m_Name: Race_02_yaris_bora
+  m_EditorClassIdentifier: UcakOyunu.Runtime::UcakOyunu.Modes.RaceData
+  id: yaris_bora
+  displayName: Bora Grand Prix
+  description: "K\u0131vr\u0131ml\u0131 \xFC\xE7 tur. \xC7evik bir u\xE7ak iste!"
+  order: 1
+  isTutorial: 0
+  spawnPosition: {x: 953.67847, y: 182.712, z: -112.10299}
+  spawnForward: {x: -0.92202336, y: -0.16331677, z: 0.35099927}
+  gates:
+  - position: {x: 800, y: 167.03088, z: -72.77252}
+    forward: {x: -0.99069935, y: 0.008827952, z: 0.13578257}
+    radius: 32
+  - position: {x: 434.21692, y: 213.89066, z: -96.542755}
+    forward: {x: -0.8241206, y: -0.0003454432, z: -0.5664143}
+    radius: 32
+  - position: {x: 279.4041, y: 166.89934, z: -430.84814}
+    forward: {x: -0.22282827, y: 0.005906923, z: -0.9748398}
+    radius: 32
+  - position: {x: 278.46753, y: 222.59418, z: -769.4562}
+    forward: {x: 0.22064565, y: 0.040445138, z: -0.97451514}
+    radius: 32
+  - position: {x: 433.84357, y: 220.9141, z: -1103.9712}
+    forward: {x: 0.8390503, y: -0.040730856, z: -0.542527}
+    radius: 32
+  - position: {x: 800.00006, y: 173.7306, z: -1107.782}
+    forward: {x: 0.99712276, y: -0.011213177, z: 0.074969456}
+    radius: 32
+  - position: {x: 1128.9839, y: 204.88611, z: -1052.8074}
+    forward: {x: 0.8363844, y: 0.0013202535, z: 0.5481418}
+    radius: 32
+  - position: {x: 1316.8015, y: 174.68704, z: -767.91907}
+    forward: {x: 0.35162285, y: -0.019879937, z: 0.9359306}
+    radius: 32
+  - position: {x: 1367.7302, y: 178.8169, z: -415.5332}
+    forward: {x: -0.34788755, y: 0.023321345, z: 0.93724614}
+    radius: 32
+  - position: {x: 1101.1467, y: 202.39824, z: -185.50674}
+    forward: {x: -0.8574263, y: -0.009581413, z: 0.5145176}
+    radius: 32
+  threeStarTime: 40
+  twoStarTime: 55
+  laps: 3
+  startDistance: 160
+  rivals:
+  - pilotName: Lodos
+    aircraft: {fileID: 11400000, guid: 10e32fb77a5f6f543a421811f3587e70, type: 2}
+    skill: 0.95
+  - pilotName: "Ke\u015Fi\u015Fleme"
+    aircraft: {fileID: 11400000, guid: 04d24323e5dc66c4c890969b5a5bf4ae, type: 2}
+    skill: 0.88
+  - pilotName: Bora
+    aircraft: {fileID: 11400000, guid: b7432097dd83b8f45a344c310b71879c, type: 2}
+    skill: 0.88
+  - pilotName: Poyraz
+    aircraft: {fileID: 11400000, guid: 04d24323e5dc66c4c890969b5a5bf4ae, type: 2}
+    skill: 0.97

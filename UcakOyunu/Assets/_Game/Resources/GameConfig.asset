@@ -31,3 +31,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 3f6794315a822e043a69aafd3afbafa4, type: 2}
   - {fileID: 11400000, guid: 7313b68ec0f2a4e4ea7ee74e326e480d, type: 2}
   - {fileID: 11400000, guid: dcba6860f7e84784fa05f7b17ad46d08, type: 2}
+  raceCourses:
+  - {fileID: 11400000, guid: 42c4370410f855c45952b70075238305, type: 2}
+  - {fileID: 11400000, guid: 813381d140bfe404ba7bc488d1a7527a, type: 2}
+  - {fileID: 11400000, guid: b225576f731164b42a865eeeeb98ec33, type: 2}

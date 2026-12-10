@@ -481,7 +481,7 @@ MonoBehaviour:
   wingtipTrails:
   - {fileID: 4185143025747516469}
   - {fileID: 8638377710717224321}
-  trailSpeedThreshold: 0.85
+  trailSteerThreshold: 0.7
 --- !u!1 &4449772658505205551
 GameObject:
   m_ObjectHideFlags: 0
@@ -1447,7 +1447,7 @@ TrailRenderer:
       m_Curve:
       - serializedVersion: 3
         time: 0
-        value: 0.35
+        value: 0.16
         inSlope: 0
         outSlope: 0
         tangentMode: 0
@@ -1468,7 +1468,7 @@ TrailRenderer:
       m_RotationOrder: 4
     colorGradient:
       serializedVersion: 2
-      key0: {r: 1, g: 1, b: 1, a: 0.65}
+      key0: {r: 1, g: 1, b: 1, a: 0.45}
       key1: {r: 1, g: 1, b: 1, a: 0}
       key2: {r: 0, g: 0, b: 0, a: 0}
       key3: {r: 0, g: 0, b: 0, a: 0}
@@ -1598,7 +1598,7 @@ TrailRenderer:
       m_Curve:
       - serializedVersion: 3
         time: 0
-        value: 0.35
+        value: 0.16
         inSlope: 0
         outSlope: 0
         tangentMode: 0
@@ -1619,7 +1619,7 @@ TrailRenderer:
       m_RotationOrder: 4
     colorGradient:
       serializedVersion: 2
-      key0: {r: 1, g: 1, b: 1, a: 0.65}
+      key0: {r: 1, g: 1, b: 1, a: 0.45}
       key1: {r: 1, g: 1, b: 1, a: 0}
       key2: {r: 0, g: 0, b: 0, a: 0}
       key3: {r: 0, g: 0, b: 0, a: 0}

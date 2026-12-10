@@ -76,6 +76,7 @@ namespace UcakOyunu.UI
 
         private List<AircraftData> _aircraft;
         private int _index;
+        private GameModeType _mode = GameModeType.Arcade;
         private Coroutine _toast;
 
         private static ProgressionService Progression => GameServices.Progression;
@@ -326,13 +327,15 @@ namespace UcakOyunu.UI
         private void OpenCourseSelect()
         {
             coursePanel.SetActive(true);
-            SelectMode(GameModeType.Arcade);
+            SelectMode(Progression.IsModeUnlocked(SceneFlow.LastMode) ? SceneFlow.LastMode : GameModeType.Arcade);
         }
+
+        private static bool IsPlayable(GameModeType mode) => mode == GameModeType.Arcade || mode == GameModeType.Race;
 
         private void SelectMode(GameModeType mode)
         {
             bool unlocked = Progression.IsModeUnlocked(mode);
-            if (mode != GameModeType.Arcade)
+            if (!unlocked || !IsPlayable(mode))
             {
                 Toast(unlocked
                     ? $"{ModeNames.Get(mode)} çok yakında geliyor!"
@@ -340,6 +343,7 @@ namespace UcakOyunu.UI
                 return;
             }
 
+            _mode = mode;
             for (int i = 0; i < modeTabs.Length && i < Modes.Length; i++)
                 modeTabs[i].GetComponent<Image>().color = Modes[i] == mode ? tabActive : tabIdle;
             courseGrid.SetActive(true);
@@ -351,26 +355,35 @@ namespace UcakOyunu.UI
             for (int i = 0; i < modeTabLabels.Length && i < Modes.Length; i++)
             {
                 var mode = Modes[i];
-                string sub = mode == GameModeType.Arcade ? $"{Progression.TotalStars()} yıldız"
-                    : Progression.IsModeUnlocked(mode) ? "Yakında"
-                    : $"Seviye {Config.economy.UnlockLevel(mode)}";
-                modeTabLabels[i].text = $"{TextUtil.UpperTr(ModeNames.Get(mode))}\n<size=65%>{sub}</size>";
+                string sub = !Progression.IsModeUnlocked(mode) ? $"Seviye {Config.economy.UnlockLevel(mode)}"
+                    : IsPlayable(mode) ? $"{Progression.TotalStars(mode)} yıldız"
+                    : "Yakında";
+                modeTabLabels[i].text = $"{ModeNames.Upper(mode)}\n<size=65%>{sub}</size>";
             }
 
-            var tutorial = Config.tutorialCourse;
-            var tutorialProgress = tutorial != null ? Progression.GetCourseProgress(tutorial.id) : null;
-            tutorialCard.Show(tutorial, 0, true, tutorialProgress?.bestStars ?? 0, tutorialProgress?.bestTime ?? 0f);
+            // Kartlar sırayla dolar: Arcade'de ilk yuva eğitim, yarışta doğrudan 1. yarış.
+            var courses = Config.CoursesFor(_mode);
+            bool arcade = _mode == GameModeType.Arcade;
+            if (arcade) ShowCard(tutorialCard, Config.tutorialCourse, 0);
+            else ShowCard(tutorialCard, courses.Count > 0 ? courses[0] : null, 1);
 
+            int offset = arcade ? 0 : 1;
             for (int i = 0; i < courseCards.Length; i++)
             {
-                var course = i < Config.arcadeCourses.Count ? Config.arcadeCourses[i] : null;
-                var progress = course != null ? Progression.GetCourseProgress(course.id) : null;
-                courseCards[i].Show(course, i + 1, Progression.IsCourseUnlocked(course), progress?.bestStars ?? 0,
-                    progress?.bestTime ?? 0f);
+                int index = i + offset;
+                ShowCard(courseCards[i], index < courses.Count ? courses[index] : null, index + 1);
             }
 
             if (modeInfoText != null)
-                modeInfoText.text = $"Uçak: {Progression.SelectedAircraft?.displayName}  ·  Halkalardan geç, süreyi kısalt, 3 yıldızı topla!";
+                modeInfoText.text = $"Uçak: {Progression.SelectedAircraft?.displayName}  ·  " + (arcade
+                    ? "Halkalardan geç, süreyi kısalt, 3 yıldızı topla!"
+                    : "İlk 3'e gir, sonraki yarışı aç. Hız ve ivme burada kazandırır!");
+        }
+
+        private static void ShowCard(CourseCardView card, CourseData course, int number)
+        {
+            var progress = course != null ? Progression.GetCourseProgress(course.id) : null;
+            card.Show(course, number, Progression.IsCourseUnlocked(course), progress?.bestStars ?? 0, progress?.bestTime ?? 0f);
         }
 
         // ---------------- Bildirim ----------------

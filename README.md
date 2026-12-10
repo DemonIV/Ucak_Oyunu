@@ -12,8 +12,9 @@ Arcade tarzı bir mobil uçak oyunu. Pervanelilerden jetlere 8 uçak var ve her 
 | 0 | Kurulum (URP, Input System, Cinemachine, Android) | ✅ |
 | 2 | Uçuş çekirdeği: statlar, joystick + tilt, kamera | ✅ |
 | 3 | Arcade parkur (eğitim + 5 bölüm), sonuç ekranı, coin/XP/kayıt, Hangar (garaj, yükseltme), test reklamı | ✅ |
+| 4 | Hava yarışı: 3 yarış, 3-5 rakip, canlı sıralama | ✅ |
 | 1 | Gerçek uçak modelleri (şimdilik yer tutucu modeller) | ⏳ |
-| 4+ | Hava Yarışı, LevelPlay + IAP, Dogfight, Serbest Uçuş | ⏳ |
+| 5+ | LevelPlay + IAP, Dogfight, Serbest Uçuş | ⏳ |
 
 ## Klasörler
 ```
@@ -22,18 +23,18 @@ mobil-oyun/
   art-source/           Blender kaynak dosyaları (_downloads/ git'e girmez)
   UcakOyunu/            Unity projesi (Unity 6000.3.17f1 LTS, URP, Android)
     Assets/_Game/
-      Data/             FlightTuning, EconomyConfig, 8 AircraftData, Courses/ (6 parkur)
+      Data/             FlightTuning, EconomyConfig, 8 AircraftData, Courses/ (6 parkur), Races/ (3 yarış)
       Resources/        GameConfig (oyunun tüm verisine tek giriş noktası)
       Scripts/
         Core/           GameServices, ServicesHost, SceneFlow, BootLoader
         Flight/         Uçuş fiziği, girdi, kamera, AircraftFactory
         Meta/           PlayerProfile, SaveService, ProgressionService, EconomyConfig
-        Modes/          ArcadeMode, CourseData, RingGate
+        Modes/          CourseModeBase → ArcadeMode / RaceMode, CourseData, RaceData, RaceRival
         Monetization/   IAdService + FakeAdService (editörde test reklamı)
         UI/             HUD'lar, Hangar, sonuç/kaza/duraklatma/ayar panelleri
       Editor/           Kurulum araçları (Tools > UcakOyunu menüsü)
-      Tests/EditMode/   Denge, ilerleme ve kayıt testleri
-      Scenes/           Boot → Hangar → Arcade (+ FlightTest)
+      Tests/EditMode/   Denge, ilerleme, kayıt ve yarış testleri
+      Scenes/           Boot → Hangar → Arcade / Race (+ FlightTest)
 ```
 
 ## Hızlı başlangıç
@@ -55,5 +56,7 @@ mobil-oyun/
 - Bir uçağın statları ve fiyatı: `Assets/_Game/Data/Aircraft/Aircraft_XX_*.asset`
 - Statların fiziğe nasıl çevrildiği (hız, dönüş ve boost aralıkları): `Assets/_Game/Data/FlightTuning.asset`
 - Ödüller, XP eğrisi, mod açılış seviyeleri, günlük reklam limiti: `Assets/_Game/Data/EconomyConfig.asset`
-- Parkurlar (halka konumları, yıldız süreleri): `Assets/_Game/Data/Courses/`. **Tools > UcakOyunu > 5. Ekonomi, Parkurlar ve GameConfig** parkurları sabit tohumla yeniden üretir.
-- Testler: **Window > General > Test Runner > EditMode** (23 test)
+- Parkurlar (halka konumları, yıldız süreleri): `Assets/_Game/Data/Courses/`. **Tools > UcakOyunu > 5. Ekonomi, Parkurlar ve GameConfig** parkurları ve yarışları sabit tohumla yeniden üretir.
+- Yarışlar (rota, tur sayısı, rakipler ve `skill` değerleri): `Assets/_Game/Editor/RaceSetup.cs` içindeki `Specs`; aynı menü komutu `Assets/_Game/Data/Races/` içine yazar.
+- Yarışı hemen denemek için: seviye 3 gerekir. `Race.unity` sahnesini açıp Play'e basarsan seviyeden bağımsız olarak ilk yarış başlar.
+- Testler: **Window > General > Test Runner > EditMode** (36 test)

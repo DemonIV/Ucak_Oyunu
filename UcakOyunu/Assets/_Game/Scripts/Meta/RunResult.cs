@@ -35,7 +35,11 @@ namespace UcakOyunu.Meta
         public int gateCoins;
         public int starCoins;
         public int firstClearCoins;
-        public int TotalCoins => gateCoins + starCoins + firstClearCoins;
+        /// <summary>Yarışta sıralama ödülü.</summary>
+        public int positionCoins;
+        /// <summary>Yarıştaki sıra (1'den başlar); yarış değilse 0.</summary>
+        public int racePosition;
+        public int TotalCoins => gateCoins + starCoins + firstClearCoins + positionCoins;
         public int xp;
         public bool firstClear;
         public bool newBestTime;
@@ -53,6 +57,9 @@ namespace UcakOyunu.Meta
     {
         public const float TwoStarGateRatio = 0.9f;
         public const float OneStarGateRatio = 0.5f;
+
+        /// <summary>Yarış: 1. = 3 yıldız, 2. = 2, 3. = 1, diğerleri 0.</summary>
+        public static int ForRacePosition(int position) => position >= 1 ? Mathf.Clamp(4 - position, 0, 3) : 0;
 
         /// <summary>
         /// 0 = bitirilemedi ya da halkaların yarısından azı; 1 = bitirdi; 2 = %90 halka + iki yıldız süresi;

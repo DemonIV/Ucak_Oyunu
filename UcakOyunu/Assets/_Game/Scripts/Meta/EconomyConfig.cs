@@ -30,6 +30,12 @@ namespace UcakOyunu.Meta
         [Tooltip("Düşüp bitiremeyince geçilen halka coin'inin verilen oranı")]
         [Range(0f, 1f)] public float failedRunCoinFactor = 0.5f;
 
+        [Header("Yarış ödülleri")]
+        [Tooltip("1., 2., 3. için coin")]
+        public int[] racePositionCoins = { 150, 80, 40 };
+        [Tooltip("İlk 3'e giremeyene")]
+        [Min(0)] public int raceParticipationCoins = 10;
+
         [Header("XP")]
         [Min(0)] public int xpPerRun = 15;
         [Min(0)] public int xpPerStar = 10;
@@ -61,6 +67,12 @@ namespace UcakOyunu.Meta
             GameModeType.FreeFlight => freeFlightUnlockLevel,
             _ => 1
         };
+
+        /// <summary>Yarışı position. (1'den başlar) bitirmenin coin ödülü.</summary>
+        public int RaceCoins(int position) =>
+            racePositionCoins != null && position >= 1 && position <= racePositionCoins.Length
+                ? racePositionCoins[position - 1]
+                : raceParticipationCoins;
 
         public int StarBonus(int stars) =>
             starBonusCoins != null && stars >= 0 && stars < starBonusCoins.Length ? starBonusCoins[stars] : 0;

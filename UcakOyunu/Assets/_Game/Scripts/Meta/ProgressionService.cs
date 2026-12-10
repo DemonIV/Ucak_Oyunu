@@ -198,43 +198,65 @@ namespace UcakOyunu.Meta
         public int BestStars(CourseData course) => course != null ? GetCourseProgress(course.id)?.bestStars ?? 0 : 0;
         public bool IsCompleted(CourseData course) => course != null && (GetCourseProgress(course.id)?.completed ?? false);
 
-        /// <summary>İlk bölüm hep açık; diğerleri bir öncekini (en az 1 yıldızla) bitirince açılır.</summary>
+        /// <summary>
+        /// Modu açıksa ilk bölüm açıktır; diğerleri bir öncekini en az 1 yıldızla bitirince açılır
+        /// (yarışta 1 yıldız = ilk 3).
+        /// </summary>
         public bool IsCourseUnlocked(CourseData course)
         {
             if (course == null) return false;
             if (course.isTutorial) return true;
-            int index = _config.arcadeCourses.IndexOf(course);
+            if (!IsModeUnlocked(course.Mode)) return false;
+            int index = _config.CourseIndex(course);
             if (index <= 0) return index == 0;
-            return IsCompleted(_config.arcadeCourses[index - 1]);
+            return IsCompleted(_config.CoursesFor(course.Mode)[index - 1]);
         }
 
-        public int TotalStars()
+        /// <summary>Moddaki bölümlerden toplanan yıldız (Arcade'de eğitim dahil).</summary>
+        public int TotalStars(GameModeType mode)
         {
-            int total = 0;
-            foreach (var c in _profile.courses) total += c.bestStars;
+            int total = mode == GameModeType.Arcade ? BestStars(_config.tutorialCourse) : 0;
+            foreach (var course in _config.CoursesFor(mode)) total += BestStars(course);
             return total;
         }
 
         /// <summary>Koşu sonucunu ödüllere çevirir, profile uygular ve dökümü döndürür.</summary>
         public RunRewards ApplyRunResult(CourseData course, RunResult result)
         {
-            var rewards = new RunRewards
+            int gateCoins = result.gatesPassed * Economy.coinsPerGate;
+            if (!result.finished) gateCoins = Mathf.FloorToInt(gateCoins * Economy.failedRunCoinFactor);
+            return Commit(course, new RunRewards
             {
-                courseId = course.id,
                 result = result,
-                levelBefore = _profile.level
-            };
+                gateCoins = gateCoins,
+                starCoins = Economy.StarBonus(result.stars)
+            });
+        }
+
+        /// <summary>Yarış sonucunu (position: 1'den başlar) ödüllere çevirir, profile uygular ve dökümü döndürür.</summary>
+        public RunRewards ApplyRaceResult(RaceData race, int position, float time)
+        {
+            int checkpoints = race.CheckpointCount;
+            return Commit(race, new RunRewards
+            {
+                result = new RunResult(checkpoints, checkpoints, time, true, StarRating.ForRacePosition(position)),
+                racePosition = position,
+                positionCoins = Economy.RaceCoins(position)
+            });
+        }
+
+        /// <summary>İlk bitiriş bonusu, XP, en iyi sonuç kaydı ve seviye atlama: tüm modlarda ortak.</summary>
+        private RunRewards Commit(CourseData course, RunRewards rewards)
+        {
+            var result = rewards.result;
+            rewards.courseId = course.id;
+            rewards.levelBefore = _profile.level;
 
             var progress = GetCourseProgress(course.id);
             rewards.previousBestStars = progress?.bestStars ?? 0;
             bool wasCompleted = progress?.completed ?? false;
             bool cleared = result.finished && result.stars > 0;
 
-            // Coin
-            int gateCoins = result.gatesPassed * Economy.coinsPerGate;
-            if (!result.finished) gateCoins = Mathf.FloorToInt(gateCoins * Economy.failedRunCoinFactor);
-            rewards.gateCoins = gateCoins;
-            rewards.starCoins = Economy.StarBonus(result.stars);
             if (cleared && !wasCompleted)
             {
                 rewards.firstClear = true;

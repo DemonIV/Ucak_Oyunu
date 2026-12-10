@@ -45,41 +45,53 @@ namespace UcakOyunu.Flight
 
         [Header("İzler")]
         [SerializeField] private TrailRenderer[] wingtipTrails = Array.Empty<TrailRenderer>();
-        [Tooltip("Bu hız oranının (0-1) veya keskin dönüşün üzerinde izler görünür")]
-        [Range(0f, 1f)] [SerializeField] private float trailSpeedThreshold = 0.85f;
+        [Tooltip("Boost'ta ya da joystick bu oranın üzerinde çekilince izler görünür")]
+        [Range(0f, 1f)] [SerializeField] private float trailSteerThreshold = 0.7f;
 
-        private AircraftController _controller;
+        private IAircraftVisualState _state;
         private Quaternion[] _surfaceRest;
         private float[] _surfaceCurrent;
         private float _propellerAngle;
 
         private void Awake()
         {
-            _controller = GetComponentInParent<AircraftController>();
             _surfaceRest = new Quaternion[surfaces.Length];
             _surfaceCurrent = new float[surfaces.Length];
             for (int i = 0; i < surfaces.Length; i++)
                 if (surfaces[i].transform != null) _surfaceRest[i] = surfaces[i].transform.localRotation;
         }
 
+        // Awake'te değil: AircraftFactory modeli, uçuş bileşeninden ÖNCE oluşturur.
+        private void Start() => _state = GetComponentInParent<IAircraftVisualState>();
+
         private void LateUpdate()
         {
-            if (_controller == null) return;
             float dt = Time.deltaTime;
-            IFlightInput input = _controller.Input;
-            bool alive = !_controller.IsCrashed;
+            if (_state == null)
+            {
+                SpinPropellers(dt, propellerIdleRpm * 0.3f); // Hangar: pervane boşta ağır ağır döner
+                return;
+            }
+
+            IFlightInput input = _state.Input;
+            bool alive = !_state.IsCrashed;
 
             UpdatePropellers(dt, alive ? input.Throttle : 0f, alive);
             UpdateSurfaces(dt, alive ? input.Steer : Vector2.zero, alive ? input.Yaw : 0f);
-            UpdateJet(alive && _controller.IsBoosting);
+            UpdateJet(alive && _state.IsBoosting);
             UpdateTrails(alive, input.Steer);
         }
 
         private void UpdatePropellers(float dt, float throttle, bool alive)
         {
-            if (propellers.Length == 0) return;
             float rpm = alive ? Mathf.Lerp(propellerIdleRpm, propellerMaxRpm, 0.4f + 0.6f * throttle) : propellerIdleRpm * 0.3f;
-            if (_controller.IsBoosting) rpm *= 1.2f;
+            if (_state.IsBoosting) rpm *= 1.2f;
+            SpinPropellers(dt, rpm);
+        }
+
+        private void SpinPropellers(float dt, float rpm)
+        {
+            if (propellers.Length == 0) return;
             _propellerAngle = (_propellerAngle + rpm * 6f * dt) % 360f; // rpm * 360 / 60
             Quaternion spin = Quaternion.AngleAxis(_propellerAngle, propellerLocalAxis);
             foreach (var prop in propellers)
@@ -123,7 +135,7 @@ namespace UcakOyunu.Flight
 
         private void UpdateTrails(bool alive, Vector2 steer)
         {
-            bool show = alive && (_controller.Speed01 >= trailSpeedThreshold || _controller.IsBoosting || Mathf.Abs(steer.y) > 0.7f);
+            bool show = alive && (_state.IsBoosting || Mathf.Abs(steer.y) > trailSteerThreshold);
             foreach (var t in wingtipTrails)
                 if (t != null) t.emitting = show;
         }

@@ -6,7 +6,7 @@ using UnityEngine.UI;
 
 namespace UcakOyunu.UI
 {
-    /// <summary>Arcade uçuş HUD'u: süre, halka sayacı, coin, geri sayım, mesajlar, ipuçları, halka göstergesi.</summary>
+    /// <summary>Halkalı modların (Arcade, Yarış) uçuş HUD'u: süre, halka/tur sayacı, coin, geri sayım, mesajlar, ipuçları, halka göstergesi.</summary>
     public sealed class ArcadeHud : MonoBehaviour
     {
         [SerializeField] private TMP_Text timeText;
@@ -63,6 +63,17 @@ namespace UcakOyunu.UI
         public void SetGates(int passed, int total)
         {
             if (gateText != null) gateText.SetText("HALKA {0}/{1}", passed, total);
+        }
+
+        /// <summary>Halka sayacının yerine serbest metin (yarışta "TUR 1/2").</summary>
+        public void SetGateLabel(string text)
+        {
+            if (gateText != null) gateText.text = text;
+        }
+
+        public void SetCoinsVisible(bool visible)
+        {
+            if (coinText != null) coinText.gameObject.SetActive(visible);
         }
 
         public void SetCoins(int coins)

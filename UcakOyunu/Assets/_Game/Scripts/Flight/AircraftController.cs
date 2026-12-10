@@ -10,7 +10,7 @@ namespace UcakOyunu.Flight
     /// </summary>
     [RequireComponent(typeof(Rigidbody))]
     [DisallowMultipleComponent]
-    public sealed class AircraftController : MonoBehaviour
+    public sealed class AircraftController : MonoBehaviour, IAircraftVisualState
     {
         [SerializeField] private FlightTuning tuning;
         [SerializeField] private AircraftData data;

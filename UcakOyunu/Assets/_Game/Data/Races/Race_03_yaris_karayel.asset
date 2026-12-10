@@ -1,0 +1,78 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 36b8a2e9bbdfd1346938f780920dcc70, type: 3}
+  m_Name: Race_03_yaris_karayel
+  m_EditorClassIdentifier: UcakOyunu.Runtime::UcakOyunu.Modes.RaceData
+  id: yaris_karayel
+  displayName: "Karayel \u015Eampiyonas\u0131"
+  description: "Jetlerle h\u0131z yar\u0131\u015F\u0131."
+  order: 2
+  isTutorial: 0
+  spawnPosition: {x: -158.71753, y: 284.01743, z: 1419.9784}
+  spawnForward: {x: 0.99198025, y: -0.08764985, z: 0.091063984}
+  gates:
+  - position: {x: 0, y: 266.77997, z: 1430.3524}
+    forward: {x: 0.99468213, y: -0.057390954, z: 0.08552002}
+    radius: 28
+  - position: {x: 365.7455, y: 207.7643, z: 1433.4897}
+    forward: {x: 0.8629205, y: -0.035998527, z: -0.50405586}
+    radius: 28
+  - position: {x: 543.4855, y: 221.99042, z: 1113.7815}
+    forward: {x: 0.5195506, y: 0.019187408, z: -0.8542242}
+    radius: 28
+  - position: {x: 751.301, y: 234.30623, z: 799.99994}
+    forward: {x: 0.113161854, y: -0.031212386, z: -0.9930862}
+    radius: 28
+  - position: {x: 617.6549, y: 180.63445, z: 443.39673}
+    forward: {x: -0.52937984, y: -0.035402823, z: -0.84764594}
+    radius: 28
+  - position: {x: 361.98962, y: 182.85498, z: 173.01562}
+    forward: {x: -0.8099428, y: 0.008431381, z: -0.5864483}
+    radius: 28
+  - position: {x: -0.00006998698, y: 192.82301, z: -0.55773926}
+    forward: {x: -0.9939365, y: 0.020096226, z: 0.10810325}
+    radius: 28
+  - position: {x: -320.09158, y: 211.22383, z: 245.58539}
+    forward: {x: -0.77534646, y: 0.061116114, z: 0.6285719}
+    radius: 28
+  - position: {x: -579.9554, y: 282.6172, z: 465.1627}
+    forward: {x: -0.6518582, y: 0.03185858, z: 0.75767136}
+    radius: 28
+  - position: {x: -791.04395, y: 256.52054, z: 800}
+    forward: {x: 0.03940843, y: -0.06363732, z: 0.9971947}
+    radius: 28
+  - position: {x: -554.90985, y: 202.20854, z: 1120.3773}
+    forward: {x: 0.62614626, y: 0.020796143, z: 0.77942824}
+    radius: 28
+  - position: {x: -331.9592, y: 286.1312, z: 1374.9706}
+    forward: {x: 0.87167823, y: 0.052895747, z: 0.4872156}
+    radius: 28
+  threeStarTime: 40
+  twoStarTime: 55
+  laps: 3
+  startDistance: 160
+  rivals:
+  - pilotName: "Ke\u015Fi\u015Fleme"
+    aircraft: {fileID: 11400000, guid: 04d24323e5dc66c4c890969b5a5bf4ae, type: 2}
+    skill: 0.98
+  - pilotName: Bora
+    aircraft: {fileID: 11400000, guid: b7432097dd83b8f45a344c310b71879c, type: 2}
+    skill: 0.98
+  - pilotName: Samyeli
+    aircraft: {fileID: 11400000, guid: 826e0654bb8735b408e81d1799a6f9bb, type: 2}
+    skill: 0.88
+  - pilotName: Poyraz
+    aircraft: {fileID: 11400000, guid: 826e0654bb8735b408e81d1799a6f9bb, type: 2}
+    skill: 0.95
+  - pilotName: Karayel
+    aircraft: {fileID: 11400000, guid: efe8e9f907a4d1c418920696726994d0, type: 2}
+    skill: 0.92

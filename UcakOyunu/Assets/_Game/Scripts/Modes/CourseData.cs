@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using UcakOyunu.Meta;
 using UnityEngine;
 
 namespace UcakOyunu.Modes
@@ -24,9 +25,10 @@ namespace UcakOyunu.Modes
 
     /// <summary>
     /// Arcade halka parkuru. Tek bir Arcade sahnesi, bu veriden halkaları dizer → yeni bölüm = yeni asset.
+    /// Yarışlar (<see cref="RaceData"/>) bundan türer.
     /// </summary>
     [CreateAssetMenu(fileName = "Course_", menuName = "UcakOyunu/Course Data", order = 3)]
-    public sealed class CourseData : ScriptableObject
+    public class CourseData : ScriptableObject
     {
         [Tooltip("Kayıt dosyasında kullanılan sabit kimlik. Yayından sonra DEĞİŞTİRME.")]
         public string id;
@@ -49,6 +51,7 @@ namespace UcakOyunu.Modes
         [Tooltip("Halkaların %90'ı + bu süre veya altı = en az 2 yıldız")]
         [Min(1f)] public float twoStarTime = 55f;
 
+        public virtual GameModeType Mode => GameModeType.Arcade;
         public int GateCount => gates?.Count ?? 0;
         public Quaternion SpawnRotation => Quaternion.LookRotation(spawnForward.sqrMagnitude > 1e-6f ? spawnForward : Vector3.forward, Vector3.up);
 

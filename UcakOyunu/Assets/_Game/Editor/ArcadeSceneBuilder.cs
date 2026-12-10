@@ -15,7 +15,7 @@ namespace UcakOyunu.EditorTools
     public static class ArcadeSceneBuilder
     {
         public const string ScenePath = "Assets/_Game/Scenes/Arcade.unity";
-        private const float PillarClearance = 120f;
+        internal const float PillarClearance = 120f;
 
         [MenuItem("Tools/UcakOyunu/Sahneler/Arcade Sahnesini Kur")]
         public static void Build()
@@ -58,20 +58,28 @@ namespace UcakOyunu.EditorTools
             UiKit.CreateEventSystem();
 
             UiKit.Set(mode, ("playerInput", player), ("cameraEffects", cameraEffects), ("flightHud", flightHud),
-                ("hud", hud), ("pauseMenu", pause), ("crashPanel", crash), ("resultsPanel", results), ("courseRoot", courseRoot),
-                ("gateUpcoming", GateMaterial("M_GateUpcoming", new Color(0.75f, 0.85f, 1f), new Color(0.3f, 0.45f, 0.7f) * 0.8f)),
-                ("gateNext", GateMaterial("M_GateNext", new Color(1f, 0.5f, 0.1f), new Color(1f, 0.42f, 0.06f) * 3f)),
-                ("gatePassed", GateMaterial("M_GatePassed", new Color(0.3f, 1f, 0.45f), new Color(0.2f, 1f, 0.35f) * 2.5f)),
-                ("gateMissed", GateMaterial("M_GateMissed", new Color(1f, 0.25f, 0.2f), new Color(1f, 0.15f, 0.1f) * 2.5f)));
+                ("hud", hud), ("pauseMenu", pause), ("crashPanel", crash), ("resultsPanel", results), ("courseRoot", courseRoot));
+            SetGateMaterials(mode);
 
             EditorSceneManager.SaveScene(scene, ScenePath);
             Debug.Log($"[UcakOyunu] Arcade sahnesi hazır: {ScenePath}");
         }
 
+        // ---------------- Yarış sahnesiyle ortak parçalar ----------------
+
+        internal static void SetGateMaterials(CourseModeBase mode)
+        {
+            UiKit.Set(mode,
+                ("gateUpcoming", GateMaterial("M_GateUpcoming", new Color(0.75f, 0.85f, 1f), new Color(0.3f, 0.45f, 0.7f) * 0.8f)),
+                ("gateNext", GateMaterial("M_GateNext", new Color(1f, 0.5f, 0.1f), new Color(1f, 0.42f, 0.06f) * 3f)),
+                ("gatePassed", GateMaterial("M_GatePassed", new Color(0.3f, 1f, 0.45f), new Color(0.2f, 1f, 0.35f) * 2.5f)),
+                ("gateMissed", GateMaterial("M_GateMissed", new Color(1f, 0.25f, 0.2f), new Color(1f, 0.15f, 0.1f) * 2.5f)));
+        }
+
         private static Material GateMaterial(string name, Color color, Color emission) =>
             EditorAssetUtil.LitMaterial(name, color, 0.6f, 0.1f, emission);
 
-        private static bool NearAnySegment(List<(Vector3 a, Vector3 b)> segments, float x, float z, float clearance)
+        internal static bool NearAnySegment(List<(Vector3 a, Vector3 b)> segments, float x, float z, float clearance)
         {
             var p = new Vector2(x, z);
             foreach (var (a, b) in segments)
@@ -87,7 +95,7 @@ namespace UcakOyunu.EditorTools
 
         // ---------------- HUD ----------------
 
-        private static ArcadeHud CreateArcadeHud(Transform canvas, List<GameObject> controls)
+        internal static ArcadeHud CreateArcadeHud(Transform canvas, List<GameObject> controls)
         {
             var time = UiKit.Text(canvas, "Time", "0:00.0", 64, UiKit.TopCenter, new Vector2(0f, -24f), new Vector2(420f, 80f), TextAlignmentOptions.Top);
             time.fontStyle = FontStyles.Bold;
@@ -156,7 +164,7 @@ namespace UcakOyunu.EditorTools
 
         // ---------------- Paneller ----------------
 
-        private static PauseMenu CreatePauseMenu(Transform canvas, SettingsPanel settings)
+        internal static PauseMenu CreatePauseMenu(Transform canvas, SettingsPanel settings)
         {
             var box = MenuPanels.Modal(canvas, "PauseMenu", new Vector2(640f, 720f), out var owner, out var root);
             MenuPanels.Title(box, "DURAKLATILDI");
@@ -193,7 +201,7 @@ namespace UcakOyunu.EditorTools
             return panel;
         }
 
-        private static ResultsPanel CreateResultsPanel(Transform canvas)
+        internal static ResultsPanel CreateResultsPanel(Transform canvas)
         {
             var box = MenuPanels.Modal(canvas, "ResultsPanel", new Vector2(1240f, 940f), out var owner, out var root);
             var title = MenuPanels.Title(box, "PARKUR TAMAMLANDI", 58f, -36f);

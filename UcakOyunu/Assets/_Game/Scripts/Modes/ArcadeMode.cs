@@ -1,220 +1,71 @@
 using System.Collections;
-using System.Collections.Generic;
 using UcakOyunu.Core;
-using UcakOyunu.Data;
-using UcakOyunu.Flight;
 using UcakOyunu.Meta;
 using UcakOyunu.Monetization;
 using UcakOyunu.UI;
 using UnityEngine;
-using UnityEngine.InputSystem;
 
 namespace UcakOyunu.Modes
 {
     /// <summary>
-    /// Arcade halka parkuru: geri sayım → uçuş → halkalar → (kaza → reklamla devam) → sonuç ve ödül.
-    /// Parkur <see cref="CourseData"/>'dan kurulur; tüm bölümler aynı sahneyi kullanır.
+    /// Arcade halka parkuru: halkalardan sırayla geç, süreyi kısalt. Kaçırılan halka geri gelmez (yıldız düşer);
+    /// kazada reklamla devam edilebilir. Parkur <see cref="CourseData"/>'dan kurulur; tüm bölümler aynı sahneyi kullanır.
     /// </summary>
-    public sealed class ArcadeMode : MonoBehaviour
+    public sealed class ArcadeMode : CourseModeBase
     {
-        private enum RunState { Countdown, Flying, Crashed, Finishing, Results }
-
-        [Header("Sahne bağlantıları")]
-        [SerializeField] private PlayerFlightInput playerInput;
-        [SerializeField] private FlightCameraEffects cameraEffects;
-        [SerializeField] private FlightHud flightHud;
-        [SerializeField] private ArcadeHud hud;
-        [SerializeField] private PauseMenu pauseMenu;
+        [Header("Arcade")]
         [SerializeField] private CrashPanel crashPanel;
-        [SerializeField] private ResultsPanel resultsPanel;
-        [SerializeField] private Transform courseRoot;
-
-        [Header("Halka malzemeleri")]
-        [SerializeField] private Material gateUpcoming;
-        [SerializeField] private Material gateNext;
-        [SerializeField] private Material gatePassed;
-        [SerializeField] private Material gateMissed;
-
-        [Header("Akış")]
-        [SerializeField] private float countdownStep = 0.65f;
         [SerializeField] private float crashPanelDelay = 1.1f;
-        [SerializeField] private float finishDelay = 1.2f;
         [Tooltip("Halkayı yarıçapın bu katı kadar ıskalamak 'kaçırdı' sayılır; daha uzağı yok sayılır")]
         [SerializeField] private float missRadiusFactor = 5f;
-
-        [Header("Parkurdan çıkma")]
+        [Tooltip("Sıradaki halkaya bu kadar (m) uzaklaşınca 'parkura dön' uyarısı")]
         [SerializeField] private float lostDistance = 1100f;
-        [SerializeField] private float lostTimeout = 5f;
-        [SerializeField] private float worldHalfSize = 2900f;
-        [SerializeField] private float ceiling = 1200f;
 
-        private readonly List<RingGate> _gates = new List<RingGate>();
-        private RunState _state;
-        private CourseData _course;
-        private AircraftData _aircraftData;
-        private AircraftController _aircraft;
         private int _nextGate;
         private int _lastPassedGate = -1;
         private int _passed;
-        private int _missed;
-        private float _time;
         private int _revivesUsed;
-        private float _lostTimer;
-        private Vector3 _previousPosition;
-        private bool _paused;
-        private RunRewards _rewards;
 
-        private static ProgressionService Progression => GameServices.Progression;
-        private static GameConfig Config => GameServices.Config;
-
-        public CourseData Course => _course;
-        public AircraftController Aircraft => _aircraft;
         public int NextGateIndex => _nextGate;
         public int GatesPassed => _passed;
-        public bool IsFlying => _state == RunState.Flying;
 
-        private void Start()
+        protected override CourseData ResolveCourse() => SceneFlow.ResolveCourse(Config, Progression);
+
+        protected override string CountdownSubtitle =>
+            $"{Gates.Count} halka  ·  3 yıldız: {ArcadeHud.FormatTime(Course.threeStarTime)}";
+
+        protected override string FinishMessage => "PARKUR TAMAM!";
+
+        protected override bool IsOffCourse(Vector3 position) =>
+            _nextGate < Gates.Count && Vector3.Distance(position, Gates[_nextGate].Position) > lostDistance;
+
+        protected override void OnPrepared()
         {
-            GameServices.EnsureInitialized();
-            _course = SceneFlow.ResolveCourse(Config, Progression);
-            if (_course == null || _course.GateCount == 0)
-            {
-                Debug.LogError("[ArcadeMode] Oynanacak parkur yok (GameConfig.arcadeCourses boş).", this);
-                enabled = false;
-                return;
-            }
-
-            BuildGates();
-            SpawnAircraft();
-            BindUi();
-            StartCoroutine(CountdownRoutine());
-        }
-
-        private void OnEnable() => GameSettings.Changed += ApplySettings;
-        private void OnDisable() => GameSettings.Changed -= ApplySettings;
-
-        private void ApplySettings()
-        {
-            if (_aircraft != null) _aircraft.AutoLevelAssist = GameSettings.AutoLevel;
-        }
-
-        private void OnDestroy()
-        {
-            Time.timeScale = 1f;
-            if (_aircraft != null) _aircraft.Crashed -= OnCrashed;
-        }
-
-        // ---------------- Kurulum ----------------
-
-        private void BuildGates()
-        {
-            if (courseRoot == null) courseRoot = new GameObject("Course").transform;
-            for (int i = 0; i < _course.gates.Count; i++)
-                _gates.Add(RingGate.Create(courseRoot, i, _course.gates[i], gateUpcoming, gateNext, gatePassed, gateMissed));
-        }
-
-        private void SpawnAircraft()
-        {
-            _aircraftData = Progression.SelectedAircraft;
-            var stats = Progression.GetStats(_aircraftData);
-            _aircraft = AircraftFactory.Create(_aircraftData, Config.ModelFor(_aircraftData), stats, Config.flightTuning,
-                playerInput, _course.spawnPosition, _course.SpawnRotation, gameObject.layer);
-            _aircraft.AutoLevelAssist = GameSettings.AutoLevel;
-            _aircraft.Crashed += OnCrashed;
-            _previousPosition = _aircraft.transform.position;
-
-            if (cameraEffects != null) cameraEffects.SetTarget(_aircraft);
-            if (flightHud != null) flightHud.SetTarget(_aircraft);
-        }
-
-        private void BindUi()
-        {
-            hud.PauseClicked += Pause;
-            hud.SetGates(0, _gates.Count);
+            hud.SetGates(0, Gates.Count);
             hud.SetCoins(0);
-            hud.SetTime(0f);
-            hud.Indicator.SetTarget(null, _aircraft.transform);
-
-            pauseMenu.ResumeClicked += Resume;
-            pauseMenu.RestartClicked += Restart;
-            pauseMenu.HangarClicked += SceneFlow.GoToHangar;
+            if (Course.isTutorial) hud.ShowHint(TutorialHint(-1));
 
             crashPanel.ReviveClicked += OnReviveClicked;
             crashPanel.GiveUpClicked += OnGiveUpClicked;
             crashPanel.RetryClicked += Restart;
-
-            resultsPanel.RetryClicked += Restart;
-            resultsPanel.NextClicked += PlayNextCourse;
-            resultsPanel.HangarClicked += SceneFlow.GoToHangar;
-            resultsPanel.DoubleClicked += OnDoubleClicked;
         }
 
-        private IEnumerator CountdownRoutine()
-        {
-            _state = RunState.Countdown;
-            Time.timeScale = 0f;
+        protected override void OnFlyingStarted() => HighlightNextGate();
 
-            string subtitle = $"{_gates.Count} halka  ·  3 yıldız: {ArcadeHud.FormatTime(_course.threeStarTime)}";
-            hud.ShowTitle(_course.displayName, subtitle);
-            if (_course.isTutorial) hud.ShowHint(TutorialHint(-1));
+        // ---------------- Halkalar ----------------
 
-            for (int i = 3; i >= 1; i--)
-            {
-                hud.ShowCountdown(i.ToString());
-                yield return new WaitForSecondsRealtime(countdownStep);
-            }
-
-            hud.ShowCountdown("BAŞLA!");
-            hud.HideTitle();
-            _state = RunState.Flying;
-            if (!_paused) Time.timeScale = 1f;
-            if (playerInput != null) playerInput.Calibrate();
-            HighlightNextGate();
-
-            yield return new WaitForSecondsRealtime(0.6f);
-            hud.ShowCountdown(null);
-        }
-
-        // ---------------- Uçuş döngüsü ----------------
-
-        private void Update()
-        {
-            var keyboard = Keyboard.current;
-            if (keyboard != null && keyboard.escapeKey.wasPressedThisFrame)
-            {
-                if (_paused) Resume();
-                else if (_state == RunState.Flying || _state == RunState.Countdown) Pause();
-            }
-
-            if (_state != RunState.Flying || _aircraft == null || _paused) return;
-
-            _time += Time.deltaTime;
-            hud.SetTime(_time);
-
-            Vector3 position = _aircraft.transform.position;
-            CheckGates(_previousPosition, position);
-            _previousPosition = position;
-            if (_state == RunState.Flying) CheckLost(position);
-        }
-
-        private void CheckGates(Vector3 from, Vector3 to)
+        protected override void TickFlying(Vector3 from, Vector3 to)
         {
             // Eğitimde halka "kaçırılamaz": oyuncu sıradaki halkadan geçene kadar hedef değişmez,
             // böylece düz uçarak bitirmek yerine yönlendirmeyi öğrenir.
-            bool strict = _course.isTutorial;
-            int last = Mathf.Min(_nextGate + (strict ? 1 : 2), _gates.Count);
+            bool strict = Course.isTutorial;
+            int last = Mathf.Min(_nextGate + (strict ? 1 : 2), Gates.Count);
             for (int k = _nextGate; k < last; k++)
             {
-                var gate = _gates[k];
-                float before = gate.SignedDistance(from);
-                float after = gate.SignedDistance(to);
-                if (before >= 0f || after < 0f) continue;
+                var gate = Gates[k];
+                if (!CrossedPlane(gate, from, to, out float radial)) continue;
 
-                float t = before / (before - after);
-                Vector3 crossing = Vector3.Lerp(from, to, t);
-                float radial = Vector3.Distance(crossing, gate.Position);
-
-                if (radial <= gate.Radius * 1.05f)
+                if (IsInside(gate, radial))
                 {
                     PassGate(k);
                     return;
@@ -229,27 +80,22 @@ namespace UcakOyunu.Modes
 
         private void PassGate(int index)
         {
-            for (int i = _nextGate; i < index; i++)
-            {
-                _gates[i].SetState(GateState.Missed);
-                _missed++;
-            }
+            for (int i = _nextGate; i < index; i++) Gates[i].SetState(GateState.Missed);
 
-            _gates[index].SetState(GateState.Passed);
+            Gates[index].SetState(GateState.Passed);
             _passed++;
             _nextGate = index + 1;
             _lastPassedGate = index;
 
             hud.SetCoins(_passed * Config.economy.coinsPerGate);
             hud.FlashGate(true);
-            if (_course.isTutorial) hud.ShowHint(TutorialHint(index));
+            if (Course.isTutorial) hud.ShowHint(TutorialHint(index));
             AfterGateChange();
         }
 
         private void MissGate(int index)
         {
-            _gates[index].SetState(GateState.Missed);
-            _missed++;
+            Gates[index].SetState(GateState.Missed);
             _nextGate = index + 1;
             hud.FlashGate(false);
             AfterGateChange();
@@ -257,73 +103,35 @@ namespace UcakOyunu.Modes
 
         private void AfterGateChange()
         {
-            hud.SetGates(_passed, _gates.Count);
-            if (_nextGate >= _gates.Count)
-            {
-                hud.Indicator.SetTarget(null, _aircraft.transform);
-                Finish(true);
-                return;
-            }
-            HighlightNextGate();
+            hud.SetGates(_passed, Gates.Count);
+            if (_nextGate >= Gates.Count) Finish(true);
+            else HighlightNextGate();
         }
 
         private void HighlightNextGate()
         {
-            if (_nextGate >= _gates.Count) return;
-            _gates[_nextGate].SetState(GateState.Next);
-            hud.Indicator.SetTarget(_gates[_nextGate].transform, _aircraft.transform);
+            if (_nextGate >= Gates.Count) return;
+            Gates[_nextGate].SetState(GateState.Next);
+            hud.Indicator.SetTarget(Gates[_nextGate].transform, Aircraft.transform);
         }
 
-        private void CheckLost(Vector3 position)
+        protected override void Respawn()
         {
-            bool outside = Mathf.Abs(position.x) > worldHalfSize || Mathf.Abs(position.z) > worldHalfSize ||
-                           position.y > ceiling;
-            bool far = _nextGate < _gates.Count &&
-                       Vector3.Distance(position, _gates[_nextGate].Position) > lostDistance;
-
-            if (!outside && !far)
-            {
-                if (_lostTimer > 0f) hud.HideWarning();
-                _lostTimer = 0f;
-                return;
-            }
-
-            _lostTimer += Time.deltaTime;
-            int secondsLeft = Mathf.CeilToInt(lostTimeout - _lostTimer);
-            hud.ShowWarning($"PARKURA DÖN!  {Mathf.Max(0, secondsLeft)}");
-            if (_lostTimer >= lostTimeout) RespawnAtCheckpoint();
-        }
-
-        private void RespawnAtCheckpoint()
-        {
-            Vector3 from = _lastPassedGate >= 0 ? _gates[_lastPassedGate].Position : _course.spawnPosition;
-            Vector3 to = _nextGate < _gates.Count ? _gates[_nextGate].Position : from + Vector3.forward * 100f;
+            Vector3 from = _lastPassedGate >= 0 ? Gates[_lastPassedGate].Position : Course.spawnPosition;
+            Vector3 to = _nextGate < Gates.Count ? Gates[_nextGate].Position : from + Vector3.forward * 100f;
             Vector3 direction = (to - from).sqrMagnitude > 1f ? (to - from).normalized : Vector3.forward;
-
-            Vector3 spawn = from - direction * 40f;
-            spawn.y = Mathf.Max(spawn.y, 45f);
-            _aircraft.Revive(spawn, Quaternion.LookRotation(direction, Vector3.up));
-            _previousPosition = spawn;
-            _lostTimer = 0f;
-            hud.HideWarning();
-            if (cameraEffects != null) cameraEffects.SetTarget(_aircraft);
+            RespawnAt(from - direction * 40f, direction);
         }
 
         // ---------------- Kaza ve devam ----------------
 
-        private void OnCrashed(Collision _)
-        {
-            if (_state != RunState.Flying) return;
-            _state = RunState.Crashed;
-            hud.HideWarning();
-            StartCoroutine(CrashRoutine());
-        }
+        protected override void HandleCrash() => StartCoroutine(CrashRoutine());
 
         private IEnumerator CrashRoutine()
         {
             yield return new WaitForSeconds(crashPanelDelay);
 
-            if (_course.isTutorial)
+            if (Course.isTutorial)
             {
                 // Eğitimde ceza yok: kısa bir moral mesajı ve kaldığı yerden devam.
                 hud.ShowMessage("Sorun değil, tekrar dene!", new Color(1f, 0.85f, 0.4f), 1.2f);
@@ -335,14 +143,14 @@ namespace UcakOyunu.Modes
             bool canRevive = _revivesUsed < Config.economy.revivesPerRun &&
                              GameServices.Ads.IsRewardedReady(AdPlacements.Revive);
             hud.SetControlsVisible(false);
-            crashPanel.Show(canRevive, _passed, _gates.Count);
+            crashPanel.Show(canRevive, _passed, Gates.Count);
         }
 
         private void OnReviveClicked()
         {
             GameServices.Ads.ShowRewarded(AdPlacements.Revive, rewarded =>
             {
-                if (!rewarded || _state != RunState.Crashed) return;
+                if (!rewarded || State != RunState.Crashed) return;
                 _revivesUsed++;
                 crashPanel.Hide();
                 ReviveNow();
@@ -351,9 +159,10 @@ namespace UcakOyunu.Modes
 
         private void ReviveNow()
         {
-            RespawnAtCheckpoint();
+            Respawn();
             hud.SetControlsVisible(true);
-            _state = RunState.Flying;
+            State = RunState.Flying;
+            HighlightNextGate(); // kontroller gizlenirken gösterge de kapanmıştı
         }
 
         private void OnGiveUpClicked()
@@ -362,84 +171,16 @@ namespace UcakOyunu.Modes
             Finish(false);
         }
 
-        // ---------------- Bitiş ve sonuç ----------------
+        // ---------------- Sonuç ----------------
 
-        private void Finish(bool finished)
+        protected override RunRewards ApplyResult(bool finished)
         {
-            if (_state == RunState.Finishing || _state == RunState.Results) return;
-            _state = RunState.Finishing;
-
-            int stars = StarRating.Evaluate(_course, _passed, _gates.Count, _time, finished);
-            var result = new RunResult(_passed, _gates.Count, _time, finished, stars);
-            _rewards = Progression.ApplyRunResult(_course, result);
-            SceneFlow.LastRewards = _rewards;
-            GameServices.Save();
-
-            StartCoroutine(ShowResultsRoutine(finished));
+            int stars = StarRating.Evaluate(Course, _passed, Gates.Count, Elapsed, finished);
+            return Progression.ApplyRunResult(Course, new RunResult(_passed, Gates.Count, Elapsed, finished, stars));
         }
 
-        private IEnumerator ShowResultsRoutine(bool finished)
-        {
-            if (finished)
-            {
-                hud.ShowMessage("PARKUR TAMAM!", new Color(0.45f, 1f, 0.55f), finishDelay);
-                _aircraft.SetInput(NullFlightInput.Instance); // düz uçmaya devam etsin
-                yield return new WaitForSeconds(finishDelay);
-            }
-
-            _state = RunState.Results;
-            hud.SetControlsVisible(false);
-            hud.ShowHint(null);
-            var next = Config.NextCourse(_course);
-            bool hasNext = next != null && Progression.IsCourseUnlocked(next);
-            resultsPanel.Show(_rewards, _course, hasNext, CanDouble(), Progression);
-        }
-
-        private bool CanDouble() =>
-            _rewards != null && !_rewards.doubled && _rewards.TotalCoins > 0 &&
-            GameServices.Ads.IsRewardedReady(AdPlacements.DoubleCoins);
-
-        private void OnDoubleClicked()
-        {
-            GameServices.Ads.ShowRewarded(AdPlacements.DoubleCoins, rewarded =>
-            {
-                if (rewarded) Progression.DoubleRunCoins(_rewards);
-                resultsPanel.Refresh(_rewards, CanDouble(), Progression);
-            });
-        }
-
-        private void PlayNextCourse()
-        {
-            var next = Config.NextCourse(_course);
-            if (next != null) SceneFlow.PlayCourse(next);
-            else SceneFlow.GoToHangar();
-        }
-
-        private void Restart() => SceneFlow.PlayCourse(_course);
-
-        // ---------------- Duraklatma ----------------
-
-        private void Pause()
-        {
-            if (_paused || _state == RunState.Results || _state == RunState.Finishing) return;
-            _paused = true;
-            Time.timeScale = 0f;
-            pauseMenu.Show();
-        }
-
-        private void Resume()
-        {
-            if (!_paused) return;
-            _paused = false;
-            pauseMenu.Hide();
-            Time.timeScale = _state == RunState.Countdown ? 0f : 1f;
-            if (playerInput != null) playerInput.Calibrate();
-        }
-
-        private void OnApplicationPause(bool paused)
-        {
-            if (paused && (_state == RunState.Flying || _state == RunState.Countdown)) Pause();
-        }
+        protected override void ShowResults(bool hasNext, bool canDouble) =>
+            resultsPanel.Show(Rewards, Course, hasNext, canDouble, Progression);
 
         // ---------------- Eğitim ----------------
 
