@@ -45,7 +45,7 @@ namespace UcakOyunu.EditorTools
             var courseRoot = new GameObject("Course").transform;
             courseRoot.SetParent(modeGo.transform, false);
 
-            var canvas = UiKit.CreateCanvas("HUD").transform;
+            var canvas = UiKit.CreateScreen("HUD");
             var flightHud = SceneKit.CreateFlightHud(canvas, false);
             var controls = new List<GameObject>(SceneKit.CreateFlightControls(canvas));
             var hud = ArcadeSceneBuilder.CreateArcadeHud(canvas, controls);

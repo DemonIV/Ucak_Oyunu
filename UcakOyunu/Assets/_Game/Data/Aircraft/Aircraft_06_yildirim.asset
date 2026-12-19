@@ -27,8 +27,12 @@ MonoBehaviour:
   coinPrice: 80000
   requiredPlayerLevel: 10
   iapProductId: 
-  modelPrefab: {fileID: 6981727474967206200, guid: dd2f2eee622d23f40bd902321973370f, type: 3}
+  modelPrefab: {fileID: 686728418562266006, guid: 74f9e4cd7df6daf4d84065844a5b6b82, type: 3}
   icon: {fileID: 0}
+  modelCredit: "\"F 16 C\" \u2014 Uxman (sketchfab.com/Usman1684) \xB7 sketchfab.com/3d-models/f-16-c-1a4a3013741e4fa5a70f5548958c21f0
+    \xB7 CC BY 4.0 (creativecommons.org/licenses/by/4.0) \xB7 De\u011Fi\u015Ftirildi:
+    \xF6l\xE7ek ve y\xF6n ayarland\u0131, kontrol y\xFCzeyleri ayr\u0131ld\u0131,
+    dokular d\xF6n\xFC\u015Ft\xFCr\xFCld\xFC."
   upgradeBaseCost: 1300
   maxUpgradeLevel: 5
   pointsPerUpgradeLevel: 2

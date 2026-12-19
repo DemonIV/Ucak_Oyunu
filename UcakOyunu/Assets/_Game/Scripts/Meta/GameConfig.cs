@@ -35,12 +35,17 @@ namespace UcakOyunu.Meta
         [Tooltip("Açılış sırasına göre; her görev bir önceki tamamlanınca açılır")]
         public List<DogfightData> dogfightMissions = new List<DogfightData>();
 
-        /// <summary>Moddaki bölümler, açılış sırasıyla (eğitim hariç). Henüz yapılmamış modlarda boş liste.</summary>
+        [Header("Serbest uçuş")]
+        [Tooltip("Açılış sırasına göre; her görev bir önceki tamamlanınca açılır")]
+        public List<FreeFlightData> freeFlightMissions = new List<FreeFlightData>();
+
+        /// <summary>Moddaki bölümler, açılış sırasıyla (eğitim hariç).</summary>
         public IReadOnlyList<CourseData> CoursesFor(GameModeType mode) => mode switch
         {
             GameModeType.Arcade => arcadeCourses,
             GameModeType.Race => raceCourses,
             GameModeType.Dogfight => dogfightMissions,
+            GameModeType.FreeFlight => freeFlightMissions,
             _ => Array.Empty<CourseData>()
         };
 
@@ -62,6 +67,8 @@ namespace UcakOyunu.Meta
                 if (r != null && string.Equals(r.id, id, StringComparison.Ordinal)) return r;
             foreach (var d in dogfightMissions)
                 if (d != null && string.Equals(d.id, id, StringComparison.Ordinal)) return d;
+            foreach (var f in freeFlightMissions)
+                if (f != null && string.Equals(f.id, id, StringComparison.Ordinal)) return f;
             return null;
         }
 

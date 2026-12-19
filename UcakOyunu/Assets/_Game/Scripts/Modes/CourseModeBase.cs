@@ -11,7 +11,7 @@ using UnityEngine.InputSystem;
 namespace UcakOyunu.Modes
 {
     /// <summary>
-    /// Uçuş modlarının (Arcade, Yarış, Dogfight) ortak akışı: kurulum → geri sayım → uçuş → bitiş → sonuç,
+    /// Uçuş modlarının ortak akışı: kurulum → geri sayım → uçuş → bitiş → sonuç,
     /// artı duraklatma, parkurdan çıkma uyarısı ve x2 coin. Kurallar alt sınıflarda.
     /// </summary>
     public abstract class CourseModeBase : MonoBehaviour
@@ -84,6 +84,8 @@ namespace UcakOyunu.Modes
 
         /// <summary>Geri sayım sonrası her karede, uçak düşmüş olsa bile (ör. yarış rakipleri).</summary>
         protected virtual void TickWorld(float dt) { }
+        /// <summary>HUD'da görünen süre (süre sınırlı görevde geri sayar).</summary>
+        protected virtual float DisplayTime => Elapsed;
         /// <summary>Uçak düşükken süre işlesin mi.</summary>
         protected virtual bool ClockRunsWhileCrashed => false;
 
@@ -125,8 +127,11 @@ namespace UcakOyunu.Modes
         {
             if (courseRoot == null) courseRoot = new GameObject("Course").transform;
             for (int i = 0; i < Course.gates.Count; i++)
-                _gates.Add(RingGate.Create(courseRoot, i, Course.gates[i], gateUpcoming, gateNext, gatePassed, gateMissed));
+                _gates.Add(CreateGate(i, Course.gates[i]));
         }
+
+        protected RingGate CreateGate(int index, GatePose pose) =>
+            RingGate.Create(courseRoot, index, pose, gateUpcoming, gateNext, gatePassed, gateMissed);
 
         private void SpawnAircraft()
         {
@@ -144,7 +149,7 @@ namespace UcakOyunu.Modes
         private void BindUi()
         {
             hud.PauseClicked += Pause;
-            hud.SetTime(0f);
+            hud.SetTime(DisplayTime);
             hud.Indicator.SetTarget(null, Aircraft.transform);
 
             pauseMenu.ResumeClicked += Resume;
@@ -197,7 +202,7 @@ namespace UcakOyunu.Modes
             if (State == RunState.Flying || (State == RunState.Crashed && ClockRunsWhileCrashed))
             {
                 Elapsed += dt;
-                hud.SetTime(Elapsed);
+                hud.SetTime(DisplayTime);
             }
             TickWorld(dt);
 
@@ -250,6 +255,13 @@ namespace UcakOyunu.Modes
             if (cameraEffects != null) cameraEffects.SetTarget(Aircraft);
         }
 
+        /// <summary>Süreye ceza ekler (ör. kaçan halka).</summary>
+        protected void AddTimePenalty(float seconds)
+        {
+            Elapsed += seconds;
+            hud.SetTime(DisplayTime);
+        }
+
         protected void ShakeCamera(float force)
         {
             if (cameraEffects != null) cameraEffects.Shake(force);
@@ -282,10 +294,10 @@ namespace UcakOyunu.Modes
 
         private IEnumerator ShowResultsRoutine(bool finished)
         {
+            Aircraft.SetInput(NullFlightInput.Instance); // düz uçmaya devam etsin
             if (finished)
             {
                 hud.ShowMessage(FinishMessage, new Color(0.45f, 1f, 0.55f), finishDelay);
-                Aircraft.SetInput(NullFlightInput.Instance); // düz uçmaya devam etsin
                 yield return new WaitForSeconds(finishDelay);
             }
 

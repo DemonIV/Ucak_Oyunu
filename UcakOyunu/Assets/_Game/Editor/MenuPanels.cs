@@ -50,16 +50,36 @@ namespace UcakOyunu.EditorTools
                 reset = UiKit.Button(box, "ResetButton", "İLERLEMEYİ SIFIRLA", 28, new Color(0.55f, 0.15f, 0.15f, 1f), UiKit.TopCenter,
                     new Vector2(0f, -725f), new Vector2(520f, 76f), out resetLabel);
 
-            var credits = UiKit.Text(box, "Credits", "Yazı tipi: Liberation Sans (SIL OFL 1.1)  ·  Model kredileri: Assets/ThirdParty/LICENSES.md",
-                20, UiKit.BottomCenter, new Vector2(0f, 160f), new Vector2(900f, 30f), TextAlignmentOptions.Center);
-            credits.color = new Color(1f, 1f, 1f, 0.45f);
+            var creditsButton = UiKit.Button(box, "CreditsButton", "KREDİLER", 24, new Color(1f, 1f, 1f, 0.08f), UiKit.BottomCenter,
+                new Vector2(0f, 156f), new Vector2(260f, 56f), out var creditsLabel);
+            creditsLabel.color = new Color(1f, 1f, 1f, 0.7f);
             var close = UiKit.Button(box, "CloseButton", "KAPAT", 36, UiKit.Orange, UiKit.BottomCenter, new Vector2(0f, 40f), new Vector2(400f, 100f));
+            var creditsPanel = CreateCredits(canvas); // ayarların üstünde açılsın diye ondan sonra kurulur
 
             var panel = owner.AddComponent<SettingsPanel>();
             UiKit.Set(panel, ("root", root), ("schemeButton", scheme), ("schemeLabel", schemeLabel), ("invertButton", invert),
                 ("invertLabel", invertLabel), ("autoLevelButton", level), ("autoLevelLabel", levelLabel), ("autoFireButton", fire), ("autoFireLabel", fireLabel),
                 ("sensitivitySlider", slider), ("sensitivityLabel", sensitivityLabel), ("resetButton", reset),
-                ("resetLabel", resetLabel), ("closeButton", close));
+                ("resetLabel", resetLabel), ("closeButton", close), ("creditsButton", creditsButton), ("creditsPanel", creditsPanel));
+            return panel;
+        }
+
+        /// <summary>Krediler: CC BY modellerin yazar/link/lisans bilgisi (metin çalışma anında AircraftData'dan gelir).</summary>
+        public static CreditsPanel CreateCredits(Transform canvas)
+        {
+            var box = Modal(canvas, "CreditsPanel", new Vector2(1500f, 960f), out var owner, out var root);
+            Title(box, "KREDİLER");
+            var body = UiKit.Text(box, "Body", string.Empty, 26, UiKit.TopCenter, new Vector2(0f, -130f), new Vector2(1380f, 660f),
+                TextAlignmentOptions.TopLeft);
+            body.textWrappingMode = TextWrappingModes.Normal;
+            body.enableAutoSizing = true;
+            body.fontSizeMin = 15f;
+            body.fontSizeMax = 26f;
+            body.lineSpacing = 6f;
+            var close = UiKit.Button(box, "CloseButton", "KAPAT", 36, UiKit.Orange, UiKit.BottomCenter, new Vector2(0f, 40f), new Vector2(400f, 100f));
+
+            var panel = owner.AddComponent<CreditsPanel>();
+            UiKit.Set(panel, ("root", root), ("body", body), ("closeButton", close));
             return panel;
         }
 

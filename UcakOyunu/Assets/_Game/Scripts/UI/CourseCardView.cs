@@ -60,6 +60,10 @@ namespace UcakOyunu.UI
                 case DogfightData mission:
                     if (!unlocked) return "Önceki görevi tamamla";
                     return $"{mission.EnemyCount} düşman" + (best ?? $" · {mission.waves.Count} dalga");
+                case FreeFlightData flight:
+                    if (!unlocked) return "Önceki görevi tamamla";
+                    return $"{flight.rewardCoins} coin" +
+                           (best ?? (flight.freeRoam ? " · Süresiz gezinti" : flight.timeLimit > 0f ? $" · Süre {ArcadeHud.FormatTime(flight.timeLimit)}" : null));
                 default:
                     if (!unlocked) return "Önceki bölümü bitir";
                     return $"{course.GateCount} halka" + best;

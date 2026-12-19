@@ -47,10 +47,19 @@ namespace UcakOyunu.EditorTools
             return canvas;
         }
 
+        /// <summary>Canvas + güvenli alan: arayüz telefonun çentiğinin altına girmez. Öğeler dönen Transform'a eklenir.</summary>
+        public static Transform CreateScreen(string name)
+        {
+            var root = Stretch(CreateCanvas(name).transform, "SafeArea");
+            root.gameObject.AddComponent<UI.SafeArea>();
+            return root;
+        }
+
         public static void CreateEventSystem()
         {
             var go = new GameObject("EventSystem");
-            go.AddComponent<EventSystem>();
+            // Ekrandaki joystick/BOOST sanal gamepad'dir: arayüzde "gezin/onayla" sayılıp düğmelere basmasın.
+            go.AddComponent<EventSystem>().sendNavigationEvents = false;
             go.AddComponent<InputSystemUIInputModule>();
         }
 
@@ -113,7 +122,8 @@ namespace UcakOyunu.EditorTools
         /// <summary>Ebeveyni kaplayan yarı saydam arka plan (dokunuşları da engeller).</summary>
         public static Image Backdrop(Transform parent, string name, Color color)
         {
-            var rt = Stretch(parent, name);
+            // Güvenli alanın dışına da taşsın: çentiğin yanında karartılmamış şerit kalmasın.
+            var rt = Stretch(parent, name, -400f);
             var image = rt.gameObject.AddComponent<Image>();
             image.color = color;
             return image;

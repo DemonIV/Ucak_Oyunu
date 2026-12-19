@@ -29,6 +29,7 @@ MonoBehaviour:
   iapProductId: 
   modelPrefab: {fileID: 8918503599894473922, guid: 3cdbaaf0051f04e48bdcc2380d12e777, type: 3}
   icon: {fileID: 0}
+  modelCredit: 
   upgradeBaseCost: 40
   maxUpgradeLevel: 5
   pointsPerUpgradeLevel: 2

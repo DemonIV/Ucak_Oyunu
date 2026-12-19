@@ -32,6 +32,16 @@ namespace UcakOyunu.Flight
         private bool _boosting;
         private bool _initialized;
 
+        // Pistte: kalkışta azami hızın bu oranında burun kaldırılabilir; oyuncu çekmezse biraz sonra kendiliğinden kalkar.
+        private const float LiftoffSpeedFraction = 0.45f;
+        private const float AutoLiftSpeedFraction = 0.65f;
+        private const float LiftoffPitch = 9f;
+        private const float GroundTurnRate = 45f;
+        private const float RollOutTime = 2.5f;
+        private float _groundY;
+        private bool _rollingOut;
+        private float _rollOutRate;
+
         public event Action<Collision> Crashed;
         public event Action<bool> BoostStateChanged;
 
@@ -46,6 +56,10 @@ namespace UcakOyunu.Flight
         public float BoostEnergy01 => _boostEnergy;
         public bool IsBoosting => _boosting;
         public bool IsCrashed { get; private set; }
+        /// <summary>Pistte, tekerleklerin üstünde.</summary>
+        public bool IsGrounded { get; private set; }
+        /// <summary>Dikey hız (m/s, yukarı +).</summary>
+        public float VerticalSpeed => IsCrashed || IsGrounded ? 0f : transform.forward.y * _speed;
         public float Altitude => transform.position.y;
         public int DisplaySpeed => tuning != null ? tuning.ToDisplaySpeed(_speed) : Mathf.RoundToInt(_speed * 3.6f);
 
@@ -95,6 +109,8 @@ namespace UcakOyunu.Flight
             _boostEnergy = 1f;
             _boosting = false;
             IsCrashed = false;
+            IsGrounded = false;
+            _rollingOut = false;
             _body.useGravity = false;
             _body.linearVelocity = transform.forward * _speed;
             _body.angularVelocity = Vector3.zero;
@@ -108,6 +124,11 @@ namespace UcakOyunu.Flight
             if (!_initialized || IsCrashed) return;
 
             float dt = Time.fixedDeltaTime;
+            if (IsGrounded)
+            {
+                UpdateGround(dt);
+                return;
+            }
             UpdateBoost(dt);
             UpdateSpeed(dt);
             UpdateRotation(dt);
@@ -198,6 +219,57 @@ namespace UcakOyunu.Flight
             _body.MoveRotation(rotation);
         }
 
+        // ---------------- Pist: kalkış ve iniş ----------------
+
+        /// <summary>Uçağı pistte, durur halde kalkışa hazırlar.</summary>
+        /// <param name="groundY">Yerdeyken uçak merkezinin yüksekliği.</param>
+        public void PlaceOnGround(float groundY)
+        {
+            _groundY = groundY;
+            _speed = 0f;
+            _rollingOut = false;
+            IsGrounded = true;
+            _body.linearVelocity = Vector3.zero;
+        }
+
+        /// <summary>Uçak piste değdi. <paramref name="stop"/> ise yavaşlayıp durur, değilse hızlanıp yeniden kalkar.</summary>
+        public void TouchDown(float groundY, bool stop)
+        {
+            _groundY = groundY;
+            _rollingOut = stop;
+            _rollOutRate = _speed / RollOutTime;
+            IsGrounded = true;
+            if (!_boosting) return;
+            _boosting = false;
+            BoostStateChanged?.Invoke(false);
+        }
+
+        /// <summary>Pistte duran uçağı yeniden kalkışa geçirir.</summary>
+        public void BeginTakeoff() => _rollingOut = false;
+
+        private void UpdateGround(float dt)
+        {
+            if (_rollingOut) _speed = Mathf.MoveTowards(_speed, 0f, _rollOutRate * dt);
+            else _speed = Mathf.MoveTowards(_speed, _params.maxSpeed * AutoLiftSpeedFraction,
+                _params.acceleration * Mathf.Clamp01(_input.Throttle) * dt);
+
+            // Kanatlar ve burun düzelir; direksiyon yalnızca yönü değiştirir.
+            Vector2 steer = Vector2.ClampMagnitude(_input.Steer, 1f);
+            float turn = Mathf.Clamp(steer.x + _input.Yaw, -1f, 1f) * GroundTurnRate * Mathf.InverseLerp(0f, 8f, _speed) * dt;
+            Vector3 heading = Vector3.ProjectOnPlane(transform.forward, Vector3.up).normalized;
+            if (heading.sqrMagnitude < 0.5f) heading = Vector3.forward;
+            heading = Quaternion.AngleAxis(turn, Vector3.up) * heading;
+            _body.MoveRotation(Quaternion.RotateTowards(_body.rotation, Quaternion.LookRotation(heading), 90f * dt));
+            _body.linearVelocity = heading * _speed + Vector3.up * ((_groundY - _body.position.y) * 6f);
+            _body.angularVelocity = Vector3.zero;
+
+            if (_rollingOut) return;
+            bool pulled = steer.y > 0.2f && _speed >= _params.maxSpeed * LiftoffSpeedFraction;
+            if (!pulled && _speed < _params.maxSpeed * AutoLiftSpeedFraction - 0.1f) return;
+            IsGrounded = false;
+            _body.MoveRotation(Quaternion.LookRotation(heading) * Quaternion.Euler(-LiftoffPitch, 0f, 0f));
+        }
+
         /// <summary>Ufka göre yatış açısı (derece). Sağa yatıkken negatif.</summary>
         public float CurrentBankAngle()
         {
@@ -219,6 +291,7 @@ namespace UcakOyunu.Flight
         {
             if (IsCrashed) return;
             IsCrashed = true;
+            IsGrounded = false;
             _speed = 0f; // HUD hız göstergesi kaza anında sıfırlanır
             if (_boosting)
             {

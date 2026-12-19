@@ -1,7 +1,5 @@
-using System.Collections;
 using UcakOyunu.Core;
 using UcakOyunu.Meta;
-using UcakOyunu.Monetization;
 using UcakOyunu.UI;
 using UnityEngine;
 
@@ -11,11 +9,9 @@ namespace UcakOyunu.Modes
     /// Arcade halka parkuru: halkalardan sırayla geç, süreyi kısalt. Kaçırılan halka geri gelmez (yıldız düşer);
     /// kazada reklamla devam edilebilir. Parkur <see cref="CourseData"/>'dan kurulur; tüm bölümler aynı sahneyi kullanır.
     /// </summary>
-    public sealed class ArcadeMode : CourseModeBase
+    public sealed class ArcadeMode : RevivableMode
     {
         [Header("Arcade")]
-        [SerializeField] private CrashPanel crashPanel;
-        [SerializeField] private float crashPanelDelay = 1.1f;
         [Tooltip("Halkayı yarıçapın bu katı kadar ıskalamak 'kaçırdı' sayılır; daha uzağı yok sayılır")]
         [SerializeField] private float missRadiusFactor = 5f;
         [Tooltip("Sıradaki halkaya bu kadar (m) uzaklaşınca 'parkura dön' uyarısı")]
@@ -24,7 +20,6 @@ namespace UcakOyunu.Modes
         private int _nextGate;
         private int _lastPassedGate = -1;
         private int _passed;
-        private int _revivesUsed;
 
         public int NextGateIndex => _nextGate;
         public int GatesPassed => _passed;
@@ -35,19 +30,19 @@ namespace UcakOyunu.Modes
             $"{Gates.Count} halka  ·  3 yıldız: {ArcadeHud.FormatTime(Course.threeStarTime)}";
 
         protected override string FinishMessage => "PARKUR TAMAM!";
+        protected override string CrashProgress => $"Halka {_passed}/{Gates.Count}";
+        /// <summary>Eğitimde ceza yok: kısa bir moral mesajı ve kaldığı yerden devam.</summary>
+        protected override bool ReviveIsFree => Course.isTutorial;
 
         protected override bool IsOffCourse(Vector3 position) =>
             _nextGate < Gates.Count && Vector3.Distance(position, Gates[_nextGate].Position) > lostDistance;
 
         protected override void OnPrepared()
         {
+            base.OnPrepared();
             hud.SetGates(0, Gates.Count);
             hud.SetCoins(0);
             if (Course.isTutorial) hud.ShowHint(TutorialHint(-1));
-
-            crashPanel.ReviveClicked += OnReviveClicked;
-            crashPanel.GiveUpClicked += OnGiveUpClicked;
-            crashPanel.RetryClicked += Restart;
         }
 
         protected override void OnFlyingStarted() => HighlightNextGate();
@@ -123,53 +118,8 @@ namespace UcakOyunu.Modes
             RespawnAt(from - direction * 40f, direction);
         }
 
-        // ---------------- Kaza ve devam ----------------
-
-        protected override void HandleCrash() => StartCoroutine(CrashRoutine());
-
-        private IEnumerator CrashRoutine()
-        {
-            yield return new WaitForSeconds(crashPanelDelay);
-
-            if (Course.isTutorial)
-            {
-                // Eğitimde ceza yok: kısa bir moral mesajı ve kaldığı yerden devam.
-                hud.ShowMessage("Sorun değil, tekrar dene!", new Color(1f, 0.85f, 0.4f), 1.2f);
-                yield return new WaitForSeconds(0.5f);
-                ReviveNow();
-                yield break;
-            }
-
-            bool canRevive = _revivesUsed < Config.economy.revivesPerRun &&
-                             GameServices.Ads.IsRewardedReady(AdPlacements.Revive);
-            hud.SetControlsVisible(false);
-            crashPanel.Show(canRevive, $"Halka {_passed}/{Gates.Count}");
-        }
-
-        private void OnReviveClicked()
-        {
-            GameServices.Ads.ShowRewarded(AdPlacements.Revive, rewarded =>
-            {
-                if (!rewarded || State != RunState.Crashed) return;
-                _revivesUsed++;
-                crashPanel.Hide();
-                ReviveNow();
-            });
-        }
-
-        private void ReviveNow()
-        {
-            Respawn();
-            hud.SetControlsVisible(true);
-            State = RunState.Flying;
-            HighlightNextGate(); // kontroller gizlenirken gösterge de kapanmıştı
-        }
-
-        private void OnGiveUpClicked()
-        {
-            crashPanel.Hide();
-            Finish(false);
-        }
+        /// <summary>Kontroller gizlenirken gösterge de kapanmıştı.</summary>
+        protected override void OnRevived() => HighlightNextGate();
 
         // ---------------- Sonuç ----------------
 

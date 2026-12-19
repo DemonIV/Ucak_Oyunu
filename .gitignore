@@ -51,6 +51,9 @@ crashlytics-build.properties
 *.blend1
 *.blend2
 
+# Python
+__pycache__/
+
 # İndirilen ham modeller (lisansları kontrol edilmeden repoya girmesin)
 art-source/_downloads/
 

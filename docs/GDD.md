@@ -20,7 +20,7 @@ Kullanılan skill'ler: `ux-superpowers:ux-discover` → `ux-superpowers:user-jou
 | Konu | Karar | Gerekçe |
 |---|---|---|
 | Motor | Unity 6 güncel **LTS**, **URP (Mobile)** | Mobil performans + güzel ışık/post-process |
-| Platform | **Önce Android** (Google Play, tek seferlik $25), iOS sonra | iOS build için Mac + $99/yıl gerekir |
+| Platform | **Yalnızca iOS** (App Store, iPhone + iPad, iOS 15+); Google Play yok | Kullanıcı kararı (2026-12-11). Yayın için Apple Developer Program ($99/yıl) ve Xcode 26+ çalıştıran Mac ya da Unity Build Automation gerekir |
 | Input | **Input System** paketi (On-Screen Stick + Accelerometer/Attitude) | Joystick + tilt tek API'de |
 | Kamera | **Cinemachine 3** | Takip kamerası, hız hissi, sarsıntı |
 | Reklam | **LevelPlay Ads Mediation** paketi | Eski `com.unity.ads` 31 Ocak 2026'dan itibaren monetizasyon için desteklenmiyor |
@@ -96,7 +96,7 @@ Modlar **oyuncu seviyesiyle** açılır → ilk açılışta karmaşa yok, süre
 | **Arcade Parkur** | Baştan | Manevra | Halka/engel parkuru, bölümler (3 yıldız) + sonsuz mod | 40–120 coin |
 | **Hava Yarışı** | Seviye 3 | Hız + İvme | Checkpoint'li parkur, 3–5 AI rakip (spline takip, statlarına göre hız) | 1.: 150, 2.: 80, 3.: 40 |
 | **Dogfight** | Seviye 6 | Ateş + Dayanıklılık + Manevra | Dalga dalga düşman, kilitlenme + füze, makineli | 100–250 coin |
-| **Serbest Uçuş + Görevler** | Seviye 10 | Hepsi | Açık harita, veriye dayalı görevler (teslimat, keşif, iniş, zaman) | Görev başına 80–300 |
+| **Serbest Uçuş + Görevler** | Seviye 10 | Hepsi | Açık harita, veriye dayalı görevler (teslimat, keşif, iniş, zaman) | Görev başına 80–225 |
 
 Arcade ve Yarış aynı halka/checkpoint/parkur altyapısını paylaşır → önce bunlar yapılır.
 
@@ -160,6 +160,22 @@ Arcade ve Yarış aynı halka/checkpoint/parkur altyapısını paylaşır → ö
 - **Silahlar:** makineli varsayılan olarak, nişan hedefin 7° yakınındayken kendiliğinden ateş eder ve mermiyi önleme noktasına yollar. 2 füze; hedef 1,1 sn nişanda kalınca kilitlenir, her füze 9 sn'de dolar. Atış hızı, hasar ve can uçağın statlarından gelir.
 - **Düşmanlar** oyuncuyla aynı uçuş fiziğini kullanır: dolan → saldır → düz ve yavaş çekil (oyuncuya vurma penceresi). Aynı anda saldıranların sayısı sınırlıdır. Uçaklar birbirine çarpmaz; yere ve engellere çarpan düşer.
 - Savaş alanı merkezden 1500 m ve 800 m irtifayla sınırlıdır; dışına çıkınca uyarı, 5 sn sonra başlangıç noktasına dönüş.
+
+### 5.4 Serbest Uçuş (`Data/FreeFlights/`)
+| Görev | İçerik | Ödül | Süre sınırı | 3★ / 2★ süresi |
+|---|---|---|---|---|
+| Ada Gezintisi | 12 balon, herhangi bir piste in | 80 + balon başına 5 | yok | balonların hepsi / yarısı |
+| Posta Uçuşu | Köye ve fenere yardım bırak, havaalanına in | 90 | yok | 1:25 / 2:00 |
+| Ada Kâşifi | 4 yeri fotoğrafla, bir piste in | 130 | yok | 2:35 / 3:25 |
+| Kanyon Koşusu | Kanyondan geçen 17 halka | 100 | 1:55 | 1:12 / 1:32 |
+| Kurtarma Operasyonu | Batık gemiyi bul, can salı bırak, Adacık'a in | 140 | 3:30 | 2:00 / 2:40 |
+| Kartal Yuvası | 4 balon, dağdaki kısa piste in | 190 | 2:50 | 1:35 / 2:05 |
+
+- Seviye 10'da açılır; sonraki görev için öncekini bitirmek gerekir. Hepsi aynı ada haritasında geçer (3 pist: Merkez, Adacık, Kartal Yuvası).
+- **Yıldız:** bitirdi = 1★; 2★ süresi = 2★; 3★ süresi **ve yumuşak iniş** = 3★. Gezintide süre yok, balonlar sayılır; hiç balon toplamadan inen ödül almaz.
+- **Ödül:** görev ödülü + yıldız bonusu + ilk bitirme 60. Yarım kalan görev, yapılan hedef oranının yarısını verir.
+- **Kalkış ve iniş:** pistte hızlanınca burun kaldırılır (çekilmezse kendiliğinden kalkar). Piste yaklaşırken 3 rehber halka süzülme yolunu gösterir. Alçalma hızı ≤ 6 m/s yumuşak, ≤ 14 m/s sert, fazlası kaza (80 m/s'den hızlı uçaklarda sınırlar hızla orantılı gevşer).
+- **Kaza:** gezintide bedava ve otomatik devam; görevlerde reklamla bir kez. Kanyonda kaçan halka görevi kilitlemez, 4 sn ceza verir.
 
 ---
 
@@ -268,14 +284,14 @@ docs/GDD.md, docs/economy.xlsx (denge simülasyonu)
 | Faz | İçerik | Çıktı |
 |---|---|---|
 | **0. Kurulum** | Unity 6 LTS + URP Mobile, Input System, Cinemachine, git + Unity .gitignore, klasör yapısı, `docs/GDD.md` (bu planın detayı) | Boş ama düzenli proje |
-| **1. Modeller** | 8 model seç (lisans kaydıyla), 2–3'ünü Blender hattından geçir, prefab + `AircraftVisuals` | Hangar'da dönen 3 uçak |
+| **1. Modeller** | 8 model seç (lisans kaydıyla), 2–3'ünü Blender hattından geçir, prefab + `AircraftVisuals` | Hangar'da dönen 3 uçak — 🟡 2/8 (Atmaca, Yıldırım; hat: `art-source/blender/prepare_aircraft.py` → `RealAircraftBuilder`, Ayarlar'da Krediler ekranı; iniş takımı bölmeleri kapalı, Blender'da ayrılmış hareketli kontrol yüzeyleri, afterburner alevi, LOD, tam çözünürlük + 4x MSAA) |
 | **2. Uçuş çekirdeği** | `AircraftData`, `FlightTuning`, `AircraftController`, joystick + tilt, kamera, test sahnesi | Stat farkı **hissedilen** uçuş |
 | **3. Arcade + Meta** | Halka parkuru, 5 bölüm, sonuç ekranı, coin/XP/kayıt, Garaj/yükseltme, eğitim | **Oynanabilir dikey dilim** |
 | **4. Yarış** | Checkpoint, spline'lı AI rakipler, 3 parkur | 2. mod |
 | **5. Monetizasyon** | LevelPlay (ödüllü/geçiş), Unity IAP (paketler, premium, reklamsız, restore), Remote Config, Analytics | Para kazanan yapı |
 | **6. Dogfight** | Silah, kilitlenme, düşman AI, dalgalar | 3. mod |
 | **7. Serbest Uçuş** | Arazi (optimize), görev sistemi (veriye dayalı), iniş/kalkış | 4. mod |
-| **8. Cila + Yayın** | Ses, VFX, post-process, performans, kalan 5 uçak, Google Play kapalı test → **soft launch** → ekonomi ayarı → yayın | Mağazada oyun |
+| **8. Cila + Yayın** | Ses, VFX, post-process, performans, kalan 5 uçak, TestFlight testi → **soft launch** → ekonomi ayarı → yayın | Mağazada oyun |
 
 Not: Faz 5 sonrası (2 mod + monetizasyon) kapalı testte ekonomi verisi toplamak, 4 modu bitirip sonra ayarlamaktan çok daha verimli.
 
@@ -283,10 +299,10 @@ Not: Faz 5 sonrası (2 mod + monetizasyon) kapalı testte ekonomi verisi toplama
 
 ## 10. Doğrulama / Test
 - **Uçuş hissi**: Test sahnesinde 8 uçağı sırayla uçur; aynı parkurda süre ölç → hız/ivme sıralaması stat sıralamasıyla tutarlı mı; manevra testinde dönüş yarıçapı ölç
-- **Performans**: Orta seviye Android cihazda Unity Profiler; hedef 60 FPS (düşük ayarda 30), draw call < 150, APK < 150 MB
+- **Performans**: Eski bir iPhone'da (iOS 15 destekleyen) Unity Profiler; hedef 60 FPS (düşük ayarda 30), draw call < 150, indirme boyutu < 150 MB
 - **Ekonomi**: `docs/economy.xlsx` ile "X dakika oyun → hangi uçak" simülasyonu; Analytics'te `run_end`, `coins_earned`, `upgrade`, `plane_unlocked`, `ad_rewarded`, `iap_purchase` olayları
 - **Reklam**: LevelPlay test reklamları / Integration Test Suite; geçiş kuralları (cooldown, ilk 2 oturum) için birim testi
-- **IAP**: Editörde Fake Store; Google Play Console lisans test hesaplarıyla gerçek akış; restore purchases ve reklamsız durumunun kayıtta kalması
+- **IAP**: Editörde Fake Store; App Store Sandbox / TestFlight test hesaplarıyla gerçek akış; restore purchases ve reklamsız durumunun kayıtta kalması
 - **Kayıt**: Uygulama kapat/aç, bozuk kayıt dosyası senaryosu
 - **Lisans**: Yayın öncesi `LICENSES.md` ↔ Krediler ekranı ↔ projedeki her model kontrolü (NC/ND kalmadığından emin ol)
 - Geliştirme sırasında Unity Editor'ü `unity-mcp-skill` (Unity MCP) ile sürmek mümkün: sahne kurma, Play Mode testleri, konsol okuma

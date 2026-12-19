@@ -6,7 +6,7 @@ using UnityEngine.UI;
 
 namespace UcakOyunu.UI
 {
-    /// <summary>Kontrol ayarları (joystick/eğim, ters dikey, hassasiyet, kanat düzeltme, otomatik ateş) ve ilerleme sıfırlama.</summary>
+    /// <summary>Kontrol ayarları (joystick/eğim, ters dikey, hassasiyet, kanat düzeltme, otomatik ateş), ilerleme sıfırlama, krediler.</summary>
     public sealed class SettingsPanel : MonoBehaviour
     {
         [SerializeField] private GameObject root;
@@ -23,6 +23,8 @@ namespace UcakOyunu.UI
         [SerializeField] private Button resetButton;
         [SerializeField] private TMP_Text resetLabel;
         [SerializeField] private Button closeButton;
+        [SerializeField] private Button creditsButton;
+        [SerializeField] private CreditsPanel creditsPanel;
 
         private float _resetArmedUntil;
 
@@ -62,6 +64,7 @@ namespace UcakOyunu.UI
             });
             if (resetButton != null) resetButton.onClick.AddListener(OnResetClicked);
             closeButton.onClick.AddListener(Hide);
+            if (creditsButton != null && creditsPanel != null) creditsButton.onClick.AddListener(creditsPanel.Show);
             root.SetActive(false);
         }
 

@@ -1,0 +1,88 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3adb6ae3ba4a58345af8ba2bbd978159, type: 3}
+  m_Name: Flight_04_ucus_kanyon
+  m_EditorClassIdentifier: UcakOyunu.Runtime::UcakOyunu.Modes.FreeFlightData
+  id: ucus_kanyon
+  displayName: "Kanyon Ko\u015Fusu"
+  description: "Kanyonun i\xE7inden al\xE7aktan ge\xE7, aday\u0131 dolan."
+  order: 3
+  isTutorial: 0
+  spawnPosition: {x: -111.55758, y: 110, z: -520}
+  spawnForward: {x: 0, y: 0, z: 1}
+  gates:
+  - position: {x: -82.987206, y: 73.188126, z: 60}
+    forward: {x: 0.49410143, y: 0.026171213, z: 0.86901027}
+    radius: 24
+  - position: {x: -19.306301, y: 79.934135, z: 172}
+    forward: {x: 0.45236647, y: 0.009320509, z: 0.8917834}
+    radius: 24
+  - position: {x: 30.639128, y: 77.870415, z: 284}
+    forward: {x: 0.29552567, y: -0.01079785, z: 0.9552738}
+    radius: 24
+  - position: {x: 49.99085, y: 74.87021, z: 396}
+    forward: {x: 0.00704374, y: -0.0058261105, z: 0.9999582}
+    radius: 24
+  - position: {x: 32.21699, y: 75.26021, z: 508}
+    forward: {x: -0.2852821, y: 0.0015661779, z: 0.9584423}
+    radius: 24
+  - position: {x: -16.68316, y: 75.60228, z: 620}
+    forward: {x: -0.44848594, y: 0.017862197, z: 0.8936114}
+    radius: 24
+  - position: {x: -80.20419, y: 84.21518, z: 732}
+    forward: {x: -0.4728703, y: 0.011438577, z: 0.8810578}
+    radius: 24
+  - position: {x: -136.90562, y: 81.418564, z: 844}
+    forward: {x: -0.3635866, y: -0.01879979, z: 0.9313707}
+    radius: 24
+  - position: {x: -167.64886, y: 75.172264, z: 956}
+    forward: {x: -0.11155145, y: -0.023340963, z: 0.9934845}
+    radius: 24
+  - position: {x: -162.05702, y: 70.893234, z: 1068}
+    forward: {x: 0.19956368, y: -0.02186455, z: 0.9796409}
+    radius: 24
+  - position: {x: -122.017586, y: 65.17338, z: 1180}
+    forward: {x: 0.7491604, y: 0.0524579, z: 0.6603081}
+    radius: 24
+  - position: {x: 260, y: 130, z: 1440}
+    forward: {x: 0.9575231, y: 0.048231445, z: 0.28429425}
+    radius: 24
+  - position: {x: 720, y: 150, z: 1430}
+    forward: {x: 0.9598652, y: 0.005392501, z: -0.28041005}
+    radius: 24
+  - position: {x: 1150, y: 140, z: 1180}
+    forward: {x: 0.6694601, y: -0.01569047, z: -0.7426823}
+    radius: 24
+  - position: {x: 1360, y: 120, z: 720}
+    forward: {x: 0.15127218, y: -0.018890312, z: -0.98831165}
+    radius: 24
+  - position: {x: 1300, y: 102.53711, z: 200}
+    forward: {x: -0.34013608, y: 0.00023512902, z: -0.9403762}
+    radius: 24
+  - position: {x: 1020, y: 120.47007, z: -220}
+    forward: {x: -0.5546127, y: 0.017760443, z: -0.8319191}
+    radius: 24
+  threeStarTime: 72
+  twoStarTime: 92
+  tasks:
+  - type: 3
+    label: Halkalar
+    hint: "Kanyon duvarlar\u0131na dikkat! Ka\xE7an halka 4 saniye ceza."
+    points: []
+    radius: 40
+    maxHeight: 140
+    runwayId: 
+    hideDirection: 0
+  startRunwayId: 
+  timeLimit: 115
+  rewardCoins: 100
+  freeRoam: 0

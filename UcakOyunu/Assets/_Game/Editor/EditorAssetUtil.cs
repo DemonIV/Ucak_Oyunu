@@ -109,6 +109,84 @@ namespace UcakOyunu.EditorTools
             return AssetDatabase.LoadAssetAtPath<Texture2D>(path);
         }
 
+        /// <summary>İki renk arasında benekli, kenarları birleşen doku (arazi katmanları).</summary>
+        public static Texture2D NoiseTexture(string name, Color a, Color b)
+        {
+            const int size = 128;
+            var random = new System.Random(name.Length * 31 + name[name.Length - 1]);
+            var grid = new float[4][];
+            for (int octave = 0; octave < grid.Length; octave++)
+            {
+                int cells = 4 << octave;
+                grid[octave] = new float[cells * cells];
+                for (int i = 0; i < grid[octave].Length; i++) grid[octave][i] = (float)random.NextDouble();
+            }
+
+            return SavedTexture(name, size, size, true, (x, y) =>
+            {
+                float value = 0f, weight = 0f;
+                for (int octave = 0; octave < grid.Length; octave++)
+                {
+                    int cells = 4 << octave;
+                    float u = (float)x / size * cells, v = (float)y / size * cells;
+                    int x0 = (int)u, y0 = (int)v, x1 = (x0 + 1) % cells, y1 = (y0 + 1) % cells;
+                    float fx = Mathf.SmoothStep(0f, 1f, u - x0), fy = Mathf.SmoothStep(0f, 1f, v - y0);
+                    var g = grid[octave];
+                    float w = 1f / (octave + 1);
+                    value += w * Mathf.Lerp(Mathf.Lerp(g[y0 * cells + x0], g[y0 * cells + x1], fx),
+                        Mathf.Lerp(g[y1 * cells + x0], g[y1 * cells + x1], fx), fy);
+                    weight += w;
+                }
+                return Color.Lerp(a, b, Mathf.InverseLerp(0.25f, 0.75f, value / weight));
+            });
+        }
+
+        /// <summary>Yan yana düz renkler (mesh UV'si rengi seçer).</summary>
+        public static Texture2D PaletteTexture(string name, params Color[] colors) =>
+            SavedTexture(name, colors.Length * 8, 8, false, (x, _) => colors[x / 8]);
+
+        /// <summary>Opak dokuyu PNG olarak bir kez üretir.</summary>
+        private static Texture2D SavedTexture(string name, int width, int height, bool repeat, System.Func<int, int, Color> pixel)
+        {
+            AircraftDataSetup.EnsureFolder(TextureFolder);
+            string path = $"{TextureFolder}/{name}.png";
+            var existing = AssetDatabase.LoadAssetAtPath<Texture2D>(path);
+            if (existing != null) return existing;
+
+            var tex = new Texture2D(width, height, TextureFormat.RGB24, false);
+            for (int y = 0; y < height; y++)
+            for (int x = 0; x < width; x++) tex.SetPixel(x, y, pixel(x, y));
+            tex.Apply();
+            System.IO.File.WriteAllBytes(path, tex.EncodeToPNG());
+            Object.DestroyImmediate(tex);
+            AssetDatabase.ImportAsset(path);
+
+            var importer = (TextureImporter)AssetImporter.GetAtPath(path);
+            importer.wrapMode = repeat ? TextureWrapMode.Repeat : TextureWrapMode.Clamp;
+            importer.mipmapEnabled = repeat;
+            importer.filterMode = repeat ? FilterMode.Trilinear : FilterMode.Point;
+            importer.SaveAndReimport();
+            return AssetDatabase.LoadAssetAtPath<Texture2D>(path);
+        }
+
+        /// <summary>Işıktan etkilenmeyen yarı saydam malzeme (görev ışık sütunları).</summary>
+        public static Material GlowMaterial(string name, Color color)
+        {
+            AircraftDataSetup.EnsureFolder(MaterialFolder);
+            string path = $"{MaterialFolder}/{name}.mat";
+            var mat = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (mat == null)
+            {
+                Shader shader = Shader.Find("Sprites/Default");
+                if (shader == null) throw new System.InvalidOperationException("Sprites/Default shader bulunamadı.");
+                mat = new Material(shader);
+                AssetDatabase.CreateAsset(mat, path);
+            }
+            mat.color = color;
+            EditorUtility.SetDirty(mat);
+            return mat;
+        }
+
         /// <summary>Halka mesh'ini asset olarak kaydeder (sahneye kaydedilen objeler için; çalışma anında RingMesh.Shared kullanılır).</summary>
         public static Mesh RingMeshAsset()
         {

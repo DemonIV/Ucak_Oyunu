@@ -15,10 +15,12 @@ namespace UcakOyunu.UI
             Vector3 screen = camera.WorldToScreenPoint(world);
             bool behind = screen.z < 0f;
             point = screen;
-            if (!behind && screen.x > margin && screen.x < Screen.width - margin &&
-                screen.y > margin && screen.y < Screen.height - margin) return true;
+            // Çentiğin / Dynamic Island'ın altına işaret koyma.
+            Rect area = Screen.safeArea;
+            if (!behind && screen.x > area.xMin + margin && screen.x < area.xMax - margin &&
+                screen.y > area.yMin + margin && screen.y < area.yMax - margin) return true;
 
-            var center = new Vector2(Screen.width * 0.5f, Screen.height * 0.5f);
+            Vector2 center = area.center;
             Vector2 direction;
             if (behind)
             {
@@ -35,8 +37,8 @@ namespace UcakOyunu.UI
             }
             if (direction.sqrMagnitude < 1f) direction = Vector2.right;
 
-            float halfWidth = Screen.width * 0.5f - margin;
-            float halfHeight = Screen.height * 0.5f - margin;
+            float halfWidth = area.width * 0.5f - margin;
+            float halfHeight = area.height * 0.5f - margin;
             float scale = Mathf.Min(halfWidth / Mathf.Max(0.001f, Mathf.Abs(direction.x)),
                 halfHeight / Mathf.Max(0.001f, Mathf.Abs(direction.y)));
             point = center + direction * scale;

@@ -1807,6 +1807,8 @@ MonoBehaviour:
     localAxis: {x: 0, y: 1, z: 0}
     maxAngle: 25
   surfaceResponse: 10
+  elevonRollMix: 0.5
+  flames: []
   afterburners: []
   afterburnerLights: []
   afterburnerLightIntensity: 3

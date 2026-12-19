@@ -49,7 +49,7 @@ namespace UcakOyunu.EditorTools
             var courseRoot = new GameObject("Course").transform;
             courseRoot.SetParent(modeGo.transform, false);
 
-            var canvas = UiKit.CreateCanvas("HUD").transform;
+            var canvas = UiKit.CreateScreen("HUD");
             var flightHud = SceneKit.CreateFlightHud(canvas, false);
             var controls = new List<GameObject>(SceneKit.CreateFlightControls(canvas));
             var dogfightHud = CreateDogfightHud(canvas, controls);
@@ -206,7 +206,7 @@ namespace UcakOyunu.EditorTools
         private static DogfightHud CreateDogfightHud(Transform canvas, List<GameObject> controls)
         {
             // Hasar kızarması ve işaretler diğer HUD öğelerinin altında kalsın.
-            var flashRect = UiKit.Stretch(canvas, "DamageFlash");
+            var flashRect = UiKit.Stretch(canvas.root, "DamageFlash");
             flashRect.SetAsFirstSibling();
             var flash = flashRect.gameObject.AddComponent<Image>();
             flash.sprite = EditorAssetUtil.VignetteSprite();
@@ -214,7 +214,7 @@ namespace UcakOyunu.EditorTools
             flash.raycastTarget = false;
 
             var overlay = UiKit.Stretch(canvas, "CombatOverlay");
-            overlay.SetSiblingIndex(1);
+            overlay.SetAsFirstSibling();
             var markers = new Object[MaxMarkers];
             for (int i = 0; i < MaxMarkers; i++) markers[i] = CreateMarker(overlay, i);
 

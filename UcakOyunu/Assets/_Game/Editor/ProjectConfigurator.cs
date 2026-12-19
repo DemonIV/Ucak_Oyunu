@@ -4,13 +4,16 @@ using UnityEngine;
 
 namespace UcakOyunu.EditorTools
 {
-    /// <summary>Mobil (Android öncelikli) oyuncu ayarları.</summary>
+    /// <summary>iOS (App Store) oyuncu ayarları. Oyun yalnızca App Store'da yayınlanır.</summary>
     public static class ProjectConfigurator
     {
         // Yayından önce kendi alan adınla değiştir (ör. com.studyoadi.ucakoyunu). Yayından sonra değişmez!
         public const string ApplicationId = "com.ucakoyunu.game";
 
-        [MenuItem("Tools/UcakOyunu/4. Mobil Proje Ayarlarını Uygula")]
+        /// <summary>App Store'a her yeni yüklemede artırılmalı.</summary>
+        private const string BuildNumber = "1";
+
+        [MenuItem("Tools/UcakOyunu/4. iOS Proje Ayarlarını Uygula")]
         public static void Apply()
         {
             PlayerSettings.companyName = "UcakOyunu";
@@ -24,20 +27,50 @@ namespace UcakOyunu.EditorTools
             PlayerSettings.allowedAutorotateToLandscapeLeft = true;
             PlayerSettings.allowedAutorotateToLandscapeRight = true;
 
-            // Android: Play Store 64-bit ister → IL2CPP + ARM64
-            var android = NamedBuildTarget.Android;
-            PlayerSettings.SetApplicationIdentifier(android, ApplicationId);
-            PlayerSettings.SetScriptingBackend(android, ScriptingImplementation.IL2CPP);
-            PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64;
-            PlayerSettings.Android.bundleVersionCode = 1;
+            var ios = NamedBuildTarget.iOS;
+            PlayerSettings.SetApplicationIdentifier(ios, ApplicationId);
+            PlayerSettings.SetScriptingBackend(ios, ScriptingImplementation.IL2CPP);
+            PlayerSettings.iOS.buildNumber = BuildNumber;
+            PlayerSettings.iOS.targetDevice = iOSTargetDevice.iPhoneAndiPad;
+            PlayerSettings.iOS.targetOSVersionString = "15.0";
+            PlayerSettings.iOS.requiresFullScreen = true; // yalnızca yatay oyun: iPad'de bölünmüş ekran yok
+            PlayerSettings.statusBarHidden = true;
+            // Joystick ekranın altında: ilk kaydırma oyunu kapatmasın.
+            PlayerSettings.iOS.hideHomeButton = false;
+            PlayerSettings.iOS.deferSystemGesturesMode = UnityEngine.iOS.SystemGestureDeferMode.All;
+            if (EditorUserBuildSettings.activeBuildTarget != BuildTarget.iOS)
+                EditorUserBuildSettings.SwitchActiveBuildTargetAsync(BuildTargetGroup.iOS, BuildTarget.iOS);
 
             // Editörde mobil kalite kademesiyle çalış (gerçek cihaza yakın görüntü)
             string[] names = QualitySettings.names;
             for (int i = 0; i < names.Length; i++)
                 if (names[i] == "Mobile") QualitySettings.SetQualityLevel(i, true);
+            ApplyRendering();
 
             AssetDatabase.SaveAssets();
-            Debug.Log($"[UcakOyunu] Mobil ayarlar uygulandı. Uygulama kimliği: {ApplicationId}");
+            Debug.Log($"[UcakOyunu] iOS ayarları uygulandı. Uygulama kimliği: {ApplicationId}");
+        }
+
+        public const string MobilePipelinePath = "Assets/Settings/Mobile_RPAsset.asset";
+
+        /// <summary>
+        /// Model keskinliği: tam çözünürlük (render scale 1), 4x MSAA (Apple GPU'larında karo belleğinde çözülür, ucuz),
+        /// 2048 gölge haritası (uçağın kendi üstüne düşen gölgesi tırtıklı olmasın).
+        /// </summary>
+        public static void ApplyRendering()
+        {
+            var asset = AssetDatabase.LoadAssetAtPath<ScriptableObject>(MobilePipelinePath);
+            if (asset == null)
+            {
+                Debug.LogWarning($"[UcakOyunu] {MobilePipelinePath} yok, render ayarları atlandı.");
+                return;
+            }
+            var so = new SerializedObject(asset);
+            so.FindProperty("m_RenderScale").floatValue = 1f;
+            so.FindProperty("m_MSAA").intValue = 4;
+            so.FindProperty("m_MainLightShadowmapResolution").intValue = 2048;
+            so.ApplyModifiedPropertiesWithoutUndo();
+            EditorUtility.SetDirty(asset);
         }
 
         [MenuItem("Tools/UcakOyunu/Tüm Kurulumu Çalıştır")]
@@ -46,6 +79,7 @@ namespace UcakOyunu.EditorTools
             FlightTestSceneBuilder.ImportTmpEssentials();
             AircraftDataSetup.CreateAll();
             PlaceholderPlaneBuilder.Build();
+            RealAircraftBuilder.BuildAll();
             MetaSetup.CreateAll();
             Apply();
             BuildAllScenes();
@@ -58,6 +92,7 @@ namespace UcakOyunu.EditorTools
             ArcadeSceneBuilder.Build();
             RaceSceneBuilder.Build();
             DogfightSceneBuilder.Build();
+            FreeFlightSceneBuilder.Build();
             HangarSceneBuilder.Build();
             HangarSceneBuilder.BuildBoot();
 
@@ -69,9 +104,10 @@ namespace UcakOyunu.EditorTools
                 new EditorBuildSettingsScene(ArcadeSceneBuilder.ScenePath, true),
                 new EditorBuildSettingsScene(RaceSceneBuilder.ScenePath, true),
                 new EditorBuildSettingsScene(DogfightSceneBuilder.ScenePath, true),
+                new EditorBuildSettingsScene(FreeFlightSceneBuilder.ScenePath, true),
                 new EditorBuildSettingsScene(FlightTestSceneBuilder.ScenePath, true),
             };
-            Debug.Log("[UcakOyunu] Sahneler kuruldu: Boot → Hangar → Arcade / Race / Dogfight (+ FlightTest)");
+            Debug.Log("[UcakOyunu] Sahneler kuruldu: Boot → Hangar → Arcade / Race / Dogfight / FreeFlight (+ FlightTest)");
         }
     }
 }

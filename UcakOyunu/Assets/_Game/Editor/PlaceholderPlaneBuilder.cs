@@ -125,7 +125,8 @@ namespace UcakOyunu.EditorTools
             var trailL = Trail(t, "Trail_L", new Vector3(-4.75f, -0.2f, 0.2f), trailMat);
             var trailR = Trail(t, "Trail_R", new Vector3(4.75f, -0.2f, 0.2f), trailMat);
 
-            return Finish(root, new[] { propeller }, aileronL, aileronR, elevator, rudder, trailL, trailR);
+            return Finish(root, new[] { propeller }, aileronL, aileronR, elevator, rudder, trailL, trailR,
+                System.Array.Empty<AfterburnerFlame>());
         }
 
         /// <summary>Jet: pervane yok, ok kanat, egzoz lülesi, daha uzun gövde.</summary>
@@ -167,14 +168,17 @@ namespace UcakOyunu.EditorTools
             EditorAssetUtil.VisualPrimitive(PrimitiveType.Cylinder, "Nozzle", t, new Vector3(0f, 0f, -4.75f * l),
                 new Vector3(0.95f, 0.35f, 0.95f), nozzleMat, new Vector3(90f, 0f, 0f));
 
+            // Lüle silindiri 0.7 m boyunda, çapı 0.95: alev çıkış ağzından başlar.
+            var flame = AfterburnerFlameBuilder.Add(t, "Flame_0", new Vector3(0f, 0f, -4.75f * l - 0.36f), 0.36f);
+
             var trailL = Trail(t, "Trail_L", new Vector3(-4.3f, -0.18f, -2.2f), trailMat);
             var trailR = Trail(t, "Trail_R", new Vector3(4.3f, -0.18f, -2.2f), trailMat);
 
-            return Finish(root, System.Array.Empty<Transform>(), aileronL, aileronR, elevator, rudder, trailL, trailR);
+            return Finish(root, System.Array.Empty<Transform>(), aileronL, aileronR, elevator, rudder, trailL, trailR, new[] { flame });
         }
 
         private static GameObject Finish(GameObject root, Transform[] propellers, Transform aileronL, Transform aileronR,
-            Transform elevator, Transform rudder, TrailRenderer trailL, TrailRenderer trailR)
+            Transform elevator, Transform rudder, TrailRenderer trailL, TrailRenderer trailR, AfterburnerFlame[] flames)
         {
             var visuals = root.AddComponent<AircraftVisuals>();
             var so = new SerializedObject(visuals);
@@ -194,6 +198,9 @@ namespace UcakOyunu.EditorTools
             trails.arraySize = 2;
             trails.GetArrayElementAtIndex(0).objectReferenceValue = trailL;
             trails.GetArrayElementAtIndex(1).objectReferenceValue = trailR;
+            var flameProp = so.FindProperty("flames");
+            flameProp.arraySize = flames.Length;
+            for (int i = 0; i < flames.Length; i++) flameProp.GetArrayElementAtIndex(i).objectReferenceValue = flames[i];
             so.ApplyModifiedPropertiesWithoutUndo();
 
             string path = $"{Folder}/{root.name}.prefab";
@@ -213,7 +220,7 @@ namespace UcakOyunu.EditorTools
             return pivot;
         }
 
-        private static TrailRenderer Trail(Transform parent, string name, Vector3 pos, Material mat)
+        internal static TrailRenderer Trail(Transform parent, string name, Vector3 pos, Material mat)
         {
             var go = new GameObject(name);
             go.transform.SetParent(parent, false);

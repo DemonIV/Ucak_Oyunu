@@ -29,6 +29,7 @@ MonoBehaviour:
   iapProductId: ucak_anka
   modelPrefab: {fileID: 8171834204480839758, guid: 253f37ba747da6a4c919955e19f07e1b, type: 3}
   icon: {fileID: 0}
+  modelCredit: 
   upgradeBaseCost: 2200
   maxUpgradeLevel: 5
   pointsPerUpgradeLevel: 2

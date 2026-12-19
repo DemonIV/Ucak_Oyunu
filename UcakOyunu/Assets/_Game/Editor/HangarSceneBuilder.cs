@@ -30,7 +30,7 @@ namespace UcakOyunu.EditorTools
             var turntable = CreateStage(Camera.main, Object.FindFirstObjectByType<Light>());
             SceneKit.CreateVolume();
 
-            var canvas = UiKit.CreateCanvas("HangarUI").transform;
+            var canvas = UiKit.CreateScreen("HangarUI");
             var screen = canvas.gameObject.AddComponent<HangarScreen>();
 
             // Arka planda sürükleme alanı (diğer UI'ların altında)

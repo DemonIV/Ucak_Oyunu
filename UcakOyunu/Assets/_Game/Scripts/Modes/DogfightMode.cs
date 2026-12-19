@@ -1,10 +1,8 @@
-using System.Collections;
 using System.Collections.Generic;
 using UcakOyunu.Combat;
 using UcakOyunu.Core;
 using UcakOyunu.Flight;
 using UcakOyunu.Meta;
-using UcakOyunu.Monetization;
 using UcakOyunu.UI;
 using UnityEngine;
 
@@ -14,13 +12,11 @@ namespace UcakOyunu.Modes
     /// Dogfight: düşman dalgalarını temizle. Dalga arası biraz onarım; düşünce reklamla bir kez devam.
     /// Yıldızlar kalan cana göre (bkz. <see cref="StarRating.ForDogfight"/>).
     /// </summary>
-    public sealed class DogfightMode : CourseModeBase
+    public sealed class DogfightMode : RevivableMode
     {
         [Header("Dogfight")]
         [SerializeField] private CombatField field;
         [SerializeField] private DogfightHud dogfightHud;
-        [SerializeField] private CrashPanel crashPanel;
-        [SerializeField] private float crashPanelDelay = 1.4f;
         [Tooltip("Dalga temizlenince sonraki dalgaya kadar (sn)")]
         [SerializeField] private float wavePause = 2.5f;
         [Tooltip("Dalga arası onarım (azami canın oranı)")]
@@ -45,7 +41,6 @@ namespace UcakOyunu.Modes
         private AttackSlots _slots;
         private int _wave = -1;
         private int _kills;
-        private int _revivesUsed;
         private float _waveTimer = 0.4f;
         private bool _waveCleared;
 
@@ -61,6 +56,7 @@ namespace UcakOyunu.Modes
             $"{_mission.waves.Count} dalga  ·  {_mission.EnemyCount} düşman  ·  3 yıldız: canın %60 üstünde bitir";
 
         protected override string FinishMessage => "ZAFER!";
+        protected override string CrashProgress => $"Düşürülen {_kills}/{_mission.EnemyCount}";
         protected override string OffCourseWarning => "SAVAŞ ALANINA DÖN!";
 
         protected override bool IsOffCourse(Vector3 position)
@@ -73,6 +69,7 @@ namespace UcakOyunu.Modes
 
         protected override void OnPrepared()
         {
+            base.OnPrepared();
             _slots = new AttackSlots(_mission.maxAttackers);
             _player = CombatUnit.Attach(Aircraft, CombatTeam.Player, Aircraft.Params.maxHealth, PlayerHitRadius, field.Effects);
             _player.Hit += OnPlayerHit;
@@ -80,10 +77,6 @@ namespace UcakOyunu.Modes
             field.HitLanded += OnHitLanded;
             _weapons = PlayerWeapons.Attach(_player, field, _enemies);
             dogfightHud.Bind(_player, _weapons, _enemies);
-
-            crashPanel.ReviveClicked += OnReviveClicked;
-            crashPanel.GiveUpClicked += OnGiveUpClicked;
-            crashPanel.RetryClicked += Restart;
             RefreshHud();
         }
 
@@ -236,41 +229,14 @@ namespace UcakOyunu.Modes
         protected override void HandleCrash()
         {
             _weapons.ClearTarget();
-            StartCoroutine(CrashRoutine());
+            base.HandleCrash();
         }
 
-        private IEnumerator CrashRoutine()
-        {
-            yield return new WaitForSeconds(crashPanelDelay);
-            bool canRevive = _revivesUsed < Config.economy.revivesPerRun &&
-                             GameServices.Ads.IsRewardedReady(AdPlacements.Revive);
-            hud.SetControlsVisible(false);
-            crashPanel.Show(canRevive, $"Düşürülen {_kills}/{_mission.EnemyCount}");
-        }
-
-        private void OnReviveClicked()
-        {
-            GameServices.Ads.ShowRewarded(AdPlacements.Revive, rewarded =>
-            {
-                if (!rewarded || State != RunState.Crashed) return;
-                _revivesUsed++;
-                crashPanel.Hide();
-                _player.Health.Revive(reviveHealth);
-                Respawn();
-                _player.SetInvulnerable(reviveProtection);
-                hud.SetControlsVisible(true);
-                State = RunState.Flying;
-            });
-        }
-
-        private void OnGiveUpClicked()
-        {
-            crashPanel.Hide();
-            Finish(false);
-        }
+        protected override void OnRevived() => _player.SetInvulnerable(reviveProtection);
 
         protected override void Respawn()
         {
+            if (_player.Health.IsDead) _player.Health.Revive(reviveHealth);
             Vector3 direction = _mission.arenaCenter - _mission.spawnPosition;
             direction.y = 0f;
             RespawnAt(_mission.spawnPosition, direction.sqrMagnitude > 1f ? direction.normalized : Vector3.forward);
@@ -280,7 +246,7 @@ namespace UcakOyunu.Modes
 
         protected override RunRewards ApplyResult(bool finished)
         {
-            int stars = StarRating.ForDogfight(finished, _player.Health.Fraction, _revivesUsed);
+            int stars = StarRating.ForDogfight(finished, _player.Health.Fraction, RevivesUsed);
             return Progression.ApplyDogfightResult(_mission, _kills, Elapsed, finished, stars);
         }
 

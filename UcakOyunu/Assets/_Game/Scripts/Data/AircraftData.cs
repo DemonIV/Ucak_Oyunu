@@ -49,6 +49,8 @@ namespace UcakOyunu.Data
         public GameObject modelPrefab;
         [Tooltip("Hangar kartı için ikon (opsiyonel)")]
         public Sprite icon;
+        [Tooltip("Model bize ait değilse lisansın istediği kredi (eser, yazar, link, lisans, değişiklik). Krediler ekranında gösterilir.")]
+        [TextArea(2, 5)] public string modelCredit;
 
         [Header("Yükseltme")]
         [Min(0)] public int upgradeBaseCost = 300;

@@ -40,6 +40,10 @@ namespace UcakOyunu.Meta
         [Tooltip("Düşürülen uçak başına (yenilince yarısı, bkz. failedRunCoinFactor)")]
         [Min(0)] public int dogfightCoinsPerKill = 12;
 
+        [Header("Serbest Uçuş ödülleri (görevin kendi ödülü FreeFlightData'da)")]
+        [Tooltip("Gezintide toplanan balon başına")]
+        [Min(0)] public int freeFlightCoinsPerBalloon = 5;
+
         [Header("XP")]
         [Min(0)] public int xpPerRun = 15;
         [Min(0)] public int xpPerStar = 10;

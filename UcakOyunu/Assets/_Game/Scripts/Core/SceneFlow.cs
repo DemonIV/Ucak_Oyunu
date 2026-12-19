@@ -12,6 +12,7 @@ namespace UcakOyunu.Core
         public const string Arcade = "Arcade";
         public const string Race = "Race";
         public const string Dogfight = "Dogfight";
+        public const string FreeFlight = "FreeFlight";
 
         /// <summary>Uçuş sahnesinin oynatacağı bölüm (Hangar seçer).</summary>
         public static string PendingCourseId { get; set; }
@@ -45,6 +46,7 @@ namespace UcakOyunu.Core
             {
                 GameModeType.Race => Race,
                 GameModeType.Dogfight => Dogfight,
+                GameModeType.FreeFlight => FreeFlight,
                 _ => Arcade
             });
         }
@@ -67,5 +69,10 @@ namespace UcakOyunu.Core
         public static DogfightData ResolveDogfight(GameConfig config) =>
             config.FindCourse(PendingCourseId) as DogfightData ??
             (config.dogfightMissions.Count > 0 ? config.dogfightMissions[0] : null);
+
+        /// <summary>Oynanacak Serbest Uçuş görevini çözer: seçili → ilk görev.</summary>
+        public static FreeFlightData ResolveFreeFlight(GameConfig config) =>
+            config.FindCourse(PendingCourseId) as FreeFlightData ??
+            (config.freeFlightMissions.Count > 0 ? config.freeFlightMissions[0] : null);
     }
 }

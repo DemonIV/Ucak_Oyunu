@@ -1,0 +1,59 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3adb6ae3ba4a58345af8ba2bbd978159, type: 3}
+  m_Name: Flight_01_ucus_gezinti
+  m_EditorClassIdentifier: UcakOyunu.Runtime::UcakOyunu.Modes.FreeFlightData
+  id: ucus_gezinti
+  displayName: Ada Gezintisi
+  description: "S\xFCre yok: gez, balonlar\u0131 topla, istedi\u011Fin piste in."
+  order: 0
+  isTutorial: 0
+  spawnPosition: {x: -489.99997, y: 21.1, z: -700}
+  spawnForward: {x: 0.99999994, y: 0, z: 0.000000059604645}
+  gates: []
+  threeStarTime: 60
+  twoStarTime: 90
+  tasks:
+  - type: 0
+    label: "Balonlar\u0131 topla"
+    hint: "H\u0131zlan\u0131nca joystick'i yukar\u0131 \xE7ek ve kalk. Balonlar\u0131n
+      i\xE7inden ge\xE7!"
+    points:
+    - {x: 330, y: 98, z: -700}
+    - {x: 760, y: 134.77348, z: -520}
+    - {x: 1020, y: 120.47205, z: -120}
+    - {x: 950, y: 141.33139, z: 300}
+    - {x: 1250, y: 130, z: 700}
+    - {x: 760, y: 150, z: 1180}
+    - {x: 40, y: 133.30269, z: 1230}
+    - {x: -600, y: 139.73141, z: 1050}
+    - {x: -1000, y: 134.26427, z: 520}
+    - {x: -900, y: 110, z: -20}
+    - {x: -1060, y: 107.77975, z: -420}
+    - {x: -760, y: 101.183716, z: -760}
+    radius: 36
+    maxHeight: 140
+    runwayId: 
+    hideDirection: 0
+  - type: 4
+    label: Bir piste in
+    hint: "Halkalar\u0131 izle, pist yakla\u015F\u0131nca FREN'e bas ve yava\u015F\xE7a
+      al\xE7al."
+    points: []
+    radius: 40
+    maxHeight: 140
+    runwayId: 
+    hideDirection: 0
+  startRunwayId: merkez
+  timeLimit: 0
+  rewardCoins: 80
+  freeRoam: 1

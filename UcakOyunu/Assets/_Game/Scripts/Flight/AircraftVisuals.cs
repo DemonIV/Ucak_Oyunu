@@ -8,7 +8,10 @@ namespace UcakOyunu.Flight
         AileronLeft,
         AileronRight,
         Elevator,
-        Rudder
+        Rudder,
+        /// <summary>Hareketli stabilize: yunuslama + yatış (sol/sağ ters yönde). Kanatçığı olmayan jetler (ör. Atmaca).</summary>
+        ElevonLeft,
+        ElevonRight
     }
 
     [Serializable]
@@ -21,7 +24,7 @@ namespace UcakOyunu.Flight
     }
 
     /// <summary>
-    /// Modeli canlı gösteren her şey: pervane dönüşü, hareketli kontrol yüzeyleri, afterburner, kanat ucu izleri.
+    /// Modeli canlı gösteren her şey: pervane dönüşü, hareketli kontrol yüzeyleri, afterburner alevi, kanat ucu izleri.
     /// Model prefabının köküne eklenir; referanslar boş bırakılabilir.
     /// </summary>
     public sealed class AircraftVisuals : MonoBehaviour
@@ -37,8 +40,11 @@ namespace UcakOyunu.Flight
         [Header("Kontrol yüzeyleri")]
         [SerializeField] private ControlSurface[] surfaces = Array.Empty<ControlSurface>();
         [SerializeField] private float surfaceResponse = 10f;
+        [Tooltip("Elevonlarda yatış payı (0: yalnız yunuslama)")]
+        [Range(0f, 1f)] [SerializeField] private float elevonRollMix = 0.5f;
 
         [Header("Jet")]
+        [SerializeField] private AfterburnerFlame[] flames = Array.Empty<AfterburnerFlame>();
         [SerializeField] private ParticleSystem[] afterburners = Array.Empty<ParticleSystem>();
         [SerializeField] private Light[] afterburnerLights = Array.Empty<Light>();
         [SerializeField] private float afterburnerLightIntensity = 3f;
@@ -70,6 +76,8 @@ namespace UcakOyunu.Flight
             if (_state == null)
             {
                 SpinPropellers(dt, propellerIdleRpm * 0.3f); // Hangar: pervane boşta ağır ağır döner
+                foreach (var f in flames)
+                    if (f != null) f.Tick(dt, 0f, false, false);
                 return;
             }
 
@@ -78,7 +86,7 @@ namespace UcakOyunu.Flight
 
             UpdatePropellers(dt, alive ? input.Throttle : 0f, alive);
             UpdateSurfaces(dt, alive ? input.Steer : Vector2.zero, alive ? input.Yaw : 0f);
-            UpdateJet(alive && _state.IsBoosting);
+            UpdateJet(dt, alive ? input.Throttle : 0f, alive && _state.IsBoosting, alive);
             UpdateTrails(alive, input.Steer);
         }
 
@@ -106,23 +114,32 @@ namespace UcakOyunu.Flight
             {
                 var s = surfaces[i];
                 if (s.transform == null) continue;
-                float target = s.type switch
-                {
-                    ControlSurfaceType.AileronLeft => -steer.x,
-                    ControlSurfaceType.AileronRight => steer.x,
-                    // Pivot ön kenarda, parça -Z'ye uzanır: +açı (X) arka kenarı kaldırır, +açı (Y) sola çevirir.
-                    ControlSurfaceType.Elevator => steer.y,
-                    ControlSurfaceType.Rudder => -yaw,
-                    _ => 0f
-                } * s.maxAngle;
+                float target = SurfaceCommand(s.type, steer, yaw, elevonRollMix) * s.maxAngle;
                 _surfaceCurrent[i] = Mathf.Lerp(_surfaceCurrent[i], target, k);
                 Vector3 axis = s.localAxis.sqrMagnitude > 0f ? s.localAxis : Vector3.right;
                 s.transform.localRotation = _surfaceRest[i] * Quaternion.AngleAxis(_surfaceCurrent[i], axis);
             }
         }
 
-        private void UpdateJet(bool boosting)
+        /// <summary>
+        /// Yüzeyin -1..1 sapma komutu. Kural: pivot ön kenarda, parça -Z'ye uzanır; +açı (X ekseni) arka kenarı kaldırır,
+        /// +açı (Y ekseni) arka kenarı sola çevirir. Sağa yatış: sağ arka kenar kalkar, sol iner.
+        /// </summary>
+        public static float SurfaceCommand(ControlSurfaceType type, Vector2 steer, float yaw, float elevonRollMix) => type switch
         {
+            ControlSurfaceType.AileronLeft => -steer.x,
+            ControlSurfaceType.AileronRight => steer.x,
+            ControlSurfaceType.Elevator => steer.y,
+            ControlSurfaceType.Rudder => -yaw,
+            ControlSurfaceType.ElevonLeft => Mathf.Clamp(steer.y - steer.x * elevonRollMix, -1f, 1f),
+            ControlSurfaceType.ElevonRight => Mathf.Clamp(steer.y + steer.x * elevonRollMix, -1f, 1f),
+            _ => 0f
+        };
+
+        private void UpdateJet(float dt, float throttle, bool boosting, bool alive)
+        {
+            foreach (var f in flames)
+                if (f != null) f.Tick(dt, throttle, boosting, alive);
             foreach (var ps in afterburners)
             {
                 if (ps == null) continue;

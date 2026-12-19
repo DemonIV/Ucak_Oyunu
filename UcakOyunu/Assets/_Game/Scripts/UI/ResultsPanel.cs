@@ -4,6 +4,7 @@ using System.Text;
 using TMPro;
 using UcakOyunu.Meta;
 using UcakOyunu.Modes;
+using UcakOyunu.World;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -101,6 +102,30 @@ namespace UcakOyunu.UI
             if (!r.finished) sb.Append("  <size=80%>(yarısı)</size>");
             if (rewards.starCoins > 0) sb.Append("\nYıldız bonusu  +").Append(rewards.starCoins);
             if (rewards.firstClearCoins > 0) sb.Append("\nİlk zafer  +").Append(rewards.firstClearCoins);
+            coinBreakdownText.text = sb.ToString();
+
+            nextLabel.text = "SONRAKİ GÖREV";
+            ShowCommon(rewards, mission, hasNext, canDouble, progression);
+        }
+
+        public void ShowMission(RunRewards rewards, FreeFlightData mission, LandingGrade landing, bool timeUp, int balloons,
+            bool hasNext, bool canDouble, ProgressionService progression)
+        {
+            var r = rewards.result;
+            titleText.text = r.finished ? (mission.freeRoam ? "HOŞ GELDİN!" : "GÖREV TAMAMLANDI!") : timeUp ? "SÜRE DOLDU" : "UÇAĞIN DÜŞTÜ";
+            titleText.color = r.finished ? Color.white : failColor;
+
+            string goals = mission.freeRoam ? $"Balon {balloons}/{mission.BalloonCount}" : $"Hedef {r.gatesPassed}/{r.totalGates}";
+            if (r.finished && mission.HasLanding)
+                goals += landing == LandingGrade.Soft ? "   ·   Yumuşak iniş" : "   ·   Sert iniş";
+            gatesText.text = goals;
+
+            var sb = new StringBuilder();
+            sb.Append(mission.freeRoam ? "Gezinti  +" : "Görev ödülü  +").Append(rewards.missionCoins);
+            if (!r.finished) sb.Append("  <size=80%>(yarım kaldı)</size>");
+            if (rewards.balloonCoins > 0) sb.Append("\nBalonlar  +").Append(rewards.balloonCoins);
+            if (rewards.starCoins > 0) sb.Append("\nYıldız bonusu  +").Append(rewards.starCoins);
+            if (rewards.firstClearCoins > 0) sb.Append("\nİlk bitiriş  +").Append(rewards.firstClearCoins);
             coinBreakdownText.text = sb.ToString();
 
             nextLabel.text = "SONRAKİ GÖREV";

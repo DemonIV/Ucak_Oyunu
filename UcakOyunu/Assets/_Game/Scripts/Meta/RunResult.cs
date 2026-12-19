@@ -41,7 +41,11 @@ namespace UcakOyunu.Meta
         public int racePosition;
         /// <summary>Dogfight'ta düşürülen uçakların ödülü.</summary>
         public int killCoins;
-        public int TotalCoins => gateCoins + starCoins + firstClearCoins + positionCoins + killCoins;
+        /// <summary>Serbest Uçuş görevinin ödülü.</summary>
+        public int missionCoins;
+        /// <summary>Gezintide toplanan balonların ödülü.</summary>
+        public int balloonCoins;
+        public int TotalCoins => gateCoins + starCoins + firstClearCoins + positionCoins + killCoins + missionCoins + balloonCoins;
         public int xp;
         public bool firstClear;
         public bool newBestTime;
@@ -72,6 +76,18 @@ namespace UcakOyunu.Meta
             if (!won) return 0;
             if (revives > 0) return 1;
             return healthFraction >= DogfightThreeStarHealth ? 3 : healthFraction >= DogfightTwoStarHealth ? 2 : 1;
+        }
+
+        /// <summary>
+        /// Serbest Uçuş: bitirdi = 1; iki yıldız süresi = 2; üç yıldız süresi + (varsa) yumuşak iniş = 3.
+        /// Gezintide süre yok: en az bir balon = 1, yarısı = 2, hepsi = 3.
+        /// </summary>
+        public static int ForMission(FreeFlightData mission, bool finished, float time, bool softLanding, float balloonFraction)
+        {
+            if (!finished) return 0;
+            if (mission.freeRoam) return balloonFraction >= 1f ? 3 : balloonFraction >= 0.5f ? 2 : balloonFraction > 0f ? 1 : 0;
+            if (time <= mission.threeStarTime && softLanding) return 3;
+            return time <= mission.twoStarTime ? 2 : 1;
         }
 
         /// <summary>

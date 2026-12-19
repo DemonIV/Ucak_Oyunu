@@ -258,6 +258,26 @@ namespace UcakOyunu.Meta
             });
         }
 
+        /// <summary>
+        /// Serbest Uçuş görevinin sonucunu ödüllere çevirir. Yarım kalan görev, yapılan hedef oranında
+        /// (bkz. failedRunCoinFactor) ödül verir; gezintide ödül toplanan balon oranındadır (kalkıp hemen inen kazanmaz).
+        /// </summary>
+        public RunRewards ApplyMissionResult(FreeFlightData mission, int goalsDone, int goalsTotal, int balloons, float time,
+            bool finished, int stars)
+        {
+            float done = goalsTotal > 0 ? (float)goalsDone / goalsTotal : 0f;
+            float share = finished ? 1f : mission.freeRoam ? 0f : done * Economy.failedRunCoinFactor;
+            if (mission.freeRoam && mission.BalloonCount > 0) share *= Mathf.Clamp01((float)balloons / mission.BalloonCount);
+            int missionCoins = Mathf.FloorToInt(mission.rewardCoins * share);
+            return Commit(mission, new RunRewards
+            {
+                result = new RunResult(goalsDone, goalsTotal, time, finished, stars),
+                missionCoins = missionCoins,
+                balloonCoins = mission.freeRoam ? balloons * Economy.freeFlightCoinsPerBalloon : 0,
+                starCoins = Economy.StarBonus(stars)
+            });
+        }
+
         /// <summary>İlk bitiriş bonusu, XP, en iyi sonuç kaydı ve seviye atlama: tüm modlarda ortak.</summary>
         private RunRewards Commit(CourseData course, RunRewards rewards)
         {
@@ -291,7 +311,7 @@ namespace UcakOyunu.Meta
             if (cleared)
             {
                 progress.completed = true;
-                if (progress.bestTime <= 0f || result.time < progress.bestTime)
+                if (course.IsTimed && (progress.bestTime <= 0f || result.time < progress.bestTime))
                 {
                     rewards.newBestTime = progress.bestTime > 0f;
                     progress.bestTime = result.time;

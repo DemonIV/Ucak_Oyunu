@@ -39,3 +39,10 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 5322377bf76aa8342897a157e9811101, type: 2}
   - {fileID: 11400000, guid: 1aeb2084adc96224eb03a3ef4118ef90, type: 2}
   - {fileID: 11400000, guid: 418ff46584ee3744cb8a739c898d1bc8, type: 2}
+  freeFlightMissions:
+  - {fileID: 11400000, guid: ea84a0eb6b9743449997b66a8eba2ffe, type: 2}
+  - {fileID: 11400000, guid: 117b2bca714b7d1499995c527c86fcfd, type: 2}
+  - {fileID: 11400000, guid: b57df707913a22a44bb496414d01e308, type: 2}
+  - {fileID: 11400000, guid: be8a7d6021f8b0c49aa7e534847ca7aa, type: 2}
+  - {fileID: 11400000, guid: d746c91db67c17a47af55b4b0a958a87, type: 2}
+  - {fileID: 11400000, guid: f5b00d14a3b273d4ba96cf6363f8721a, type: 2}

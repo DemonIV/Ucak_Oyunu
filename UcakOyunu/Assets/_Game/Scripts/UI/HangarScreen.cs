@@ -379,6 +379,7 @@ namespace UcakOyunu.UI
                 {
                     GameModeType.Race => "İlk 3'e gir, sonraki yarışı aç. Hız ve ivme burada kazandırır!",
                     GameModeType.Dogfight => "Düşman dalgalarını temizle. Ateş, dayanıklılık ve manevra burada kazandırır!",
+                    GameModeType.FreeFlight => "Adaları gez, görevleri tamamla, piste in.",
                     _ => "Halkalardan geç, süreyi kısalt, 3 yıldızı topla!"
                 };
         }

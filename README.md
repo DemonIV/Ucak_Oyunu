@@ -9,34 +9,41 @@ Arcade tarzı bir mobil uçak oyunu. Pervanelilerden jetlere 8 uçak var ve her 
 ## Durum
 | Faz | İçerik | Durum |
 |---|---|---|
-| 0 | Kurulum (URP, Input System, Cinemachine, Android) | ✅ |
+| 0 | Kurulum (URP, Input System, Cinemachine) | ✅ |
 | 2 | Uçuş çekirdeği: statlar, joystick + tilt, kamera | ✅ |
 | 3 | Arcade parkur (eğitim + 5 bölüm), sonuç ekranı, coin/XP/kayıt, Hangar (garaj, yükseltme), test reklamı | ✅ |
 | 4 | Hava yarışı: 3 yarış, 3-5 rakip, canlı sıralama | ✅ |
 | 6 | Dogfight: 3 görev, düşman pilotları, makineli, kilitlenen füze | ✅ |
-| 1 | Gerçek uçak modelleri (şimdilik yer tutucu modeller) | ⏳ |
-| 5, 7, 8 | LevelPlay + IAP, Serbest Uçuş, cila + yayın | ⏳ |
+| 7 | Serbest Uçuş: ada haritası, 6 görev, kalkış ve iniş | ✅ |
+| 1 | Gerçek uçak modelleri: Atmaca ve Yıldırım hazır, diğer 6 uçak hâlâ yer tutucu | 🟡 2/8 |
+| 5, 8 | LevelPlay + IAP, cila + App Store yayını | ⏳ |
+
+**Platform:** yalnızca iOS (App Store). Unity, Windows'ta yalnızca Xcode projesi üretir; imzalama ve yükleme için Mac ya da Unity Build Automation ile Apple Developer Program üyeliği gerekir.
 
 ## Klasörler
 ```
 mobil-oyun/
   docs/                 Tasarım dokümanları
-  art-source/           Blender kaynak dosyaları (_downloads/ git'e girmez)
-  UcakOyunu/            Unity projesi (Unity 6000.3.17f1 LTS, URP, Android)
+  art-source/
+    blender/            prepare_aircraft.py: Sketchfab modelini temizleyip Unity'ye FBX + doku olarak yazar
+    _downloads/         İndirilen ham modeller (git'e girmez)
+  UcakOyunu/            Unity projesi (Unity 6000.3.17f1 LTS, URP, iOS)
     Assets/_Game/
-      Data/             FlightTuning, EconomyConfig, 8 AircraftData, Courses/ (6 parkur), Races/ (3 yarış), Dogfights/ (3 görev)
+      Data/             FlightTuning, EconomyConfig, 8 AircraftData, Courses/ (6 parkur), Races/ (3 yarış), Dogfights/ (3 görev), FreeFlights/ (6 görev)
       Resources/        GameConfig (oyunun tüm verisine tek giriş noktası)
       Scripts/
         Core/           GameServices, ServicesHost, SceneFlow, BootLoader
         Flight/         Uçuş fiziği, girdi, kamera, AircraftFactory
         Combat/         Can, silahlar, mermi/füze, kilitlenme, düşman pilotu
         Meta/           PlayerProfile, SaveService, ProgressionService, EconomyConfig
-        Modes/          CourseModeBase → ArcadeMode / RaceMode / DogfightMode ve bölüm verileri
+        Modes/          CourseModeBase → ArcadeMode / RaceMode / DogfightMode / FreeFlightMode ve bölüm verileri
+        World/          Ada haritası, pist ve iniş kuralları, orman
         Monetization/   IAdService + FakeAdService (editörde test reklamı)
         UI/             HUD'lar, Hangar, sonuç/kaza/duraklatma/ayar panelleri
       Editor/           Kurulum araçları (Tools > UcakOyunu menüsü)
-      Tests/EditMode/   Denge, ilerleme, kayıt, yarış ve dogfight testleri
-      Scenes/           Boot → Hangar → Arcade / Race / Dogfight (+ FlightTest)
+      Art/Aircraft/     Uçak modelleri: _Placeholder/ (üretilen yer tutucular), Atmaca/, Yildirim/ (FBX + doku + prefab)
+      Tests/EditMode/   Denge, ilerleme, kayıt, yarış, dogfight, serbest uçuş ve model/lisans testleri
+      Scenes/           Boot → Hangar → Arcade / Race / Dogfight / FreeFlight (+ FlightTest)
 ```
 
 ## Hızlı başlangıç
@@ -62,4 +69,20 @@ mobil-oyun/
 - Yarışlar (rota, tur sayısı, rakipler ve `skill` değerleri): `Assets/_Game/Editor/RaceSetup.cs` içindeki `Specs`; aynı menü komutu `Assets/_Game/Data/Races/` içine yazar.
 - Yarışı hemen denemek için: seviye 3 gerekir. `Race.unity` sahnesini açıp Play'e basarsan seviyeden bağımsız olarak ilk yarış başlar.
 - Dogfight görevleri (dalgalar, düşman uçakları, beceri, can/hasar çarpanları): `Assets/_Game/Editor/DogfightSetup.cs` içindeki `Specs`; aynı menü komutu `Assets/_Game/Data/Dogfights/` içine yazar. Denemek için `Dogfight.unity` sahnesini açıp Play'e bas (oyun içinde seviye 6 gerekir).
-- Testler: **Window > General > Test Runner > EditMode** (49 test)
+- Serbest Uçuş görevleri (adımlar, ödül, süre): `Assets/_Game/Editor/FreeFlightSetup.cs` içindeki `Specs`; aynı menü komutu `Assets/_Game/Data/FreeFlights/` içine yazar. Adanın şekli, pistler ve yerler: `Assets/_Game/Scripts/World/IslandMap.cs` (değiştirince sahneleri yeniden kur). Denemek için `FreeFlight.unity` sahnesini açıp Play'e bas (oyun içinde seviye 10 gerekir).
+- Testler: **Window > General > Test Runner > EditMode** (85 test)
+- Görüntü keskinliği (iOS): `Mobile_RPAsset` tam çözünürlük (render scale 1), 4x MSAA, 2048 gölge haritası; **Tools > UcakOyunu > 4. iOS Proje Ayarlarını Uygula** bunları yeniden yazar. Uçak dokuları kaynak çözünürlükte (en çok 4096), 8x anizotropi, iOS'ta ASTC (4096: 6x6, 2048: 4x4).
+
+## Yeni uçak modeli ekleme
+1. Sketchfab'de lisansı **CC BY** ya da **CC0** olan modeli seç (NC/ND olmaz: oyunda reklam ve satın alma var). **glTF** formatında indir. Zipin içindeki `license.txt` dosyası yazarı ve linki verir.
+2. Zipi `art-source/_downloads/<kısa-ad>/` içine aç.
+3. `art-source/blender/prepare_aircraft.py` dosyasındaki `SPECS` listesine bir satır ekle: kaynak dosya, burun yönü (`rotate_z`), boy, silinecek parçalar, poligon hedefi, dokudan silinecek gerçek nişan/numara kutuları. İsteğe bağlı alanlar:
+   - `delete_boxes` / `fill_boxes`: açık iniş takımı kapaklarını ve bölmelerini siler, kalan deliği çevre kabuğun rengiyle kapatır.
+   - `surfaces`: kanatçık, elevon ve dümen kutuları. Parça gövdeden ayrılır, pivotu menteşeye taşınır, menteşe yönü `<ad>_Axis` boşluğuyla Unity'ye geçer. `hinge > 0` tamamen hareketli stabilizedir (pivot veter boyunun o oranında).
+   - `nozzles`: lüle kutusu ya da `(x, çıkış_y, z, yarıçap)`. `Nozzle_<n>` boşluğu olur, Unity'de yerine afterburner alevi konur.
+   - `lod1_tris`: verilirse `Body_LOD0` / `Body_LOD1` üretilir ve Unity'de LODGroup kurulur.
+4. Repo kökünden çalıştır (Blender 4.5):
+   `blender -b --factory-startup --python art-source/blender/prepare_aircraft.py -- <uçak_id> --preview <png_öneki>`
+   Önizleme PNG'lerine bakıp nişan kalmadığından emin ol. `closeups` verilmişse yakın çekimlerin `_geo` (dokusuz, arka yüz kesimli) halleri de çıkar: delik ya da ters yüz orada görünür.
+5. `Assets/_Game/Editor/RealAircraftBuilder.cs` içindeki `Specs` listesine uçağı ve **kredi metnini** ekle, sonra **Tools > UcakOyunu > 3. Gerçek Uçak Modelleri**. Prefab kurulur (malzemeler, LOD, kontrol yüzeyleri, afterburner alevleri, kanat ucu izleri), uçağa bağlanır ve kredi oyundaki **Ayarlar → KREDİLER** ekranına çıkar.
+6. `UcakOyunu/Assets/ThirdParty/LICENSES.md` dosyasına satırı ekle.
