@@ -22,7 +22,7 @@ Kullanılan skill'ler: `ux-superpowers:ux-discover` → `ux-superpowers:user-jou
 | Motor | Unity 6 güncel **LTS**, **URP (Mobile)** | Mobil performans + güzel ışık/post-process |
 | Platform | **Yalnızca iOS** (App Store, iPhone + iPad, iOS 15+); Google Play yok | Kullanıcı kararı (2026-12-11). Yayın için Apple Developer Program ($99/yıl) ve Xcode 26+ çalıştıran Mac ya da Unity Build Automation gerekir |
 | Input | **Input System** paketi (On-Screen Stick + Accelerometer/Attitude) | Joystick + tilt tek API'de |
-| Kamera | **Cinemachine 3** | Takip kamerası, hız hissi, sarsıntı |
+| Kamera | **Cinemachine 3** | Takip ve kokpit kamerası (kokpit ayrı katmanda, overlay kamerayla en üstte), hız hissi, sarsıntı |
 | Reklam | **LevelPlay Ads Mediation** paketi | Eski `com.unity.ads` 31 Ocak 2026'dan itibaren monetizasyon için desteklenmiyor |
 | IAP | **Unity IAP** (Unity Gaming Services) | Coin paketleri, premium uçaklar, reklamsız |
 | Uzaktan ayar | **UGS Remote Config + Analytics** | "Zor ekonomi"yi güncelleme çıkarmadan ayarlamak |
@@ -292,6 +292,7 @@ docs/GDD.md, docs/economy.xlsx (denge simülasyonu)
 | **6. Dogfight** | Silah, kilitlenme, düşman AI, dalgalar | 3. mod |
 | **7. Serbest Uçuş** | Arazi (optimize), görev sistemi (veriye dayalı), iniş/kalkış | 4. mod |
 | **8. Cila + Yayın** | Ses, VFX, post-process, performans, kalan 5 uçak, TestFlight testi → **soft launch** → ekonomi ayarı → yayın | Mağazada oyun |
+| **9. Kokpit + Şehir** (kullanıcı isteği, 2026-12-21) | Kokpit görünümü: jette HUD camı (canlı merdiven, hız, irtifa, yön) + iki çok işlevli ekran + kanopi yayı, pervanelide canlı ibreli altılı panel; sağ üstte kamera düğmesi (tercih saklanır). Kodla üretilen kıyı şehri (≈6.500 bina, iki nehir, körfez, asma köprüler, seyir kulesi, parklar, tekneler) Arcade, Yarış ve Dogfight haritası; parkur hatlarının altında binalar alçak | ✅ — şehrin üstünde 175-215 çizim çağrısı (hedef 150; gerekirse cephe dokuları tek atlasa) |
 
 Not: Faz 5 sonrası (2 mod + monetizasyon) kapalı testte ekonomi verisi toplamak, 4 modu bitirip sonra ayarlamaktan çok daha verimli.
 

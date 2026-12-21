@@ -27,6 +27,8 @@ namespace UcakOyunu.EditorTools
             public string Credit;             // CC BY: eser, yazar, link, lisans, değişiklik
             public int Blades;                // pervane başına pala (dönme diskindeki iz sayısı)
             public (float from, Color color)[] BladeBands = { (0f, new Color(0.05f, 0.05f, 0.055f)) }; // içten dışa pala renkleri
+            public Vector3 EyeOffset;         // kanopiden hesaplanan göz noktasına düzeltme (m)
+            public Vector3? Eye;              // camı ayrı parça olmayan model: göz noktası doğrudan (m)
         }
 
         // CC0 kredi zorunlu kılmaz; yine de yazarı anıyoruz. Gerçek uçak adı oyunda geçmez (tam kayıt: ThirdParty/LICENSES.md).
@@ -40,6 +42,7 @@ namespace UcakOyunu.EditorTools
             new Spec
             {
                 Id = "serce", Folder = "Serce", Credit = Cc0("b004b67d481a460ca86ad13132e8b22f"), Blades = 5,
+                EyeOffset = new Vector3(0f, 0.12f, -0.1f), // ön koltuk yüksek: ön cam çerçevesi siperliğin altında kalsın
             },
             new Spec
             {
@@ -49,6 +52,7 @@ namespace UcakOyunu.EditorTools
             new Spec
             {
                 Id = "kartal", Folder = "Kartal", Credit = Cc0("d2f92fa0bc004cbba8d4733b29014588"), Blades = 4,
+                Eye = new Vector3(0f, 0.3f, 4.75f), // pencereler dokuda: uçuş güvertesi, burnun 1,5 m gerisi
                 BladeBands = new[]
                 {
                     (0f, new Color(0.16f, 0.17f, 0.2f)), (0.52f, new Color(0.62f, 0.63f, 0.62f)), (0.85f, new Color(0.7f, 0.08f, 0.05f)),
@@ -168,12 +172,22 @@ namespace UcakOyunu.EditorTools
             SetReferences(so, "propellerBlades", props.Blades);
             SetReferences(so, "propellerDiscs", props.Discs);
             so.FindProperty("propellerLocalAxis").vector3Value = Vector3.forward;
+
+            // Kokpit: göz noktası kanopi camından; pervaneliye analog panel, jete HUD. Kokpitten bakınca cam gizlenir.
+            var canopy = root.GetComponentsInChildren<MeshRenderer>(true).Where(r => r.sharedMaterials.Contains(glass)).Cast<Renderer>().ToList();
+            var kind = props.Roots.Count > 0 ? CockpitBuilder.Kind.Prop : CockpitBuilder.Kind.Jet;
+            var eyePoint = spec.Eye ?? CockpitBuilder.EyeFromCanopy(root.transform, canopy, spec.EyeOffset);
+            var (cockpit, eye) = CockpitBuilder.Attach(root.transform, kind, eyePoint);
+            so.FindProperty("cockpitEye").objectReferenceValue = eye;
+            so.FindProperty("cockpit").objectReferenceValue = cockpit;
+            SetReferences(so, "hideInCockpit", canopy);
             so.ApplyModifiedPropertiesWithoutUndo();
 
             var prefab = PrefabUtility.SaveAsPrefabAsset(root, $"{dir}/{spec.Folder}.prefab");
             Object.DestroyImmediate(root);
             Debug.Log($"[UcakOyunu] {spec.Folder}: LOD0 {tris0} üçgen, boyut {bounds.size.x:0.0} x {bounds.size.y:0.0} x {bounds.size.z:0.0} m, " +
-                      $"kanat uçları {left.x:0.0}/{right.x:0.0} (z {left.z:0.0}), {surfaces.Count} kontrol yüzeyi, {flames.Count} alev, {props.Roots.Count} pervane");
+                      $"kanat uçları {left.x:0.0}/{right.x:0.0} (z {left.z:0.0}), {surfaces.Count} kontrol yüzeyi, {flames.Count} alev, {props.Roots.Count} pervane, " +
+                      $"{kind} kokpit, göz {eyePoint.x:0.00}/{eyePoint.y:0.00}/{eyePoint.z:0.00} ({canopy.Count} cam)");
             return prefab;
         }
 

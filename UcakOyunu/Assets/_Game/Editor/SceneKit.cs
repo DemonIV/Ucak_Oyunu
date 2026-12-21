@@ -41,8 +41,41 @@ namespace UcakOyunu.EditorTools
             camera.farClipPlane = 4000f;
             camera.nearClipPlane = 0.3f;
             camera.GetUniversalAdditionalCameraData().renderPostProcessing = true;
-            if (camera.GetComponent<CinemachineBrain>() == null) camera.gameObject.AddComponent<CinemachineBrain>();
+            var brain = camera.GetComponent<CinemachineBrain>();
+            if (brain == null) brain = camera.gameObject.AddComponent<CinemachineBrain>();
+            CreateCockpitOverlay(camera);
+            // Kokpit ↔ dış görünüm geçişi anında (kamera uçağın içinden süzülmesin).
+            brain.DefaultBlend = new CinemachineBlendDefinition(CinemachineBlendDefinition.Styles.Cut, 0f);
         }
+
+        /// <summary>
+        /// Kokpit katmanı ana kameradan çıkarılır ve üst (overlay) kamerayla en son çizilir: dış modelin burnu, kapakları
+        /// panelin önüne geçemez. Yalnız kokpit görünümünde açılır.
+        /// </summary>
+        private static void CreateCockpitOverlay(Camera camera)
+        {
+            int layer = CockpitBuilder.EnsureLayer();
+            camera.cullingMask &= ~(1 << layer);
+            var data = camera.GetUniversalAdditionalCameraData();
+            data.cameraStack.RemoveAll(c => c == null || c.name == CockpitOverlayName);
+
+            var go = new GameObject(CockpitOverlayName);
+            go.transform.SetParent(camera.transform, false);
+            var overlay = go.AddComponent<Camera>();
+            overlay.cullingMask = 1 << layer;
+            overlay.nearClipPlane = 0.02f;
+            overlay.farClipPlane = 8f;
+            overlay.fieldOfView = camera.fieldOfView;
+            var overlayData = overlay.GetUniversalAdditionalCameraData();
+            overlayData.renderType = CameraRenderType.Overlay;
+            overlayData.renderShadows = false;
+            overlayData.renderPostProcessing = false;
+            data.cameraStack.Add(overlay);
+            UiKit.Set(go.AddComponent<CameraFovSync>(), "source", camera);
+            go.SetActive(false);
+        }
+
+        public const string CockpitOverlayName = "CockpitOverlayCamera";
 
         public static VolumeProfile GetOrCreateVolumeProfile()
         {
@@ -151,7 +184,29 @@ namespace UcakOyunu.EditorTools
 
             go.AddComponent<CinemachineImpulseSource>();
             go.AddComponent<CinemachineImpulseListener>();
-            return go.AddComponent<FlightCameraEffects>();
+            var effects = go.AddComponent<FlightCameraEffects>();
+            UiKit.Set(effects, "cockpitCamera", CreateCockpitCamera());
+            var overlay = Camera.main != null ? Camera.main.transform.Find(CockpitOverlayName) : null;
+            if (overlay != null) UiKit.Set(effects, "cockpitOverlay", overlay.GetComponent<Camera>());
+            return effects;
+        }
+
+        /// <summary>Pilotun gözüne kilitli kamera: konum ve dönüş uçakla bire bir (kapalı durur, FlightCameraEffects açar).</summary>
+        private static CinemachineCamera CreateCockpitCamera()
+        {
+            var go = new GameObject("CockpitCamera");
+            var vcam = go.AddComponent<CinemachineCamera>();
+            var lens = vcam.Lens;
+            lens.FieldOfView = 62f;
+            lens.NearClipPlane = 0.03f;
+            lens.FarClipPlane = 4000f;
+            vcam.Lens = lens;
+            go.AddComponent<CinemachineHardLockToTarget>();
+            go.AddComponent<CinemachineRotateWithFollowTarget>();
+            var listener = go.AddComponent<CinemachineImpulseListener>();
+            listener.Gain = 0.35f; // kokpitte sarsıntı hafif
+            go.SetActive(false);
+            return vcam;
         }
 
         /// <summary>Sol üst: uçak adı, hız, irtifa, boost çubuğu. FlightHud bileşenini canvas'a ekler.</summary>
@@ -201,7 +256,14 @@ namespace UcakOyunu.EditorTools
             brake.gameObject.AddComponent<OnScreenButton>().controlPath = "<Gamepad>/buttonEast";
             UiKit.Label(brake.transform, "FREN", 30);
 
-            return new[] { stickBase.gameObject, boost.gameObject, brake.gameObject };
+            // Kokpit / dış görünüm (FlightCameraEffects <Gamepad>/select dinler; editörde C).
+            var view = UiKit.Image(canvas, "ViewButton", new Color(0.08f, 0.1f, 0.14f, 0.75f), UiKit.TopRight,
+                new Vector2(-30f, -160f), new Vector2(110f, 110f), UiKit.Rounded);
+            view.gameObject.AddComponent<OnScreenButton>().controlPath = "<Gamepad>/select";
+            UiKit.Image(view.transform, "Icon", Color.white, UiKit.Center, Vector2.zero, new Vector2(72f, 72f), EditorAssetUtil.CameraSprite(), UiKit.Center)
+                .raycastTarget = false;
+
+            return new[] { stickBase.gameObject, boost.gameObject, brake.gameObject, view.gameObject };
         }
     }
 }

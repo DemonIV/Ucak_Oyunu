@@ -1524,6 +1524,7 @@ Transform:
   - {fileID: 7543124276282055438}
   - {fileID: 4831271701842445567}
   - {fileID: 7984148733336883415}
+  - {fileID: 2277688397946007304}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &8381465010592314633
@@ -1568,6 +1569,10 @@ MonoBehaviour:
   afterburners: []
   afterburnerLights: []
   afterburnerLightIntensity: 3
+  cockpitEye: {fileID: 782786496890284163}
+  cockpit: {fileID: 1096733400868448489}
+  hideInCockpit:
+  - {fileID: 1645107293291021944}
   wingtipTrails:
   - {fileID: 2653718525202913502}
   - {fileID: 4367732492311700060}
@@ -1907,3 +1912,79 @@ TrailRenderer:
   m_Autodestruct: 0
   m_Emitting: 0
   m_ApplyActiveColorSpace: 1
+--- !u!1001 &1442931896194477690
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 2220515639572861585}
+    m_Modifications:
+    - target: {fileID: 837013593073975666, guid: 9b8227ee72cce3c49a3840d995b3ea24, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 837013593073975666, guid: 9b8227ee72cce3c49a3840d995b3ea24, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0.83250004
+      objectReference: {fileID: 0}
+    - target: {fileID: 837013593073975666, guid: 9b8227ee72cce3c49a3840d995b3ea24, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 1.152
+      objectReference: {fileID: 0}
+    - target: {fileID: 837013593073975666, guid: 9b8227ee72cce3c49a3840d995b3ea24, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 837013593073975666, guid: 9b8227ee72cce3c49a3840d995b3ea24, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 837013593073975666, guid: 9b8227ee72cce3c49a3840d995b3ea24, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 837013593073975666, guid: 9b8227ee72cce3c49a3840d995b3ea24, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 837013593073975666, guid: 9b8227ee72cce3c49a3840d995b3ea24, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 837013593073975666, guid: 9b8227ee72cce3c49a3840d995b3ea24, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 837013593073975666, guid: 9b8227ee72cce3c49a3840d995b3ea24, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1963063514139543187, guid: 9b8227ee72cce3c49a3840d995b3ea24, type: 3}
+      propertyPath: m_Name
+      value: Cockpit
+      objectReference: {fileID: 0}
+    - target: {fileID: 1963063514139543187, guid: 9b8227ee72cce3c49a3840d995b3ea24, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 9b8227ee72cce3c49a3840d995b3ea24, type: 3}
+--- !u!4 &782786496890284163 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 2223466231352952569, guid: 9b8227ee72cce3c49a3840d995b3ea24, type: 3}
+  m_PrefabInstance: {fileID: 1442931896194477690}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &1096733400868448489 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 1963063514139543187, guid: 9b8227ee72cce3c49a3840d995b3ea24, type: 3}
+  m_PrefabInstance: {fileID: 1442931896194477690}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &2277688397946007304 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 837013593073975666, guid: 9b8227ee72cce3c49a3840d995b3ea24, type: 3}
+  m_PrefabInstance: {fileID: 1442931896194477690}
+  m_PrefabAsset: {fileID: 0}

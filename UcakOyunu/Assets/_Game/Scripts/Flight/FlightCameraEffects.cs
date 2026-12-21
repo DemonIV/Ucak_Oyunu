@@ -1,5 +1,8 @@
+using System;
+using UcakOyunu.Core;
 using Unity.Cinemachine;
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 namespace UcakOyunu.Flight
 {
@@ -8,6 +11,8 @@ namespace UcakOyunu.Flight
     /// - Ufuk çoğunlukla sabit kalır; uçak yatınca kamera sadece kısmen yatar (mobilde mide bulandırmaz).
     ///   Dikey manevralarda (tırmanış/dalış/looping) kamera uçağın yönüne tamamen uyar.
     /// - Hıza/boost'a göre FOV genişler, kazada kamera sarsılır.
+    /// - Kokpit görünümü: ikinci kamera pilotun gözüne kilitlenir (KAMERA düğmesi, editörde C). Tercih kaydedilir;
+    ///   kazada dış görünüme geçilir.
     /// CinemachineCamera objesine eklenir; hedef uçak <see cref="SetTarget"/> ile verilir.
     /// </summary>
     [RequireComponent(typeof(CinemachineCamera))]
@@ -31,10 +36,25 @@ namespace UcakOyunu.Flight
         [Header("Sarsıntı")]
         [SerializeField] private float crashImpulse = 2.5f;
 
+        [Header("Kokpit görünümü")]
+        [Tooltip("Pilotun gözüne kilitlenen ikinci kamera (kapalı durur)")]
+        [SerializeField] private CinemachineCamera cockpitCamera;
+        [Tooltip("Kokpit katmanını dış modelin üstüne çizen üst kamera (ana kameranın çocuğu)")]
+        [SerializeField] private Camera cockpitOverlay;
+        [SerializeField] private float cockpitFov = 62f;
+        [SerializeField] private float cockpitBoostFov = 70f;
+
         private CinemachineCamera _camera;
         private CinemachineImpulseSource _impulse;
         private Transform _upReference;
         private Vector3 _up = Vector3.up;
+        private AircraftVisuals _visuals;
+        private InputAction _toggleView;
+
+        /// <summary>Şu an kokpitten mi bakılıyor.</summary>
+        public bool CockpitActive { get; private set; }
+        public CinemachineCamera CockpitCamera => cockpitCamera;
+        public event Action<bool> ViewChanged;
 
         private void Awake()
         {
@@ -42,6 +62,12 @@ namespace UcakOyunu.Flight
             _impulse = GetComponent<CinemachineImpulseSource>();
             _upReference = new GameObject("FlightCameraUp").transform;
             _upReference.SetParent(transform, false);
+
+            _toggleView = new InputAction("ToggleView", InputActionType.Button);
+            _toggleView.AddBinding("<Keyboard>/c");
+            _toggleView.AddBinding("<Gamepad>/select"); // ekrandaki KAMERA düğmesi (OnScreenButton)
+            if (cockpitCamera != null) cockpitCamera.gameObject.SetActive(false);
+            if (cockpitOverlay != null) cockpitOverlay.gameObject.SetActive(false);
         }
 
         private void OnEnable()
@@ -49,6 +75,7 @@ namespace UcakOyunu.Flight
             if (target != null) Subscribe(target);
             var brain = FindBrain();
             if (brain != null) brain.WorldUpOverride = _upReference;
+            _toggleView.Enable();
         }
 
         private void OnDisable()
@@ -56,7 +83,10 @@ namespace UcakOyunu.Flight
             if (target != null) Unsubscribe(target);
             var brain = FindBrain();
             if (brain != null && brain.WorldUpOverride == _upReference) brain.WorldUpOverride = null;
+            _toggleView.Disable();
         }
+
+        private void OnDestroy() => _toggleView?.Dispose();
 
         private static CinemachineBrain FindBrain()
         {
@@ -67,13 +97,26 @@ namespace UcakOyunu.Flight
         public void SetTarget(AircraftController aircraft)
         {
             if (target != null) Unsubscribe(target);
+            if (_visuals != null) _visuals.SetCockpitView(false); // önceki uçak dışarıdan görünsün
             target = aircraft;
-            if (target == null) return;
+            _visuals = target != null ? target.GetComponentInChildren<AircraftVisuals>(true) : null;
+            if (target == null)
+            {
+                ApplyView();
+                return;
+            }
             _camera.Follow = target.transform;
             _camera.LookAt = target.transform;
             _up = Vector3.up;
             _camera.PreviousStateIsValid = false; // yeni uçağa anında geç
+            if (cockpitCamera != null && _visuals != null && _visuals.CockpitEye != null)
+            {
+                cockpitCamera.Follow = _visuals.CockpitEye;
+                cockpitCamera.LookAt = null;
+                cockpitCamera.PreviousStateIsValid = false;
+            }
             if (isActiveAndEnabled) Subscribe(target);
+            ApplyView();
         }
 
         private void Subscribe(AircraftController aircraft) => aircraft.Crashed += OnCrashed;
@@ -84,8 +127,50 @@ namespace UcakOyunu.Flight
             if (_impulse != null) _impulse.GenerateImpulse(force);
         }
 
-        private void OnCrashed(Collision _) => Shake(crashImpulse);
+        private void OnCrashed(Collision _)
+        {
+            ApplyView(); // kazayı dışarıdan göster
+            Shake(crashImpulse);
+        }
 
+        /// <summary>Kokpit ↔ dış görünüm (tercih kaydedilir).</summary>
+        public void ToggleView()
+        {
+            GameSettings.CockpitView = !GameSettings.CockpitView;
+            ApplyView();
+        }
+
+        /// <summary>Tercihe ve duruma göre görünümü uygular (kazada ve kokpiti olmayan uçakta dış görünüm).</summary>
+        public void ApplyView()
+        {
+            bool cockpit = GameSettings.CockpitView && cockpitCamera != null && target != null && !target.IsCrashed &&
+                           _visuals != null && _visuals.HasCockpit;
+            if (_visuals != null) _visuals.SetCockpitView(cockpit);
+            if (cockpitOverlay != null && cockpitOverlay.gameObject.activeSelf != cockpit) cockpitOverlay.gameObject.SetActive(cockpit);
+            if (cockpitCamera != null && cockpitCamera.gameObject.activeSelf != cockpit)
+            {
+                cockpitCamera.gameObject.SetActive(cockpit);
+                if (cockpit)
+                {
+                    cockpitCamera.PreviousStateIsValid = false;
+                    var lens = cockpitCamera.Lens;
+                    lens.FieldOfView = cockpitFov;
+                    cockpitCamera.Lens = lens;
+                }
+                else
+                {
+                    _camera.PreviousStateIsValid = false; // dış kamera eski yerinden süzülmesin
+                }
+            }
+            if (cockpit == CockpitActive) return;
+            CockpitActive = cockpit;
+            ViewChanged?.Invoke(cockpit);
+        }
+
+        private void Update()
+        {
+            if (_toggleView.WasPressedThisFrame() && target != null) ToggleView();
+        }
 
         private void LateUpdate()
         {
@@ -108,13 +193,22 @@ namespace UcakOyunu.Flight
 
         private void UpdateFov(float dt)
         {
+            float k = 1f - Mathf.Exp(-fovResponse * dt);
+            if (CockpitActive && cockpitCamera != null)
+            {
+                float inside = target.IsBoosting ? cockpitBoostFov : Mathf.Lerp(cockpitFov, cockpitFov + 4f, target.Speed01);
+                var cockpitLens = cockpitCamera.Lens;
+                cockpitLens.FieldOfView = Mathf.Lerp(cockpitLens.FieldOfView, inside, k);
+                cockpitCamera.Lens = cockpitLens;
+            }
+
             float desired = target.IsBoosting
                 ? boostFov
                 : Mathf.Lerp(baseFov, maxSpeedFov, target.Speed01);
             if (target.IsCrashed) desired = baseFov;
 
             var lens = _camera.Lens;
-            lens.FieldOfView = Mathf.Lerp(lens.FieldOfView, desired, 1f - Mathf.Exp(-fovResponse * dt));
+            lens.FieldOfView = Mathf.Lerp(lens.FieldOfView, desired, k);
             _camera.Lens = lens;
         }
     }

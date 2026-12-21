@@ -37,8 +37,8 @@ namespace UcakOyunu.EditorTools
             SceneKit.SetupDaylight(Object.FindFirstObjectByType<Light>());
             SceneKit.SetupFlightCamera(Camera.main);
             SceneKit.CreateVolume();
-            // Başlangıç koridoru boş kalsın: oyuncu ilk saniyelerde engelle uğraşmasın.
-            SceneKit.CreateGroundAndPillars((x, z) => Mathf.Abs(x) < 130f && z > -1300f && z < 300f, 70, 9119);
+            // Başlangıç koridoru alçak kalsın: oyuncu ilk saniyelerde engelle uğraşmasın.
+            CityBuilder.Create(new[] { new World.CityHeightCap(new Vector3(0f, 280f, -1300f), new Vector3(0f, 280f, 300f), 130f, 120f) }, 9119);
 
             var cameraEffects = SceneKit.CreateFlightCameraRig();
             var player = new GameObject("PlayerInput").AddComponent<PlayerFlightInput>();

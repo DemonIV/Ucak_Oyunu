@@ -82,7 +82,7 @@ namespace UcakOyunu.EditorTools
         }
 
         /// <summary>Alt yarısı sis renginde gökyüzü: denizin bittiği yerde ufuk çizgisi belli olmaz.</summary>
-        private static Material Sky()
+        internal static Material Sky()
         {
             AircraftDataSetup.EnsureFolder(EditorAssetUtil.MaterialFolder);
             const string path = EditorAssetUtil.MaterialFolder + "/M_IslandSky.mat";

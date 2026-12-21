@@ -16,6 +16,7 @@ Arcade tarzı bir mobil uçak oyunu. Pervanelilerden jetlere 8 uçak var ve her 
 | 6 | Dogfight: 3 görev, düşman pilotları, makineli, kilitlenen füze | ✅ |
 | 7 | Serbest Uçuş: ada haritası, 6 görev, kalkış ve iniş | ✅ |
 | 1 | Gerçek uçak modelleri: Serçe, Doğan, Kartal, Yıldırım, Hayalet ve Anka hazır; Şimşek ve Atmaca hâlâ yer tutucu | 🟡 6/8 |
+| 9 | Kokpit görünümü (jette HUD, pervanelide analog panel) ve kıyı şehri (Arcade, Yarış, Dogfight haritası) | ✅ |
 | 5, 8 | LevelPlay + IAP, cila + App Store yayını | ⏳ |
 
 **Platform:** yalnızca iOS (App Store). Unity, Windows'ta yalnızca Xcode projesi üretir; imzalama ve yükleme için Mac ya da Unity Build Automation ile Apple Developer Program üyeliği gerekir.
@@ -33,16 +34,18 @@ mobil-oyun/
       Resources/        GameConfig (oyunun tüm verisine tek giriş noktası)
       Scripts/
         Core/           GameServices, ServicesHost, SceneFlow, BootLoader
-        Flight/         Uçuş fiziği, girdi, kamera, AircraftFactory
+        Flight/         Uçuş fiziği, girdi, kamera (dış + kokpit), kokpit HUD'u ve göstergeleri, AircraftFactory
         Combat/         Can, silahlar, mermi/füze, kilitlenme, düşman pilotu
         Meta/           PlayerProfile, SaveService, ProgressionService, EconomyConfig
         Modes/          CourseModeBase → ArcadeMode / RaceMode / DogfightMode / FreeFlightMode ve bölüm verileri
-        World/          Ada haritası, pist ve iniş kuralları, orman
+        World/          Ada haritası, pist ve iniş kuralları, orman; kıyı şehri (CityLayout + CityGenerator), deniz
         Monetization/   IAdService + FakeAdService (editörde test reklamı)
         UI/             HUD'lar, Hangar, sonuç/kaza/duraklatma/ayar panelleri
       Editor/           Kurulum araçları (Tools > UcakOyunu menüsü)
       Art/Aircraft/     Uçak modelleri: _Placeholder/ (üretilen yer tutucular), Serce/, Dogan/, Kartal/, Yildirim/, Hayalet/, Anka/ (FBX + doku + prefab)
-      Tests/EditMode/   Denge, ilerleme, kayıt, yarış, dogfight, serbest uçuş ve model/lisans testleri
+      Art/City/         Şehir dokuları ve malzemeleri (kodla üretilir: cepheler, çatılar, sokak, deniz)
+      Art/Cockpit/      Kokpit prefabları (Jet, Prop), panel/gösterge dokuları (kodla üretilir)
+      Tests/EditMode/   Denge, ilerleme, kayıt, yarış, dogfight, serbest uçuş, şehir, kokpit ve model/lisans testleri
       Scenes/           Boot → Hangar → Arcade / Race / Dogfight / FreeFlight (+ FlightTest)
 ```
 
@@ -52,8 +55,8 @@ mobil-oyun/
    - İlk açılışta doğrudan **eğitim uçuşu** başlar (4 halka). Bitince Hangar açılır.
    - Hangar'da **UÇ** → bölüm seç. Uçakları ◄ ► ile gez, statları **YÜKSELT** ile geliştir.
 3. Kontroller:
-   - Editörde: **WASD/ok tuşları** yön, **Q/E** dümen, **Shift** boost, **Space** fren, **F** ateş, **R** füze, **Esc** duraklat. Hangar'da **←/→** uçak değiştirir.
-   - Telefonda: soldaki sanal joystick, sağdaki BOOST ve FREN düğmeleri (Dogfight'ta ayrıca ATEŞ ve FÜZE; makineli varsayılan olarak kendiliğinden ateş eder, Ayarlar'dan kapatılır). Ayarlar'dan tilt seçilirse telefonu eğerek uçarsın.
+   - Editörde: **WASD/ok tuşları** yön, **Q/E** dümen, **Shift** boost, **Space** fren, **F** ateş, **R** füze, **C** kokpit ↔ dış görünüm, **Esc** duraklat. Hangar'da **←/→** uçak değiştirir.
+   - Telefonda: soldaki sanal joystick, sağdaki BOOST ve FREN düğmeleri (Dogfight'ta ayrıca ATEŞ ve FÜZE; makineli varsayılan olarak kendiliğinden ateş eder, Ayarlar'dan kapatılır). Sağ üstte duraklatmanın altındaki **kamera** düğmesi kokpit ↔ dış görünüm (tercih hatırlanır). Ayarlar'dan tilt seçilirse telefonu eğerek uçarsın.
 4. Sadece uçuş denemek için: `FlightTest.unity` (**1-8** uçak seçimi, **R** yeniden başlat, **T** joystick ↔ tilt).
 5. Her şeyi baştan kurmak için: **Tools > UcakOyunu > Tüm Kurulumu Çalıştır**. Sadece sahneler için: **Tools > UcakOyunu > 6. Tüm Sahneleri Kur**.
 
@@ -70,8 +73,12 @@ mobil-oyun/
 - Yarışı hemen denemek için: seviye 3 gerekir. `Race.unity` sahnesini açıp Play'e basarsan seviyeden bağımsız olarak ilk yarış başlar.
 - Dogfight görevleri (dalgalar, düşman uçakları, beceri, can/hasar çarpanları): `Assets/_Game/Editor/DogfightSetup.cs` içindeki `Specs`; aynı menü komutu `Assets/_Game/Data/Dogfights/` içine yazar. Denemek için `Dogfight.unity` sahnesini açıp Play'e bas (oyun içinde seviye 6 gerekir).
 - Serbest Uçuş görevleri (adımlar, ödül, süre): `Assets/_Game/Editor/FreeFlightSetup.cs` içindeki `Specs`; aynı menü komutu `Assets/_Game/Data/FreeFlights/` içine yazar. Adanın şekli, pistler ve yerler: `Assets/_Game/Scripts/World/IslandMap.cs` (değiştirince sahneleri yeniden kur). Denemek için `FreeFlight.unity` sahnesini açıp Play'e bas (oyun içinde seviye 10 gerekir).
-- Testler: **Window > General > Test Runner > EditMode** (87 test)
+- Testler: **Window > General > Test Runner > EditMode** (100 test)
 - Görüntü keskinliği (iOS): `Mobile_RPAsset` tam çözünürlük (render scale 1), 4x MSAA, 2048 gölge haritası; **Tools > UcakOyunu > 4. iOS Proje Ayarlarını Uygula** bunları yeniden yazar. Uçak dokuları kaynak çözünürlükte (en çok 4096), 8x anizotropi, iOS'ta ASTC (4096: 6x6, 2048: 4x4).
+
+## Şehir ve kokpit
+- **Şehir:** Arcade, Yarış ve Dogfight haritası kıyı şehridir (≈6.500 bina, iki nehir, körfez, asma köprüler, seyir kulesi, parklar, tekneler). Binalar sahne açılırken `CityLayout` tohumundan üretilir: sahne dosyası ve uygulama boyutu küçük kalır, editörde de görünür ama sahneye kaydedilmez. Parkur hatlarının altına yüksek bina dikilmez (`CityHeightCap`). Haritayı değiştirmek: `Assets/_Game/Scripts/World/CityLayout.cs` (`IsWater`, `Towerness`), sonra **6. Tüm Sahneleri Kur**. Dokuları yeniden üretmek: **Tools > UcakOyunu > Şehir > Dokuları Yeniden Üret**.
+- **Kokpit:** her uçak prefabında kapalı duran bir kokpit vardır (pervanelide analog altılı panel, jette HUD camı + iki çok işlevli ekran + kanopi yayı). Göz noktası kanopi camından hesaplanır; `RealAircraftBuilder.Specs` içindeki `EyeOffset` ile düzeltilir, camı ayrı parça olmayan modelde `Eye` ile doğrudan verilir. Kokpit "Cockpit" katmanındadır ve ana kameranın üstüne ikinci (overlay) kamerayla çizilir: dış modelin burnu ya da kapakları panelin önüne geçemez. Kokpitleri yeniden üretmek: **Tools > UcakOyunu > Kokpit > Kokpitleri Yeniden Üret**, sonra **2.** ve **3.** menü komutları.
 
 ## Yeni uçak modeli ekleme
 1. Sketchfab'de lisansı **CC BY** ya da **CC0** olan modeli seç (NC/ND olmaz: oyunda reklam ve satın alma var). **glTF** formatında indir. Zipin içindeki `license.txt` dosyası yazarı ve linki verir. **Lisans etiketi tek başına yetmez:** yükleyenin profiline bak. Başka oyunlardan sökülmüş modelleri paylaşan hesaplar var, onların verdiği CC BY geçersizdir.

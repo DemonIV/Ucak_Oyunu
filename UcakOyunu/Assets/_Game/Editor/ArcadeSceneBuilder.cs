@@ -16,6 +16,8 @@ namespace UcakOyunu.EditorTools
     {
         public const string ScenePath = "Assets/_Game/Scenes/Arcade.unity";
         internal const float PillarClearance = 120f;
+        /// <summary>Parkur hattının altında binalara bırakılan boşluk (m).</summary>
+        internal const float CityClearance = 45f;
 
         [MenuItem("Tools/UcakOyunu/Sahneler/Arcade Sahnesini Kur")]
         public static void Build()
@@ -35,7 +37,7 @@ namespace UcakOyunu.EditorTools
             SceneKit.SetupFlightCamera(Camera.main);
             SceneKit.CreateVolume();
             var segments = MetaSetup.AllCourseSegments(config);
-            SceneKit.CreateGroundAndPillars((x, z) => NearAnySegment(segments, x, z, PillarClearance), 110, 4242);
+            CityBuilder.Create(CityBuilder.CapsFromSegments(segments, PillarClearance, CityClearance), 4242);
 
             var cameraEffects = SceneKit.CreateFlightCameraRig();
             var player = new GameObject("PlayerInput").AddComponent<PlayerFlightInput>();

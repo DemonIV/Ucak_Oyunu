@@ -26,7 +26,7 @@ namespace UcakOyunu.Flight
     }
 
     /// <summary>
-    /// Modeli canlı gösteren her şey: pervane dönüşü, hareketli kontrol yüzeyleri, afterburner alevi, kanat ucu izleri.
+    /// Modeli canlı gösteren her şey: pervane dönüşü, hareketli kontrol yüzeyleri, afterburner alevi, kanat ucu izleri, kokpit içi.
     /// Model prefabının köküne eklenir; referanslar boş bırakılabilir.
     /// </summary>
     public sealed class AircraftVisuals : MonoBehaviour
@@ -53,12 +53,42 @@ namespace UcakOyunu.Flight
         [SerializeField] private Light[] afterburnerLights = Array.Empty<Light>();
         [SerializeField] private float afterburnerLightIntensity = 3f;
 
+        [Header("Kokpit")]
+        [Tooltip("Pilotun gözü: kokpit kamerası buna bağlanır")]
+        [SerializeField] private Transform cockpitEye;
+        [Tooltip("Kokpit içi (panel, HUD, kanopi çerçevesi); yalnız kokpit görünümünde açılır")]
+        [SerializeField] private GameObject cockpit;
+        [Tooltip("Kokpitten bakarken gizlenen dış parçalar (kanopi camı: gölgesi kokpiti karartmasın)")]
+        [SerializeField] private Renderer[] hideInCockpit = Array.Empty<Renderer>();
+
         [Header("İzler")]
         [SerializeField] private TrailRenderer[] wingtipTrails = Array.Empty<TrailRenderer>();
         [Tooltip("Boost'ta ya da joystick bu oranın üzerinde çekilince izler görünür")]
         [Range(0f, 1f)] [SerializeField] private float trailSteerThreshold = 0.7f;
 
         private IAircraftVisualState _state;
+
+        public Transform CockpitEye => cockpitEye;
+        public GameObject Cockpit => cockpit;
+        public bool HasCockpit => cockpitEye != null && cockpit != null;
+        public bool CockpitVisible => cockpit != null && cockpit.activeSelf;
+
+        private static MaterialPropertyBlock _faintDisc;
+
+        /// <summary>Kokpit görünümü: iç mekânı açar, kanopi camını gizler, pervane diskini soluklaştırır (önü kapatmasın).</summary>
+        public void SetCockpitView(bool on)
+        {
+            if (cockpit != null && cockpit.activeSelf != on) cockpit.SetActive(on);
+            foreach (var r in hideInCockpit)
+                if (r != null) r.enabled = !on;
+            if (on && _faintDisc == null)
+            {
+                _faintDisc = new MaterialPropertyBlock();
+                _faintDisc.SetColor("_Color", new Color(1f, 1f, 1f, 0.3f));
+            }
+            foreach (var d in propellerDiscs)
+                if (d != null) d.SetPropertyBlock(on ? _faintDisc : null);
+        }
         private Quaternion[] _surfaceRest;
         private float[] _surfaceCurrent;
         private float _propellerAngle;

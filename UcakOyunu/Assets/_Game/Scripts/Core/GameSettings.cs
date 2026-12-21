@@ -22,6 +22,7 @@ namespace UcakOyunu.Core
         private const string KeySensitivity = "settings.sensitivity";
         private const string KeyAutoLevel = "settings.autoLevel";
         private const string KeyAutoFire = "settings.autoFire";
+        private const string KeyCockpitView = "settings.cockpitView";
 
         public static event Action Changed;
 
@@ -56,6 +57,20 @@ namespace UcakOyunu.Core
         {
             get => PlayerPrefs.GetInt(KeyAutoFire, 1) == 1;
             set { PlayerPrefs.SetInt(KeyAutoFire, value ? 1 : 0); Save(); }
+        }
+
+        /// <summary>
+        /// Uçuşta kokpit (iç) görünümü; kapalıyken kamera uçağı arkadan izler. Uçuşta değişir, Changed olayını tetiklemez
+        /// (tilt kalibrasyonu sıfırlanmasın).
+        /// </summary>
+        public static bool CockpitView
+        {
+            get => PlayerPrefs.GetInt(KeyCockpitView, 0) == 1;
+            set
+            {
+                PlayerPrefs.SetInt(KeyCockpitView, value ? 1 : 0);
+                PlayerPrefs.Save();
+            }
         }
 
         private static void Save()

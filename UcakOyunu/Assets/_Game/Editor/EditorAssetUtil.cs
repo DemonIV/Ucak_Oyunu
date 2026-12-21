@@ -239,6 +239,16 @@ namespace UcakOyunu.EditorTools
             return p.magnitude < 0.07f || (across < 0.035f && along > 0.45f && along < 0.92f) ? 1f : 0f;
         });
 
+        /// <summary>Kamera simgesi: gövde, vizör çıkıntısı, mercek halkası (görünüm değiştirme düğmesi).</summary>
+        public static Sprite CameraSprite() => AlphaSprite("T_CameraIcon.png", p =>
+        {
+            bool body = Mathf.Abs(p.x) < 0.82f && p.y > -0.55f && p.y < 0.45f;
+            bool bump = Mathf.Abs(p.x + 0.35f) < 0.22f && p.y >= 0.45f && p.y < 0.65f;
+            float lens = p.magnitude;
+            bool hole = lens < 0.36f && lens > 0.22f || lens < 0.12f;
+            return (body || bump) && !hole ? 1f : 0f;
+        });
+
         /// <summary>Yumuşak nokta (parçacıklar).</summary>
         public static Sprite SoftCircleSprite() => AlphaSprite("T_SoftCircle.png", p =>
         {

@@ -1859,6 +1859,7 @@ Transform:
   - {fileID: 3892631771448571698}
   - {fileID: 4867253989079473085}
   - {fileID: 4771459449260886504}
+  - {fileID: 807083315044692721}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &4762193824735413671
@@ -1903,7 +1904,87 @@ MonoBehaviour:
   afterburners: []
   afterburnerLights: []
   afterburnerLightIntensity: 3
+  cockpitEye: {fileID: 2194845471873545594}
+  cockpit: {fileID: 1986313177572996368}
+  hideInCockpit:
+  - {fileID: 7770718713206976350}
   wingtipTrails:
   - {fileID: 4732113384398116960}
   - {fileID: 989874290938682913}
   trailSteerThreshold: 0.7
+--- !u!1001 &49256549607748483
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 4827153241753368061}
+    m_Modifications:
+    - target: {fileID: 837013593073975666, guid: 9b8227ee72cce3c49a3840d995b3ea24, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 837013593073975666, guid: 9b8227ee72cce3c49a3840d995b3ea24, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0.83250004
+      objectReference: {fileID: 0}
+    - target: {fileID: 837013593073975666, guid: 9b8227ee72cce3c49a3840d995b3ea24, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 1.152
+      objectReference: {fileID: 0}
+    - target: {fileID: 837013593073975666, guid: 9b8227ee72cce3c49a3840d995b3ea24, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 837013593073975666, guid: 9b8227ee72cce3c49a3840d995b3ea24, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 837013593073975666, guid: 9b8227ee72cce3c49a3840d995b3ea24, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 837013593073975666, guid: 9b8227ee72cce3c49a3840d995b3ea24, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 837013593073975666, guid: 9b8227ee72cce3c49a3840d995b3ea24, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 837013593073975666, guid: 9b8227ee72cce3c49a3840d995b3ea24, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 837013593073975666, guid: 9b8227ee72cce3c49a3840d995b3ea24, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1963063514139543187, guid: 9b8227ee72cce3c49a3840d995b3ea24, type: 3}
+      propertyPath: m_Name
+      value: Cockpit
+      objectReference: {fileID: 0}
+    - target: {fileID: 1963063514139543187, guid: 9b8227ee72cce3c49a3840d995b3ea24, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 9b8227ee72cce3c49a3840d995b3ea24, type: 3}
+--- !u!4 &807083315044692721 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 837013593073975666, guid: 9b8227ee72cce3c49a3840d995b3ea24, type: 3}
+  m_PrefabInstance: {fileID: 49256549607748483}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &1986313177572996368 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 1963063514139543187, guid: 9b8227ee72cce3c49a3840d995b3ea24, type: 3}
+  m_PrefabInstance: {fileID: 49256549607748483}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &2194845471873545594 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 2223466231352952569, guid: 9b8227ee72cce3c49a3840d995b3ea24, type: 3}
+  m_PrefabInstance: {fileID: 49256549607748483}
+  m_PrefabAsset: {fileID: 0}

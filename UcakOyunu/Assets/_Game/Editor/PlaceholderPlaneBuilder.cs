@@ -201,6 +201,16 @@ namespace UcakOyunu.EditorTools
             var flameProp = so.FindProperty("flames");
             flameProp.arraySize = flames.Length;
             for (int i = 0; i < flames.Length; i++) flameProp.GetArrayElementAtIndex(i).objectReferenceValue = flames[i];
+
+            var canopy = root.transform.Find("Canopy").GetComponent<Renderer>();
+            var kind = propellers.Length > 0 ? CockpitBuilder.Kind.Prop : CockpitBuilder.Kind.Jet;
+            var (cockpit, eye) = CockpitBuilder.Attach(root.transform, kind,
+                CockpitBuilder.EyeFromCanopy(root.transform, new[] { canopy }, new Vector3(0f, 0.12f, 0f))); // gövde kapsülünün üstünden bak
+            so.FindProperty("cockpitEye").objectReferenceValue = eye;
+            so.FindProperty("cockpit").objectReferenceValue = cockpit;
+            var hide = so.FindProperty("hideInCockpit");
+            hide.arraySize = 1;
+            hide.GetArrayElementAtIndex(0).objectReferenceValue = canopy;
             so.ApplyModifiedPropertiesWithoutUndo();
 
             string path = $"{Folder}/{root.name}.prefab";
