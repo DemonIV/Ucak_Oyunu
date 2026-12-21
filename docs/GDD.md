@@ -284,7 +284,7 @@ docs/GDD.md, docs/economy.xlsx (denge simülasyonu)
 | Faz | İçerik | Çıktı |
 |---|---|---|
 | **0. Kurulum** | Unity 6 LTS + URP Mobile, Input System, Cinemachine, git + Unity .gitignore, klasör yapısı, `docs/GDD.md` (bu planın detayı) | Boş ama düzenli proje |
-| **1. Modeller** | 8 model seç (lisans kaydıyla), 2–3'ünü Blender hattından geçir, prefab + `AircraftVisuals` | Hangar'da dönen 3 uçak — 🟡 2/8 (Atmaca, Yıldırım; hat: `art-source/blender/prepare_aircraft.py` → `RealAircraftBuilder`, Ayarlar'da Krediler ekranı; iniş takımı bölmeleri kapalı, Blender'da ayrılmış hareketli kontrol yüzeyleri, afterburner alevi, LOD, tam çözünürlük + 4x MSAA) |
+| **1. Modeller** | 8 model seç (lisans kaydıyla), 2–3'ünü Blender hattından geçir, prefab + `AircraftVisuals` | Hangar'da dönen 3 uçak — 🟡 6/8 (eksik: Şimşek ve Atmaca; hat: `art-source/blender/prepare_aircraft.py` → `RealAircraftBuilder`, Ayarlar'da Krediler ekranı; iniş takımı bölmeleri kapalı, Blender'da ayrılmış hareketli kontrol yüzeyleri, pervane + dönme diski, afterburner alevi, LOD, tam çözünürlük + 4x MSAA) |
 | **2. Uçuş çekirdeği** | `AircraftData`, `FlightTuning`, `AircraftController`, joystick + tilt, kamera, test sahnesi | Stat farkı **hissedilen** uçuş |
 | **3. Arcade + Meta** | Halka parkuru, 5 bölüm, sonuç ekranı, coin/XP/kayıt, Garaj/yükseltme, eğitim | **Oynanabilir dikey dilim** |
 | **4. Yarış** | Checkpoint, spline'lı AI rakipler, 3 parkur | 2. mod |

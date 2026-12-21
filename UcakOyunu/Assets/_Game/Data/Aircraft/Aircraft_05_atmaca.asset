@@ -27,14 +27,9 @@ MonoBehaviour:
   coinPrice: 35000
   requiredPlayerLevel: 8
   iapProductId: 
-  modelPrefab: {fileID: 1888243672876735097, guid: 992ed053a74300649a176e73278cd4bc, type: 3}
+  modelPrefab: {fileID: 4024683389823121609, guid: 8613970cfadbac044b68ab24eb73db76, type: 3}
   icon: {fileID: 0}
-  modelCredit: "\"Grumman F-14 Tomcat Fighter Jet\" \u2014 Muhamad Mirza Arrafi (sketchfab.com/MirzaArrafiERV_45)
-    \xB7 sketchfab.com/3d-models/grumman-f-14-tomcat-fighter-jet-ea556e61aebf4153b9b34cdb3a64b559
-    \xB7 CC BY 4.0 (creativecommons.org/licenses/by/4.0) \xB7 De\u011Fi\u015Ftirildi:
-    par\xE7alar \xE7\u0131kar\u0131ld\u0131, ini\u015F tak\u0131m\u0131 kapaklar\u0131
-    kapat\u0131ld\u0131, kontrol y\xFCzeyleri ayr\u0131ld\u0131, poligon azalt\u0131ld\u0131,
-    i\u015Faretler silindi."
+  modelCredit: 
   upgradeBaseCost: 580
   maxUpgradeLevel: 5
   pointsPerUpgradeLevel: 2

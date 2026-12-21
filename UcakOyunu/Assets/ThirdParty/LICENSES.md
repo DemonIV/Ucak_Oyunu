@@ -8,8 +8,14 @@ Yasak: **CC BY-NC** (ticari kullanım yasak), **CC BY-ND** (değişiklik yasak),
 
 | Oyundaki ad | Kaynak model | Yazar | Link | Lisans | Değişiklik | Eklenme tarihi |
 |---|---|---|---|---|---|---|
-| Atmaca | Grumman F-14 Tomcat Fighter Jet | Muhamad Mirza Arrafi ([profil](https://sketchfab.com/MirzaArrafiERV_45)) | https://sketchfab.com/3d-models/grumman-f-14-tomcat-fighter-jet-ea556e61aebf4153b9b34cdb3a64b559 | CC BY 4.0 | İniş takımı, kokpit içi, pilotlar ve silahlar çıkarıldı; iniş takımı kapakları ve bölmeleri kapatıldı; stabilizeler ve dümenler hareketli parça olarak ayrıldı; 63k → 45k (yakın) / 14k (uzak LOD) üçgen; gerçek nişan, numara, filo amblemi ve pilot isimleri dokudan silindi; 12,5 m'ye ölçeklendi | 2026-12-12 |
+| Serçe | Pilatus PC-21 — A-102 | mgg8 ([profil](https://sketchfab.com/mgg8)) | https://sketchfab.com/3d-models/pilatus-pc-21-a-102-b004b67d481a460ca86ad13132e8b22f | CC0 1.0 | Ortak işlemler (aşağıda) + kanat haçları ve numara silindi, şeritler onarıldı; 10,5 m | 2026-12-19 |
+| Doğan | Supermarine Spitfire LF Mk IXc — MH434 (ZD-B) | mgg8 | https://sketchfab.com/3d-models/supermarine-spitfire-lf-mk-ixc-mh434-zd-b-c6ff47dfb3b245c69edf68850a95133d | CC0 1.0 | Ortak işlemler + nişanlar, filo harfleri, seri numarası ve boyalı tekerlek yuvaları silindi, dümen altı düzeltildi; 10 m | 2026-12-19 |
+| Kartal | Lockheed C-130 Hercules | mgg8 | https://sketchfab.com/3d-models/lockheed-c-130-hercules-d2f92fa0bc004cbba8d4733b29014588 | CC0 1.0 | Ortak işlemler + nişanlar, yazılar ve yakıt alma borusu silindi; 12,6 m (gerçeğinden küçük) | 2026-12-19 |
+| Hayalet | Eurofighter Typhoon DA2 — ZH588 | mgg8 | https://sketchfab.com/3d-models/eurofighter-typhoon-da2-zh588-5650572af6c14dc09e1fd77d98724a1a | CC0 1.0 | Ortak işlemler + nişanlar, seri numarası, burun sondası ve paraşüt kutusu silindi, siyah boya antrasite açıldı; 12,2 m | 2026-12-19 |
+| Anka | Sukhoi Su-57 — 054 | mgg8 | https://sketchfab.com/3d-models/sukhoi-su-57-054-3b5c6ecdbc54480384411551457217a6 | CC0 1.0 | Ortak işlemler + yıldızlar ve bort numarası silindi, altındaki kamuflaj onarıldı; 14 m | 2026-12-19 |
 | Yıldırım | F 16 C | Uxman ([profil](https://sketchfab.com/Usman1684)) | https://sketchfab.com/3d-models/f-16-c-1a4a3013741e4fa5a70f5548958c21f0 | CC BY 4.0 | Ölçek/yön ayarlandı (11 m), kanatçıklar, stabilizeler ve dümen hareketli parça olarak ayrıldı, metal-pürüzlülük dokusu Unity formatına çevrildi | 2026-12-12 |
+
+**mgg8 modellerindeki ortak işlemler:** iniş takımı, kokpit içi, antenler ve uyarı yazıları çıkarıldı; kanatçık, dümen ve pervaneler hareketli parça olarak ayrıldı; gövde 36-40 bin (yakın) / 9-10 bin (uzak) üçgene indirildi; dokular tek atlasta birleştirildi. CC0 kredi istemez, yine de oyunda yazarı anıyoruz; yazar airmuseums.co.uk bağlantısını rica ediyor. Oyundaki kredide gerçek uçak adı geçmez, tam kayıt bu tablodur.
 
 Kredi metinleri `Editor/RealAircraftBuilder.cs` içindeki `Specs` listesinden `AircraftData.modelCredit` alanına yazılır ve oyunda **Ayarlar → KREDİLER** ekranında gösterilir.
 Temizlik hattı: `art-source/blender/prepare_aircraft.py` (kaynak dosyalar `art-source/_downloads/` altında, git'e girmez).
@@ -17,6 +23,7 @@ Temizlik hattı: `art-source/blender/prepare_aircraft.py` (kaynak dosyalar `art-
 ### Reddedilen modeller
 | Model | Yazar | Neden |
 |---|---|---|
+| Grumman F-14 Tomcat Fighter Jet (sketchfab.com/3d-models/grumman-f-14-tomcat-fighter-jet-ea556e61aebf4153b9b34cdb3a64b559) | MirzaArrafiERV_45 | Sayfada CC BY 4.0 yazıyor ama yükleyen hesap başka oyunların modellerini yeniden paylaşıyor; haklar ona ait görünmüyor. 2026-12-12'de Atmaca olarak eklenmişti, **2026-12-19'da projeden çıkarıldı** |
 | Northrop Grumman B-2 Spirit - FREE (sketchfab.com/3d-models/northrop-grumman-b-2-spirit-free-9cd6b00813c04401a5427ae71b7a0cdc) | bohmerang | **CC BY-NC-SA 4.0**: ticari kullanım yasak (oyunda reklam + IAP var) |
 
 ## Krediler ekranı için metin şablonu (CC BY)

@@ -7,6 +7,8 @@ Hepsi ticari kullanıma (reklam + uygulama içi satın alma) uygun, ama **kredi 
 > ⚠️ Gerçek uçak tabanlı modellerde oyunda **asla gerçek isim, logo veya nişan kullanma** (F-16, MiG, Su-27, Spitfire vb.). Kuyruk ve kanat üstündeki nişanları/yazıları Blender'da sil ya da dokuyu yeniden boya.
 > ⚠️ Başka bir oyundan "söküldüğü" belli olan modelleri **alma** (adında Call of Duty, Fortnite, War Thunder vb. geçenler). Bu modelleri yükleyen kişinin onları lisanslama hakkı yok.
 
+> ⛔ **2026-12-19: bu liste eskidi.** Yalnızca lisans etiketine bakarak hazırlanmıştı, yükleyenlerin geçmişi incelenmedi. Güncel kaynak: [mgg8](https://sketchfab.com/mgg8) (CC0). **MirzaArrafiERV_45** hesabının modellerini (aşağıdaki F-38 dahil) kullanma. Kalan iki uçak: Şimşek ← [Mirage 2000C](https://sketchfab.com/3d-models/b4a64749d0eb4b90a492ea2f1e101d36), Atmaca ← [F-15E](https://sketchfab.com/3d-models/77c500b151104de9a462498371be219f).
+
 ## Slot başına adaylar (⭐ = önerim)
 
 | # | Oyundaki adı | Rol | Aday | Yüz | Malzeme | Not |

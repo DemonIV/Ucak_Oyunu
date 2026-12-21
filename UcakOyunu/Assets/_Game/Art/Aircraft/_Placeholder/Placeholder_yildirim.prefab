@@ -1233,7 +1233,8 @@ MonoBehaviour:
   propellerLocalAxis: {x: 0, y: 0, z: 1}
   propellerIdleRpm: 600
   propellerMaxRpm: 2600
-  propellerBlurDisc: {fileID: 0}
+  propellerBlades: []
+  propellerDiscs: []
   surfaces:
   - transform: {fileID: 6097569188068919717}
     type: 0

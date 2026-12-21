@@ -27,9 +27,12 @@ MonoBehaviour:
   coinPrice: 0
   requiredPlayerLevel: 1
   iapProductId: ucak_hayalet
-  modelPrefab: {fileID: 5015073520693444632, guid: c784e2b7560b3794cbc3449ee2053631, type: 3}
+  modelPrefab: {fileID: 1553597539532644303, guid: c9b0419e4284ec14784f99be40ec2494, type: 3}
   icon: {fileID: 0}
-  modelCredit: 
+  modelCredit: "3B model: mgg8 (sketchfab.com/mgg8, airmuseums.co.uk) \xB7 sketchfab.com/3d-models/5650572af6c14dc09e1fd77d98724a1a
+    \xB7 CC0 1.0 (creativecommons.org/publicdomain/zero/1.0/) \xB7 De\u011Fi\u015Ftirildi:
+    i\u015Faretler ve ini\u015F tak\u0131m\u0131 silindi, hareketli par\xE7alar ayr\u0131ld\u0131,
+    poligon azalt\u0131ld\u0131, dokular birle\u015Ftirildi."
   upgradeBaseCost: 1800
   maxUpgradeLevel: 5
   pointsPerUpgradeLevel: 2

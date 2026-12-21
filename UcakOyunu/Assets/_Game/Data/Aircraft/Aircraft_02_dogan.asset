@@ -27,9 +27,12 @@ MonoBehaviour:
   coinPrice: 2500
   requiredPlayerLevel: 1
   iapProductId: 
-  modelPrefab: {fileID: 8918503599894473922, guid: 3cdbaaf0051f04e48bdcc2380d12e777, type: 3}
+  modelPrefab: {fileID: 9076489263320406954, guid: 5e73c2988f0baa04dbdfd72fe20c1ec2, type: 3}
   icon: {fileID: 0}
-  modelCredit: 
+  modelCredit: "3B model: mgg8 (sketchfab.com/mgg8, airmuseums.co.uk) \xB7 sketchfab.com/3d-models/c6ff47dfb3b245c69edf68850a95133d
+    \xB7 CC0 1.0 (creativecommons.org/publicdomain/zero/1.0/) \xB7 De\u011Fi\u015Ftirildi:
+    i\u015Faretler ve ini\u015F tak\u0131m\u0131 silindi, hareketli par\xE7alar ayr\u0131ld\u0131,
+    poligon azalt\u0131ld\u0131, dokular birle\u015Ftirildi."
   upgradeBaseCost: 40
   maxUpgradeLevel: 5
   pointsPerUpgradeLevel: 2

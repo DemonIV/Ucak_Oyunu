@@ -9,9 +9,11 @@ namespace UcakOyunu.Flight
         AileronRight,
         Elevator,
         Rudder,
-        /// <summary>Hareketli stabilize: yunuslama + yatış (sol/sağ ters yönde). Kanatçığı olmayan jetler (ör. Atmaca).</summary>
+        /// <summary>Hareketli stabilize: yunuslama + yatış (sol/sağ ters yönde). Kanatçığı olmayan jetler (ör. Hayalet).</summary>
         ElevonLeft,
-        ElevonRight
+        ElevonRight,
+        /// <summary>Burundaki hareketli kanatçık: çekişte arka kenarı iner (burnu yukarı iter).</summary>
+        Canard
     }
 
     [Serializable]
@@ -34,8 +36,10 @@ namespace UcakOyunu.Flight
         [SerializeField] private Vector3 propellerLocalAxis = Vector3.forward;
         [SerializeField] private float propellerIdleRpm = 600f;
         [SerializeField] private float propellerMaxRpm = 2600f;
-        [Tooltip("Hızlı dönerken gösterilecek bulanık disk (opsiyonel)")]
-        [SerializeField] private GameObject propellerBlurDisc;
+        [Tooltip("Palaların çizicileri: yüksek devirde gizlenir (disk yoksa hep görünür)")]
+        [SerializeField] private Renderer[] propellerBlades = Array.Empty<Renderer>();
+        [Tooltip("Yüksek devirde palaların yerini alan yarı saydam dönme diskleri (opsiyonel)")]
+        [SerializeField] private Renderer[] propellerDiscs = Array.Empty<Renderer>();
 
         [Header("Kontrol yüzeyleri")]
         [SerializeField] private ControlSurface[] surfaces = Array.Empty<ControlSurface>();
@@ -58,6 +62,7 @@ namespace UcakOyunu.Flight
         private Quaternion[] _surfaceRest;
         private float[] _surfaceCurrent;
         private float _propellerAngle;
+        private float _discAngle;
 
         private void Awake()
         {
@@ -97,14 +102,29 @@ namespace UcakOyunu.Flight
             SpinPropellers(dt, rpm);
         }
 
-        private void SpinPropellers(float dt, float rpm)
+        /// <summary>Bu devrin üstünde tek tek palalar seçilmez (60 karede kesik kesik görünürler): disk gösterilir.</summary>
+        public const float DiscRpm = 1200f;
+
+        public void SpinPropellers(float dt, float rpm)
         {
             if (propellers.Length == 0) return;
             _propellerAngle = (_propellerAngle + rpm * 6f * dt) % 360f; // rpm * 360 / 60
             Quaternion spin = Quaternion.AngleAxis(_propellerAngle, propellerLocalAxis);
             foreach (var prop in propellers)
                 if (prop != null) prop.localRotation = spin;
-            if (propellerBlurDisc != null) propellerBlurDisc.SetActive(rpm > 1200f);
+
+            if (propellerDiscs.Length == 0) return;
+            bool disc = rpm > DiscRpm;
+            foreach (var blade in propellerBlades)
+                if (blade != null) blade.enabled = !disc;
+            _discAngle = (_discAngle + rpm * 0.2f * dt) % 360f; // izler ağır ağır kayar: hareket hissi, titreme yok
+            Quaternion drift = Quaternion.AngleAxis(_discAngle, propellerLocalAxis);
+            foreach (var d in propellerDiscs)
+            {
+                if (d == null) continue;
+                d.enabled = disc;
+                d.transform.localRotation = drift;
+            }
         }
 
         private void UpdateSurfaces(float dt, Vector2 steer, float yaw)
@@ -131,6 +151,7 @@ namespace UcakOyunu.Flight
             ControlSurfaceType.AileronRight => steer.x,
             ControlSurfaceType.Elevator => steer.y,
             ControlSurfaceType.Rudder => -yaw,
+            ControlSurfaceType.Canard => -steer.y,
             ControlSurfaceType.ElevonLeft => Mathf.Clamp(steer.y - steer.x * elevonRollMix, -1f, 1f),
             ControlSurfaceType.ElevonRight => Mathf.Clamp(steer.y + steer.x * elevonRollMix, -1f, 1f),
             _ => 0f

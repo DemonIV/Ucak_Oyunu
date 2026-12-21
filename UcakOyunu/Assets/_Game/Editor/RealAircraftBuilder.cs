@@ -9,9 +9,9 @@ namespace UcakOyunu.EditorTools
 {
     /// <summary>
     /// Gerçek uçak modelleri: art-source/blender/prepare_aircraft.py'nin ürettiği FBX + dokulardan oyun prefabı kurar
-    /// (malzemeler, iOS doku sıkıştırması, LOD, hareketli kontrol yüzeyleri, afterburner alevleri, kanat ucu izleri,
-    /// AircraftVisuals) ve AircraftData'ya bağlar.
-    /// FBX yoksa o uçak yer tutucuyla kalır. Yeni model: Blender betiğine + aşağıdaki listeye bir satır.
+    /// (malzemeler, iOS doku sıkıştırması, LOD, hareketli kontrol yüzeyleri, pervane ya da afterburner alevleri, kanat ucu
+    /// izleri, AircraftVisuals) ve AircraftData'ya bağlar.
+    /// FBX yoksa o uçak yer tutucuyla kalır; listeden çıkarılan uçak yer tutucusuna geri döner. Yeni model: Blender betiğine + aşağıdaki listeye bir satır.
     /// </summary>
     public static class RealAircraftBuilder
     {
@@ -25,17 +25,35 @@ namespace UcakOyunu.EditorTools
             public float Smoothness = 0.45f;  // metal haritası yoksa (varsa haritanın alfası × 1)
             public Color Glass = new Color(0.04f, 0.07f, 0.11f);
             public string Credit;             // CC BY: eser, yazar, link, lisans, değişiklik
+            public int Blades;                // pervane başına pala (dönme diskindeki iz sayısı)
+            public (float from, Color color)[] BladeBands = { (0f, new Color(0.05f, 0.05f, 0.055f)) }; // içten dışa pala renkleri
         }
+
+        // CC0 kredi zorunlu kılmaz; yine de yazarı anıyoruz. Gerçek uçak adı oyunda geçmez (tam kayıt: ThirdParty/LICENSES.md).
+        private static string Cc0(string sketchfabId) =>
+            $"3B model: mgg8 (sketchfab.com/mgg8, airmuseums.co.uk) · sketchfab.com/3d-models/{sketchfabId} · " +
+            "CC0 1.0 (creativecommons.org/publicdomain/zero/1.0/) · Değiştirildi: işaretler ve iniş takımı silindi, " +
+            "hareketli parçalar ayrıldı, poligon azaltıldı, dokular birleştirildi.";
 
         public static readonly Spec[] Specs =
         {
             new Spec
             {
-                Id = "atmaca", Folder = "Atmaca", Metallic = 0.15f, Smoothness = 0.38f,
-                Credit = "\"Grumman F-14 Tomcat Fighter Jet\" — Muhamad Mirza Arrafi (sketchfab.com/MirzaArrafiERV_45) · " +
-                         "sketchfab.com/3d-models/grumman-f-14-tomcat-fighter-jet-ea556e61aebf4153b9b34cdb3a64b559 · " +
-                         "CC BY 4.0 (creativecommons.org/licenses/by/4.0) · Değiştirildi: parçalar çıkarıldı, iniş takımı kapakları kapatıldı, " +
-                         "kontrol yüzeyleri ayrıldı, poligon azaltıldı, işaretler silindi.",
+                Id = "serce", Folder = "Serce", Credit = Cc0("b004b67d481a460ca86ad13132e8b22f"), Blades = 5,
+            },
+            new Spec
+            {
+                Id = "dogan", Folder = "Dogan", Credit = Cc0("c6ff47dfb3b245c69edf68850a95133d"), Blades = 4,
+                BladeBands = new[] { (0f, new Color(0.04f, 0.04f, 0.045f)), (0.92f, new Color(0.85f, 0.6f, 0.06f)) },
+            },
+            new Spec
+            {
+                Id = "kartal", Folder = "Kartal", Credit = Cc0("d2f92fa0bc004cbba8d4733b29014588"), Blades = 4,
+                BladeBands = new[]
+                {
+                    (0f, new Color(0.16f, 0.17f, 0.2f)), (0.52f, new Color(0.62f, 0.63f, 0.62f)), (0.85f, new Color(0.7f, 0.08f, 0.05f)),
+                    (0.9f, new Color(0.75f, 0.75f, 0.74f)), (0.95f, new Color(0.7f, 0.08f, 0.05f)),
+                },
             },
             new Spec
             {
@@ -43,6 +61,8 @@ namespace UcakOyunu.EditorTools
                 Credit = "\"F 16 C\" — Uxman (sketchfab.com/Usman1684) · sketchfab.com/3d-models/f-16-c-1a4a3013741e4fa5a70f5548958c21f0 · " +
                          "CC BY 4.0 (creativecommons.org/licenses/by/4.0) · Değiştirildi: ölçek ve yön ayarlandı, kontrol yüzeyleri ayrıldı, dokular dönüştürüldü.",
             },
+            new Spec { Id = "hayalet", Folder = "Hayalet", Credit = Cc0("5650572af6c14dc09e1fd77d98724a1a") },
+            new Spec { Id = "anka", Folder = "Anka", Credit = Cc0("3b5c6ecdbc54480384411551457217a6") },
         };
 
         private enum TexKind { Color, Normal, Data }
@@ -51,6 +71,14 @@ namespace UcakOyunu.EditorTools
         public static void BuildAll()
         {
             var aircraft = AircraftDataSetup.LoadAllAircraft();
+            foreach (var data in aircraft)
+            {
+                if (Specs.Any(s => s.Id == data.id) || string.IsNullOrEmpty(data.modelCredit)) continue;
+                data.modelPrefab = AssetDatabase.LoadAssetAtPath<GameObject>($"{PlaceholderPlaneBuilder.Folder}/Placeholder_{data.id}.prefab");
+                data.modelCredit = "";
+                EditorUtility.SetDirty(data);
+                Debug.Log($"[UcakOyunu] {data.id}: gerçek model listeden çıkarılmış, yer tutucuya dönüldü.");
+            }
             foreach (var spec in Specs)
             {
                 string fbx = $"{Root}/{spec.Folder}/{spec.Folder}.fbx";
@@ -106,11 +134,13 @@ namespace UcakOyunu.EditorTools
             var bounds = ComputeBounds(points);
             Vector3 left = points.OrderBy(p => p.x).First();
             Vector3 right = points.OrderBy(p => -p.x).First();
-            if (NoseWidth(points, bounds, +1) > NoseWidth(points, bounds, -1))
+            var withTail = BodyPoints(root.transform, model, withSurfaces: true); // stabilizeler gövdeden ayrı parça
+            if (EndWidth(withTail, ComputeBounds(withTail), +1) > EndWidth(withTail, ComputeBounds(withTail), -1))
                 Debug.LogWarning($"[UcakOyunu] {spec.Folder}: burun -Z'de görünüyor, Blender'daki rotate_z'yi kontrol et.");
 
             var surfaces = ControlSurfaces(root.transform, model.transform, spec.Folder);
             var flames = Flames(root.transform, model.transform, spec.Folder);
+            var props = PropellerBuilder.Build(root.transform, model.transform, $"{dir}/PropDisc_{spec.Folder}.asset", spec.Blades, spec.BladeBands);
             int tris0 = SetupLods(model);
 
             var trailMat = EditorAssetUtil.TrailMaterial();
@@ -133,16 +163,25 @@ namespace UcakOyunu.EditorTools
                 e.FindPropertyRelative("localAxis").vector3Value = surfaces[i].localAxis;
                 e.FindPropertyRelative("maxAngle").floatValue = surfaces[i].maxAngle;
             }
-            var flameProp = so.FindProperty("flames");
-            flameProp.arraySize = flames.Count;
-            for (int i = 0; i < flames.Count; i++) flameProp.GetArrayElementAtIndex(i).objectReferenceValue = flames[i];
+            SetReferences(so, "flames", flames);
+            SetReferences(so, "propellers", props.Roots);
+            SetReferences(so, "propellerBlades", props.Blades);
+            SetReferences(so, "propellerDiscs", props.Discs);
+            so.FindProperty("propellerLocalAxis").vector3Value = Vector3.forward;
             so.ApplyModifiedPropertiesWithoutUndo();
 
             var prefab = PrefabUtility.SaveAsPrefabAsset(root, $"{dir}/{spec.Folder}.prefab");
             Object.DestroyImmediate(root);
             Debug.Log($"[UcakOyunu] {spec.Folder}: LOD0 {tris0} üçgen, boyut {bounds.size.x:0.0} x {bounds.size.y:0.0} x {bounds.size.z:0.0} m, " +
-                      $"kanat uçları {left.x:0.0}/{right.x:0.0} (z {left.z:0.0}), {surfaces.Count} kontrol yüzeyi, {flames.Count} alev");
+                      $"kanat uçları {left.x:0.0}/{right.x:0.0} (z {left.z:0.0}), {surfaces.Count} kontrol yüzeyi, {flames.Count} alev, {props.Roots.Count} pervane");
             return prefab;
+        }
+
+        private static void SetReferences<T>(SerializedObject so, string property, List<T> items) where T : Object
+        {
+            var p = so.FindProperty(property);
+            p.arraySize = items.Count;
+            for (int i = 0; i < items.Count; i++) p.GetArrayElementAtIndex(i).objectReferenceValue = items[i];
         }
 
         /// <summary>
@@ -176,6 +215,7 @@ namespace UcakOyunu.EditorTools
                 if (vertical) { type = ControlSurfaceType.Rudder; maxAngle = 22f; }
                 else if (kind.StartsWith("Aileron")) { type = leftSide ? ControlSurfaceType.AileronLeft : ControlSurfaceType.AileronRight; maxAngle = 20f; }
                 else if (kind.StartsWith("Elevon")) { type = leftSide ? ControlSurfaceType.ElevonLeft : ControlSurfaceType.ElevonRight; maxAngle = 18f; }
+                else if (kind.StartsWith("Canard")) { type = ControlSurfaceType.Canard; maxAngle = 14f; }
                 else { type = ControlSurfaceType.Elevator; maxAngle = 20f; }
 
                 list.Add(new ControlSurface { transform = ctrl, type = type, localAxis = localAxis, maxAngle = maxAngle });
@@ -227,12 +267,13 @@ namespace UcakOyunu.EditorTools
         }
 
         /// <summary>Gövde mesh'inin köşeleri (cam, kontrol yüzeyleri ve uzak LOD hariç), prefab kökünün uzayında.</summary>
-        private static List<Vector3> BodyPoints(Transform root, GameObject model)
+        private static List<Vector3> BodyPoints(Transform root, GameObject model, bool withSurfaces = false)
         {
             var points = new List<Vector3>();
             foreach (var mf in model.GetComponentsInChildren<MeshFilter>())
             {
-                if (!mf.name.StartsWith("Body") || mf.name == "Body_LOD1") continue;
+                bool wanted = mf.name.StartsWith("Body") && mf.name != "Body_LOD1" || withSurfaces && mf.name.StartsWith("Ctrl_");
+                if (!wanted) continue;
                 using var data = Mesh.AcquireReadOnlyMeshData(mf.sharedMesh);
                 var verts = new Unity.Collections.NativeArray<Vector3>(data[0].vertexCount, Unity.Collections.Allocator.Temp);
                 data[0].GetVertices(verts);
@@ -241,6 +282,7 @@ namespace UcakOyunu.EditorTools
             }
             return points;
         }
+
         private static Bounds ComputeBounds(List<Vector3> points)
         {
             var b = new Bounds(points[0], Vector3.zero);
@@ -248,15 +290,20 @@ namespace UcakOyunu.EditorTools
             return b;
         }
 
-        /// <summary>Uçtaki %12'lik dilimin en geniş yarı açıklığı. Burun dar, kuyruk (stabilizeler) geniş.</summary>
-        private static float NoseWidth(List<Vector3> points, Bounds b, int sign)
+        /// <summary>Uçtaki %12'lik dilimin ortalama yarı açıklığı (tek tük çıkıntı, ör. namlu, yanıltmaz). Burun dar, kuyruk geniş.</summary>
+        private static float EndWidth(List<Vector3> points, Bounds b, int sign)
         {
             float edge = sign > 0 ? b.max.z : b.min.z;
             float band = b.size.z * 0.12f;
-            float w = 0f;
+            float sum = 0f;
+            int count = 0;
             foreach (var p in points)
-                if (Mathf.Abs(p.z - edge) < band) w = Mathf.Max(w, Mathf.Abs(p.x));
-            return w;
+            {
+                if (Mathf.Abs(p.z - edge) >= band) continue;
+                sum += Mathf.Abs(p.x);
+                count++;
+            }
+            return count > 0 ? sum / count : 0f;
         }
 
         private static void ConfigureModel(string path)

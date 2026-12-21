@@ -38,74 +38,248 @@ UNITY_ART = os.path.join(REPO, "UcakOyunu", "Assets", "_Game", "Art", "Aircraft"
 #   "diff"  : kutunun baskın renginden ayrışan pikselleri (yazı, nişan) çevreden doldurur
 #   "solid" : arka plan olmayan her pikseli verilen renge boyar
 #   "bright": yalnızca doygun (renkli) ya da parlak pikselleri doldurur; zemindeki renk geçişi korunur
-F14_ERASE = [
-    # Kanat üstü / altı: ABD yıldızı + "103"
-    ((1508, 192, 1616, 266), "diff"), ((436, 696, 538, 764), "diff"),
-    ((1312, 546, 1416, 620), "diff"), ((636, 544, 734, 606), "diff"),
-    # Gövde yanları: "103", yıldız, sarı-siyah filo şeridi, burun arması
-    ((294, 3906, 396, 3966), "diff"), ((1654, 3904, 1760, 3966), "diff"),
-    ((732, 3868, 844, 3942), "diff"), ((1204, 3870, 1310, 3946), "diff"),
-    ((560, 3856, 910, 4026), "diff", 0.12), ((1140, 3856, 1510, 4026), "diff", 0.12),
-    ((1756, 3856, 1850, 3950), "diff"),
-    # Kanopi rayı: gerçek pilot isimleri
-    ((516, 3712, 914, 3770), "diff"), ((1190, 3710, 1500, 3774), "diff"),
-    # Dikey stabilizeler: "AW" logosu, "VF-103", kafatası amblemi, "03"
-    ((2318, 2544, 2436, 2630), "diff"), ((2718, 2648, 2830, 2698), "diff"),
-    ((2730, 2802, 2926, 2962), "diff"), ((2968, 2980, 3026, 3024), "diff"),
-    ((2688, 3258, 2802, 3340), "diff"), ((2296, 3624, 2402, 3670), "diff"),
-    ((2624, 3524, 2822, 3682), "diff"), ((2545, 3700, 2600, 3742), "diff"),
-    # Yakıt tankları: "NAVY" + kırmızı rozetler
-    ((2092, 2896, 2258, 2970), "diff"), ((2536, 3936, 2710, 4008), "diff"),
-    ((2498, 2890, 2572, 2966), "solid", (0.62, 0.66, 0.70)), ((2222, 3932, 2298, 4008), "solid", (0.62, 0.66, 0.70)),
-    # Yakıt tankı şeritleri: filoya özgü sarı çapraz bant + beyaz oklar
-    ((2255, 700, 2430, 785), "bright"), ((2170, 780, 2350, 866), "bright"),
-    ((2255, 858, 2430, 945), "bright"), ((2170, 938, 2350, 1024), "bright"),
-    # İniş takımı kapağı: "03"
-    ((2176, 502, 2244, 552), "diff"),
-    # Pilot yüzü dokusu (pilot mesh'i silindi; dokuda da kalmasın)
-    ((3920, 3090, 4096, 3300), "solid", (0.35, 0.35, 0.35)),
-]
+#   "white" / "dark": renkli zemindeki beyaz / zeminden koyu pikselleri doldurur (atlas hücreleri)
+#   "flat"  : beyaz pikselleri kutunun ortanca rengine boyar (düz boyalı yüzeydeki beyaz nişan)
+#   "rect"  : kutuyu verilen (x, y) noktasının rengine boyar (blok kamuflajın bloklarını keskin kenarla onarır)
+#   "stroke": kutuya değil, iki nokta arasına (x0, y0, kalınlık0, x1, y1, kalınlık1, örnek x, örnek y) şerit çizer
+# Su-57 gövde yanlarındaki bort numarası: mavi zemin, alttaki iki blok sırası yerinde kalır.
+SU57_NUMBER = [((610, 116, 708, 140), "rect", (600, 110)),
+               ((638, 140, 656, 144), "rect", (646, 148)), ((677, 140, 708, 144), "rect", (690, 147))]
+
+
+def cells(folder, palettes, paints, pal_size=(2048, 64), blocks=32):
+    """mgg8 modellerinin atlas hücreleri. paints: (malzeme, base, normal, (x, y, w, h), normal ölçeği, (metal, pürüz), silinecekler);
+    palettes: (malzeme regex, base) — 4x4 piksellik düz renk blokları, verilen köşeye büyütülerek konur."""
+    tex = folder + "/textures/"
+    out = [dict(mat="^%s$" % m, base=tex + b, normal=tex + n, box=(x, y, x + w, y + h), normal_scale=ns, mr=mr, erase=er)
+           for m, b, n, (x, y, w, h), ns, mr, er in paints]
+    for mat, base, (x, y) in palettes:
+        out.append(dict(mat=mat, base=tex + base, metal=tex + "PaletteMaterial001_metallicRoughness.png", blocks=blocks,
+                        box=(x, y, x + pal_size[0], y + pal_size[1])))
+    return out
+
 
 SPECS = {
-    # Atmaca (3. nesil jet) ← "Grumman F-14 Tomcat Fighter Jet" — Muhamad Mirza Arrafi, CC BY 4.0
-    "atmaca": dict(
-        name="Atmaca",
-        source="f14/scene.gltf",
-        rotate_z=90.0,                    # burun -X → -Y
-        length=12.5,
-        drop_objects={"Object_51"},       # pilotlar + koltuklar (f14.2 malzemesini kullanıyor)
-        drop_materials=[r"^f_gear", r"^cockpit", r"^extra1\.", r"^misc_b", r"^lights", r"^canopy", r"^glass\.002"],
-        glass_materials=[r"^glass"],
-        # İniş takımı yukarıda: açık kapaklar + bölme içleri silinir, gövdedeki açıklık kapatılır.
+    # Serçe (pervaneli eğitim uçağı) ← "Pilatus PC-21 — A-102" — mgg8, CC0
+    "serce": dict(
+        name="Serce", source="pc21/scene.gltf", rotate_z=0.0, length=10.5, join_first=True, part_weld=0.0004,
+        drop_objects=set(), drop_materials=[], glass_materials=[r"^PaletteMaterial001$"],
+        symmetric_delete=True,
         delete_boxes=[
-            (-0.32, 0.32, -4.12, -2.90, -1.10, -0.74),   # burun takımı kapakları (sarkık)
-            (-0.26, 0.26, -4.12, -1.90, -0.92, -0.38),   # burun takımı bölmesi
-            (1.00, 2.25, -0.25, 2.00, -0.80, -0.05),     # ana takım bölmesi + kapağı (sağ / sol)
-            (-2.25, -1.00, -0.25, 2.00, -0.80, -0.05),
+            (0.50, 1.40, -1.45, -0.60, -1.80, -0.82),    # ana iniş takımı + kapak
+            (-0.20, 0.20, -3.45, -1.95, -1.80, -0.79),   # burun takımı + kapaklar
+            (-0.34, 0.34, -2.10, 0.40, -0.95, 0.50),     # kokpit içi (cam opak)
+            (0.28, 0.42, 1.28, 1.72, -0.56, -0.35),      # gövde numarası
+            (0.26, 0.30, -4.40, -4.27, -0.43, -0.32),    # küçük etiketler
+            (-0.01, 0.01, 0.80, 1.60, -1.00, 0.65),      # tel antenler
+            (3.30, 3.80, -0.06, 0.10, -0.70, -0.60),     # kanatçık statik fitilleri
+            (-0.06, 0.01, 2.70, 4.50, -0.60, -0.28),     # kuyruk altı tek yanlı kutu
         ],
-        fill_boxes=[
-            (-0.36, 0.36, -4.20, -1.85, -1.00, -0.30),
-            (0.95, 2.30, -0.30, 2.05, -0.85, 0.00),
-            (-2.30, -0.95, -0.30, 2.05, -0.85, 0.00),
-        ],
-        # F-14'te kanatçık yok: yatırma da pitch de hareketli stabilizelerle (elevon), dümen iki kuyrukta.
         surfaces=[
-            dict(name="Elevon_N", box=(-3.40, -1.28, 3.30, 6.40, -0.70, -0.35), vertical=False, hinge=0.30),
-            dict(name="Elevon_P", box=(1.28, 3.40, 3.30, 6.40, -0.70, -0.35), vertical=False, hinge=0.30),
-            dict(name="Rudder_N", box=(-1.10, -0.85, 4.90, 6.05, -0.20, 1.32), vertical=True, hinge=0.0),
-            dict(name="Rudder_P", box=(0.80, 1.07, 4.90, 6.05, -0.20, 1.32), vertical=True, hinge=0.0),
+            dict(name="Aileron_N", box=(-3.93, -2.57, -0.38, 0.02, -0.76, -0.54), vertical=False, hinge=0.0),
+            dict(name="Aileron_P", box=(2.57, 3.93, -0.38, 0.02, -0.76, -0.54), vertical=False, hinge=0.0),
+            dict(name="Elevator_N", box=(-1.69, -0.13, 4.56, 4.95, -0.19, -0.09), vertical=False, hinge=0.0),
+            dict(name="Elevator_P", box=(0.13, 1.69, 4.56, 4.95, -0.19, -0.09), vertical=False, hinge=0.0),
+            dict(name="Rudder", box=(-0.06, 0.06, 3.87, 4.61, 0.10, 1.70), vertical=True, hinge=0.0),
         ],
-        nozzles=[(0.50, 1.36, 5.30, 5.92, -0.96, -0.14), (-1.36, -0.50, 5.30, 5.92, -0.96, -0.14)],
-        body_tris=None,                   # LOD0: tam detay (keskin siluet)
-        lod1_tris=14000,                  # uzak görünüm
-        textures=dict(
-            base=("f14/textures/f14.2_baseColor.png", 4096, F14_ERASE),
-        ),
-        closeups={
-            "nose_gear": ((0.0, -3.2, -0.8), (0.7, -0.3, -0.7), 4.0),
-            "main_gear": ((1.7, 1.0, -0.6), (0.35, -0.25, -1.0), 5.0),
-            "tail": ((0.0, 5.0, 0.2), (-0.8, 0.9, 0.5), 8.0),
-        },
+        props=[dict(name="Prop_0", blades=(-1.25, 1.25, -4.68, -4.48, -1.50, 0.80), hub=(-0.27, 0.27, -5.27, -4.48, -0.61, -0.06))],
+        origin=(0.0, 0.0, -0.30), body_tris=36000, lod1_tris=9000, surface_tris=700, prop_tris=2500, glass_tris=1500,
+        closeups={"nose": ((0.0, -3.6, -0.3), (0.8, -0.9, 0.35), 6.0), "tail": ((0.0, 4.2, 0.3), (-0.8, 0.9, 0.5), 6.0)},
+        atlas=dict(size=(4096, 2048), cells=cells("pc21", [
+            (r"^PaletteMaterial00[25]$", "PaletteMaterial002_baseColor.png", (2080, 560)),
+            (r"^PaletteMaterial00[346]$", "PaletteMaterial001_baseColor.png", (2080, 680)),
+        ], [
+            ("st_wing_paint_top", "st_wing_paint_top_baseColor.jpeg", "st_wing_paint_top_normal.jpeg", (0, 0, 2048, 1024), 0.5, (0.0, 0.42), [
+                # Kanat üstü haçları; altlarından geçen beyaz şerit yeniden çizilir.
+                ((154, 766, 238, 820), "flat", 0.22), ((150, 764, 242, 820), "stroke", (150, 772.0, 4.0, 241, 792.2, 6.4, 262, 797)),
+                ((1810, 766, 1894, 820), "flat", 0.22), ((1806, 764, 1898, 820), "stroke", (1897, 772.0, 4.0, 1806, 792.2, 6.4, 1785, 797)),
+            ]),
+            ("st_wing_paint_bottom", "st_wing_paint_bottom_baseColor.jpeg", "st_wing_paint_bottom_normal.jpeg", (0, 1024, 2048, 1024), 0.5, (0.0, 0.42), []),
+            ("st_paint_side", "st_paint_side_baseColor.jpeg", "st_paint_side_normal.jpeg", (2048, 0, 2048, 512), 0.5, (0.0, 0.42), [
+                ((1726, 48, 1824, 112), "flat", 0.22), ((1394, 270, 1466, 297), "rect", (1440, 310)),
+            ]),
+        ])),
+    ),
+    # Doğan (çevik pervaneli avcı) ← "Supermarine Spitfire LF Mk IXc — MH434 (ZD-B)" — mgg8, CC0
+    "dogan": dict(
+        name="Dogan", source="spitfire/scene.gltf", rotate_z=0.0, pitch=10.2, length=10.0, join_first=True, part_weld=0.0004,
+        drop_objects=set(), drop_materials=[], glass_materials=[r"^PaletteMaterial003$"],
+        symmetric_delete=True,
+        delete_boxes=[
+            (0.55, 1.05, -2.80, -1.90, -1.95, -0.42),    # ana iniş takımı
+            (-0.08, 0.08, 3.95, 4.40, -0.72, -0.19),     # kuyruk tekerleği
+            (2.77, 4.30, -2.35, -0.82, -0.215, 0.115),   # kanat nişanları (ayrı diskler)
+            (0.19, 0.47, -0.03, 2.17, -0.42, 0.57),      # gövde nişanı + filo harfleri
+            (0.20, 0.295, 2.30, 3.26, -0.18, 0.18),      # seri numarası
+            (0.02, 0.07, 3.69, 4.37, 0.52, 1.27),        # kuyruk flaması
+            (0.27, 0.46, -0.69, -0.20, 0.04, 0.39),      # kokpit kapısı etiketi
+            (-0.32, 0.32, -1.26, -0.11, -0.40, 0.80),    # kokpit içi (cam opak)
+            (-0.01, 0.01, 1.36, 1.57, -0.87, -0.57),     # alt tel anten
+        ],
+        surfaces=[
+            dict(name="Aileron_N", box=(-5.60, -3.15, -1.61, -0.37, -0.23, 0.17), vertical=False, hinge=0.0),
+            dict(name="Aileron_P", box=(3.15, 5.60, -1.61, -0.37, -0.23, 0.17), vertical=False, hinge=0.0),
+            dict(name="Elevator_N", box=(-1.60, -0.15, 4.12, 4.69, 0.27, 0.41), vertical=False, hinge=0.0),
+            dict(name="Elevator_P", box=(0.15, 1.60, 4.12, 4.69, 0.27, 0.41), vertical=False, hinge=0.0),
+            dict(name="Rudder", box=(-0.21, 0.21, 4.30, 5.02, -0.23, 1.39), vertical=True, hinge=0.0),
+        ],
+        props=[dict(name="Prop_0", blades=(-1.80, 1.80, -4.63, -4.40, -1.65, 1.95), hub=(-0.34, 0.34, -5.05, -4.355, -0.18, 0.49))],
+        flatten=[((-0.21, 0.21, 4.30, 5.02, -0.23, 1.39), 0.046)],    # dümenin altındaki buruşuk etek
+        body_tris=36000, lod1_tris=9000, surface_tris=900, prop_tris=2400, glass_tris=1500,
+        closeups={"nose": ((0.0, -3.2, 0.1), (0.8, -0.9, 0.35), 7.0), "cockpit": ((0.0, -0.4, 0.5), (0.7, 0.5, 0.5), 4.0),
+                   "tail": ((0.0, 4.3, 0.2), (-0.8, 0.7, 0.2), 4.0)},
+        atlas=dict(size=(4096, 2048), cells=cells("spitfire", [
+            (r"^PaletteMaterial00[12]$", "PaletteMaterial001_baseColor.png", (2080, 560)),
+            (r"^PaletteMaterial00[456]$", "PaletteMaterial003_baseColor.png", (2080, 680)),
+        ], [
+            ("spitfire_paint_top", "spitfire_paint_top_baseColor.png", "spitfire_paint_top_normal.png", (0, 0, 2048, 1024), 0.7, (0.0, 0.62), []),
+            ("spitfire_paint_bottom", "spitfire_paint_bottom_baseColor.png", "spitfire_paint_bottom_normal.png", (0, 1024, 2048, 1024), 0.7, (0.0, 0.62), [
+                # Boyayla çizilmiş açık tekerlek yuvaları: uçuşta kapalı.
+                ((640, 630, 950, 750), "diff", 0.05), ((1098, 630, 1408, 750), "diff", 0.05),
+            ]),
+            ("spitfire_paint_side", "spitfire_paint_side_baseColor.png", "spitfire_paint_side_normal.png", (2048, 0, 2048, 512), 0.7, (0.0, 0.62), []),
+        ])),
+    ),
+    # Kartal (ağır, dört pervaneli) ← "Lockheed C-130 Hercules" — mgg8, CC0
+    "kartal": dict(
+        name="Kartal", source="hercules/scene.gltf", rotate_z=0.0, length=12.6, join_first=True, part_weld=0.0002,
+        drop_objects=set(), drop_materials=[], glass_materials=[],
+        symmetric_delete=True,
+        delete_boxes=[
+            (0.55, 0.95, -1.20, 0.05, -2.15, -1.50),     # ana iniş takımı + kapaklar
+            (-0.20, 0.20, -5.35, -4.65, -2.15, -1.65),   # burun takımı + kapaklar
+            (-0.30, -0.15, -6.35, -3.80, -0.60, -0.30),  # yakıt alma borusu
+            (-0.02, 0.02, -1.20, 4.50, -0.45, 1.10),     # gergi teli + antenler
+            (-0.02, 0.02, -4.00, -3.40, -2.00, -0.30),   # antenler
+            (0.69, 0.79, 2.25, 2.53, -1.00, -0.72),      # gövde nişanı
+            (0.09, 0.12, 4.80, 5.02, 0.10, 0.40),        # kuyruk flaması + numara
+            (0.66, 0.72, -4.62, -4.38, -0.85, -0.79),    # seri numarası
+            (0.48, 0.53, -5.58, -5.45, -1.36, -1.26),    # burun yazısı
+        ],
+        surfaces=[
+            dict(name="Aileron_N", box=(-7.20, -5.09, -0.37, 0.22, -0.45, -0.25), vertical=False, hinge=0.0),
+            dict(name="Aileron_P", box=(5.09, 7.20, -0.37, 0.22, -0.45, -0.25), vertical=False, hinge=0.0),
+            dict(name="Elevator_N", box=(-2.83, -0.35, 5.08, 5.84, -0.59, -0.40), vertical=False, hinge=0.0),
+            dict(name="Elevator_P", box=(0.35, 2.83, 5.08, 5.84, -0.59, -0.40), vertical=False, hinge=0.0),
+            dict(name="Rudder", box=(-0.08, 0.08, 5.34, 5.99, -0.34, 2.03), vertical=True, hinge=0.0),
+        ],
+        props=[
+            dict(name="Prop_0", blades=(-4.50, -2.95, -2.06, -1.91, -1.35, 0.15), hub=(-3.95, -3.50, -2.25, -1.845, -0.745, -0.40)),
+            dict(name="Prop_1", blades=(-2.65, -1.00, -2.14, -1.98, -1.40, 0.15), hub=(-2.05, -1.60, -2.32, -1.922, -0.815, -0.48)),
+            dict(name="Prop_2", blades=(1.00, 2.65, -2.14, -1.98, -1.40, 0.15), hub=(1.60, 2.05, -2.32, -1.922, -0.815, -0.48)),
+            dict(name="Prop_3", blades=(2.95, 4.50, -2.06, -1.91, -1.35, 0.15), hub=(3.50, 3.95, -2.25, -1.845, -0.745, -0.40)),
+        ],
+        lift=[((0.74, 0.80, -3.30, 1.00, -1.50, -0.98), 0.010), ((-0.80, -0.74, -3.30, 1.00, -1.50, -0.98), 0.010),
+              ((-0.60, 0.60, -5.80, -5.10, -1.25, -0.60), 0.006)],
+        origin=(0.0, 0.0, -0.80), body_tris=40000, lod1_tris=10000, surface_tris=600, prop_tris=2200,
+        closeups={"nose": ((0.0, -5.0, -1.0), (0.8, -0.9, 0.35), 6.0), "engine": ((1.8, -1.4, -0.6), (0.6, -0.9, 0.35), 5.0)},
+        atlas=dict(size=(4096, 4096), cells=cells("hercules", [
+            (r"^PaletteMaterial001$", "PaletteMaterial001_baseColor.png", (2048, 3328)),
+            (r"^PaletteMaterial00[23]$", "PaletteMaterial002_baseColor.png", (2048, 3456)),
+        ], [
+            ("herc_wing_paint_top", "herc_wing_paint_top_baseColor.png", "herc_wing_paint_top_normal.png", (0, 0, 2048, 1024), 0.5, (0.0, 0.62), []),
+            ("herc_wing_paint_bottom", "herc_wing_paint_bottom_baseColor.png", "herc_wing_paint_top_normal.png", (0, 1024, 2048, 1024), 0.5, (0.0, 0.62), []),
+            ("herc_fin_paint_side", "herc_fin_paint_side_baseColor.png", "herc_fin_paint_side_normal.png", (2048, 0, 2048, 1024), 0.5, (0.0, 0.62), []),
+            ("herc_nac_paint_top", "herc_nac_paint_top_baseColor.png", "herc_nac_paint_top_normal.png", (2048, 1024, 2048, 512), 0.5, (0.05, 0.55), []),
+            ("herc_nac_paint_bottom", "herc_nac_paint_bottom_baseColor.png", "herc_nac_paint_top_normal.png", (2048, 1536, 2048, 512), 0.5, (0.05, 0.55), []),
+            ("herc_nac_paint_side", "herc_nac_paint_side_baseColor.png", "herc_nac_paint_side_normal.png", (2048, 2048, 2048, 512), 0.5, (0.05, 0.55), [
+                # Gri motor kaplaması aynı dokuyu kullanan kanat altı tankının tepesine taşıyor.
+                ((0, 316, 646, 354), "rect", (320, 372)),
+            ]),
+            ("herc_fus_paint_side", "herc_fus_paint_side_baseColor.png", "herc_fus_paint_side_normal.png", (2048, 2560, 2048, 256), 0.45, (0.0, 0.62), []),
+            ("herc_fus_paint_top", "herc_fus_paint_top_baseColor.png", "herc_fus_paint_top_normal.png", (0, 2048, 256, 2048), 0.45, (0.0, 0.62), []),
+            ("herc_fus_paint_bottom", "herc_fus_paint_bottom_baseColor.png", "herc_fus_paint_top_normal.png", (256, 2048, 256, 2048), 0.45, (0.0, 0.62), []),
+        ])),
+    ),
+    # Hayalet (siyah yeni nesil jet) ← "Eurofighter Typhoon DA2 — ZH588" — mgg8, CC0
+    "hayalet": dict(
+        name="Hayalet", source="typhoon_da2/scene.gltf", rotate_z=0.0, length=13.0, join_first=True, part_weld=0.0003,
+        drop_objects=set(), drop_materials=[], glass_materials=[r"^PaletteMaterial00[34]$"],
+        symmetric_delete=True,
+        delete_boxes=[
+            (0.76, 1.60, 0.40, 2.00, -2.10, -0.96),      # ana iniş takımı + kapaklar
+            (-0.16, 0.16, -2.20, -1.30, -2.10, -1.33),   # burun takımı + kapaklar
+            (0.00, 0.25, -6.55, -5.10, -0.60, -0.35),    # burun ölçüm sondası
+            (3.38, 3.52, 2.50, 3.80, -1.30, -0.88),      # kanat altı rayları
+            (-0.12, 0.12, 5.05, 5.86, -0.52, -0.06),     # lüleler arasındaki deneme paraşütü kutusu
+            (-0.34, 0.34, -3.25, -1.02, -0.56, 0.42),    # kokpit içi (cam opak)
+            (-0.02, 0.02, -0.35, 3.40, -1.48, 0.30),     # tel antenler
+            (2.84, 3.60, 3.00, 3.70, -0.88, -0.84),      # kanat nişanları
+            (0.64, 0.78, -0.60, 0.14, -0.63, -0.27),     # gövde nişanları
+            (0.04, 0.06, 4.00, 4.55, 0.36, 0.52),        # seri numarası
+            (0.015, 0.06, 4.35, 5.50, 0.60, 1.50),       # kuyruk amblemi + flama
+            (0.70, 0.76, -1.28, -0.88, -0.90, -0.73),    # hava alığı şeritleri
+            (0.30, 0.58, -0.82, 5.25, -0.33, 0.07),      # küçük uyarı yazıları
+            (0.70, 0.73, -1.68, -1.50, -1.04, -0.99),
+            (1.36, 1.55, 1.15, 1.19, -0.80, -0.78),
+            (0.89, 1.03, -3.02, -2.98, -0.67, -0.62),
+        ],
+        surfaces=[
+            dict(name="Elevon_N", box=(-3.89, -0.96, 3.58, 4.37, -0.94, -0.85), vertical=False, hinge=0.0),
+            dict(name="Elevon_P", box=(0.96, 3.89, 3.58, 4.37, -0.94, -0.85), vertical=False, hinge=0.0),
+            dict(name="Canard_N", box=(-1.50, -0.40, -3.90, -2.34, -0.82, -0.48), vertical=False, hinge=0.5),
+            dict(name="Canard_P", box=(0.40, 1.50, -3.90, -2.34, -0.82, -0.48), vertical=False, hinge=0.5),
+            dict(name="Rudder", box=(-0.04, 0.04, 4.89, 6.36, -0.03, 1.67), vertical=True, hinge=0.0),
+        ],
+        nozzles=[(-0.02, 0.72, 5.05, 5.70, -1.06, -0.33), (-0.72, 0.02, 5.05, 5.70, -1.06, -0.33)],
+        origin=(0.0, 0.0, -0.60), body_tris=40000, lod1_tris=10000, surface_tris=900, glass_tris=1500,
+        closeups={"nose": ((0.0, -3.0, -0.3), (0.8, -0.9, 0.35), 7.0), "tail": ((0.0, 5.0, -0.2), (-0.8, 0.9, 0.5), 6.0)},
+        atlas=dict(size=(4096, 4096), lift_black=0.13, cells=cells("typhoon_da2", [
+            (r"^PaletteMaterial00[15]$", "PaletteMaterial001_baseColor.png", (0, 2624)),
+            (r"^PaletteMaterial00[26]$", "PaletteMaterial002_baseColor.png", (0, 2752)),
+        ], [
+            ("typhoon_paint_top", "typhoon_paint_top_baseColor.png", "typhoon_paint_top_normal.png", (0, 0, 1024, 2048), 0.5, (0.0, 0.52), []),
+            ("typhoon_paint_bottom", "typhoon_paint_bottom_baseColor.png", "typhoon_paint_bottom_normal.png", (1024, 0, 1024, 2048), 0.5, (0.0, 0.52), []),
+            ("typhoon_wing_paint_top", "typhoon_wing_paint_top_baseColor.png", "typhoon_wing_paint_top_normal.png", (2048, 0, 1024, 2048), 0.45, (0.0, 0.52), []),
+            ("typhoon_wing_paint_bottom", "typhoon_wing_paint_bottom_baseColor.png", "typhoon_wing_paint_top_normal.png", (3072, 0, 1024, 2048), 0.45, (0.0, 0.52), []),
+            ("typhoon_paint_side", "typhoon_paint_side_baseColor.png", "typhoon_paint_side_normal.png", (0, 2048, 2048, 512), 0.5, (0.0, 0.52), [
+                ((600, 268, 655, 318), "bright"), ((695, 368, 770, 418), "bright"), ((1772, 66, 1910, 280), "diff", 0.05),
+            ]),
+        ], pal_size=(4096, 64), blocks=64)),
+    ),
+    # Anka (geleceğin savaş uçağı) ← "Sukhoi Su-57 — 054" — mgg8, CC0
+    "anka": dict(
+        name="Anka", source="su57/scene.gltf", rotate_z=0.0, length=14.0, join_first=True, part_weld=0.0003,
+        drop_objects=set(), drop_materials=[], glass_materials=[r"^PaletteMaterial002$"],
+        symmetric_delete=True,
+        delete_boxes=[
+            (1.50, 1.96, 0.70, 2.60, -1.60, -0.20),      # ana iniş takımı + kapaklar
+            (-0.20, 0.20, -3.20, -1.55, -1.60, -0.51),   # burun takımı + kapaklar
+            (-0.32, 0.32, -4.60, -3.40, -0.21, 0.69),    # kokpit içi (cam opak)
+            (0.58, 0.80, -1.70, -1.50, -0.56, -0.36),    # küçük etiketler
+            (-0.02, 0.02, -0.25, 0.05, 0.28, 0.45),      # tel anten
+        ],
+        surfaces=[
+            dict(name="Aileron_N", box=(-4.51, -3.48, 3.65, 4.38, -0.14, -0.04), vertical=False, hinge=0.0),
+            dict(name="Aileron_P", box=(3.48, 4.51, 3.65, 4.38, -0.14, -0.04), vertical=False, hinge=0.0),
+            dict(name="Elevon_N", box=(-3.58, -1.62, 3.26, 6.49, -0.15, 0.03), vertical=False, hinge=0.45),
+            dict(name="Elevon_P", box=(1.62, 3.58, 3.26, 6.49, -0.15, 0.03), vertical=False, hinge=0.45),
+            dict(name="Rudder_N", box=(-2.38, -1.70, 3.22, 5.44, 0.17, 1.58), vertical=True, hinge=0.5),
+            dict(name="Rudder_P", box=(1.70, 2.38, 3.22, 5.44, 0.17, 1.58), vertical=True, hinge=0.5),
+        ],
+        nozzles=[(0.56, 1.42, 5.00, 6.06, -0.53, 0.33), (-1.42, -0.56, 5.00, 6.06, -0.53, 0.33)],
+        origin=(0.0, 0.0, -0.10), body_tris=40000, lod1_tris=10000, surface_tris=900, glass_tris=1500,
+        closeups={"nose": ((0.0, -4.2, 0.2), (0.8, -0.9, 0.35), 7.0), "tail": ((0.0, 5.0, 0.2), (-0.8, 0.9, 0.5), 8.0)},
+        atlas=dict(size=(4096, 2048), cells=cells("su57", [
+            (r"^PaletteMaterial00[13]$", "PaletteMaterial001_baseColor.png", (2048, 1120)),
+            (r"^PaletteMaterial00[45]$", "PaletteMaterial002_baseColor.png", (2048, 1248)),
+        ], [
+            ("su57_main_port_paint_top", "su57_main_port_paint_top_baseColor.jpeg", "su57_main_port_paint_top_normal.jpeg", (0, 0, 1024, 2048), 0.5, (0.05, 0.52), [
+                # Kanat üstü yıldızları; altındaki blok kamuflaj yeniden kurulur.
+                ((96, 546, 139, 623), "rect", (90, 590)), ((139, 546, 152, 616), "rect", (165, 560)),
+                ((885, 546, 928, 623), "rect", (932, 590)), ((870, 546, 885, 597), "rect", (850, 560)),
+            ]),
+            ("su57_main_port_paint_bottom", "su57_main_port_paint_bottom_baseColor.jpeg", "su57_main_port_paint_bottom_normal.jpeg", (1024, 0, 1024, 2048), 0.5, (0.05, 0.52), [
+                ((78, 511, 125, 590), "rect", (70, 540)), ((125, 537, 138, 577), "rect", (131, 571)),
+                ((886, 511, 946, 590), "rect", (955, 540)),
+            ]),
+            ("su57_main_port_paint_side", "su57_main_port_paint_side_baseColor.jpeg", "su57_main_port_paint_side_normal.jpeg", (2048, 0, 2048, 256), 0.5, (0.05, 0.52), SU57_NUMBER),
+            ("su57_main_stbd_paint_side", "su57_main_stbd_paint_side_baseColor.jpeg", "su57_main_port_paint_side_normal.jpeg", (2048, 256, 2048, 256), 0.5, (0.05, 0.52), SU57_NUMBER),
+            ("su57_fin_out_paint_side", "su57_fin_out_paint_side_baseColor.jpeg", "su57_fin_out_paint_side_normal.jpeg", (2048, 512, 1024, 512), 0.4, (0.05, 0.52), [
+                ((563, 172, 692, 306), "rect", (620, 322)), ((526, 194, 563, 306), "rect", (545, 322)),
+            ]),
+            ("su57_fin_in_paint_side", "su57_fin_in_paint_side_baseColor.jpeg", "su57_fin_out_paint_side_normal.jpeg", (3072, 512, 1024, 512), 0.4, (0.05, 0.52), []),
+        ])),
     ),
     # Yıldırım (modern jet) ← "F 16 C" — Uxman, CC BY 4.0
     "yildirim": dict(
@@ -176,6 +350,8 @@ def clean_mesh(obj, material_name):
     for p in mesh.polygons:
         p.material_index = 0
     select_only([obj])
+    if mesh.has_custom_normals:
+        fix_winding(obj)
     bpy.ops.object.mode_set(mode='EDIT')
     bpy.ops.mesh.select_all(action='SELECT')
     bpy.ops.mesh.remove_doubles(threshold=0.0001)
@@ -184,7 +360,28 @@ def clean_mesh(obj, material_name):
         bpy.ops.mesh.customdata_custom_splitnormals_clear()
 
 
-def decimate(obj, target):
+def fix_winding(obj):
+    """Çift yüzlü kaynak malzemelerde aynalanmış parçaların yüzleri ters sarılı gelebilir (Unity arka yüzü çizmez):
+    sarımı, dosyadaki köşe normallerinin gösterdiği yöne çevirir."""
+    mesh = obj.data
+    n = len(mesh.loops)
+    corner = np.empty(n * 3, np.float32)
+    mesh.corner_normals.foreach_get("vector", corner)
+    corner = corner.reshape(-1, 3)
+    flip = {p.index for p in mesh.polygons
+            if float(np.dot(corner[p.loop_start:p.loop_start + p.loop_total].sum(axis=0), p.normal)) < 0}
+    if not flip:
+        return
+    bm = bmesh.new()
+    bm.from_mesh(mesh)
+    bm.faces.ensure_lookup_table()
+    bmesh.ops.reverse_faces(bm, faces=[bm.faces[i] for i in flip])
+    bm.to_mesh(mesh)
+    bm.free()
+    log("ters sarılmış yüz düzeltildi: %s %d/%d" % (obj.name, len(flip), len(mesh.polygons)))
+
+
+def decimate(obj, target, hold=True):
     tris = tri_count(obj)
     if not target or tris <= target:
         return
@@ -192,9 +389,162 @@ def decimate(obj, target):
     mod.decimate_type = 'COLLAPSE'
     mod.ratio = target / tris
     mod.use_collapse_triangulate = True
+    if hold and "free" in obj.vertex_groups:
+        mod.vertex_group = "free"
     select_only([obj])
     bpy.ops.object.modifier_apply(modifier=mod.name)
+    reproject(obj)
     log("decimate %s: %d -> %d tris" % (obj.name, tris, tri_count(obj)))
+
+
+# ---------------------------------------------------------------- boya izdüşümü
+
+PROJECTIONS = []    # "proj" yüz özniteliğinin gösterdiği kayıtlar: 4x2 izdüşüm matrisi ya da palet hücresi
+
+
+def fit_projections(obj, spec):
+    """Kaynakta boya düz izdüşümle (yan/üst/alt) giydirilmiş: UV = konumun doğrusal fonksiyonu. Her (parça, hücre) için bu
+    fonksiyonu bulup saklar; sadeleştirmeden sonra reproject() UV'leri yeniden hesaplar, çizgiler kaymaz.
+    Palet parçalarında UV tek bir renk bloğudur. Renk/hücre sınırındaki köşeler sadeleştirmede korunur ("free" = 0)."""
+    w, h = spec["atlas"]["size"]
+    bm = bmesh.new()
+    bm.from_mesh(obj.data)
+    uv = bm.loops.layers.uv.active
+    cell_layer = bm.faces.layers.int["cell"]
+    proj = bm.faces.layers.int.new("proj")
+    key = {}
+    exact = total = 0
+    for comp, _, _ in loose_parts(bm):
+        groups = {}
+        for f in comp:
+            groups.setdefault(f[cell_layer], []).append(f)
+        for cell_id, faces in groups.items():
+            cell = spec["atlas"]["cells"][cell_id]
+            record = None
+            if cell.get("metal"):
+                x0, y0, x1, y1 = cell["box"]
+                record = ("palette", (x0 / w, (x1 - x0) / w / cell["blocks"], cell["blocks"], 1.0 - (y0 + y1) / 2 / h))
+            else:
+                loops = [l for f in faces for l in f.loops]
+                p = np.array([l.vert.co[:] + (1.0,) for l in loops])
+                q = np.array([l[uv].uv[:] for l in loops])
+                m = np.linalg.lstsq(p, q, rcond=1e-5)[0]
+                err = np.percentile(np.abs(p @ m - q) * (w, h), 99)
+                total += len(faces)
+                if err < 2.0:
+                    record = ("plane", m)
+                    exact += len(faces)
+            PROJECTIONS.append(record)
+            for f in faces:
+                f[proj] = len(PROJECTIONS)
+                key[f.index] = (len(PROJECTIONS), block_of(record, f.loops[0][uv].uv[0]))
+    group = obj.vertex_groups.get("free") or obj.vertex_groups.new(name="free")
+    deform = bm.verts.layers.deform.verify()
+    held = 0
+    for v in bm.verts:
+        border = len({key[f.index] for f in v.link_faces}) > 1
+        held += border
+        v[deform][group.index] = 0.0 if border else 1.0
+    bm.to_mesh(obj.data)
+    bm.free()
+    obj.data.update()
+    log("boya izdüşümü: %d/%d yüz düz izdüşüm, korunan sınır köşesi %d" % (exact, total, held))
+
+
+def block_of(record, u):
+    if not record or record[0] != "palette":
+        return 0
+    x0, step, count, _ = record[1]
+    return int(min(max((u - x0) / step, 0), count - 1))
+
+
+def reproject(obj):
+    """Sadeleşen yüzlerin UV'lerini saklanan izdüşümden yeniden hesaplar; palet yüzlerini tek renk bloğuna oturtur."""
+    attr = obj.data.attributes.get("proj")
+    if attr is None or not PROJECTIONS:
+        return
+    bm = bmesh.new()
+    bm.from_mesh(obj.data)
+    uv = bm.loops.layers.uv.active
+    proj = bm.faces.layers.int["proj"]
+    for f in bm.faces:
+        record = PROJECTIONS[f[proj] - 1] if f[proj] > 0 else None
+        if not record:
+            continue
+        if record[0] == "plane":
+            for l in f.loops:
+                p = l.vert.co + obj.location
+                l[uv].uv = tuple(np.array((p.x, p.y, p.z, 1.0)) @ record[1])
+        else:
+            x0, step, count, v = record[1]
+            pos = [(l[uv].uv[0] - x0) / step for l in f.loops]
+            best = min(pos, key=lambda b: abs(b % 1.0 - 0.5))   # ara değer almamış köşe blok ortasındadır
+            u = x0 + (min(max(int(best), 0), count - 1) + 0.5) * step
+            for l in f.loops:
+                l[uv].uv = (u, v)
+    bm.to_mesh(obj.data)
+    bm.free()
+    obj.data.update()
+
+
+def lift_parts(obj, boxes):
+    """Gövdeye yapışık ince parçaları (pencere, kapı çizgisi) dışarı kaldırır: sadeleşen gövdenin içine gömülmesinler."""
+    bm = bmesh.new()
+    bm.from_mesh(obj.data)
+    count = 0
+    for box, dist in boxes:
+        for comp, _, _ in parts_in(bm, [box]):
+            n = Vector()
+            for f in comp:
+                n += f.normal * f.calc_area()
+            if n.length > 1e-9:
+                n.normalize()
+                for v in {v for f in comp for v in f.verts}:
+                    v.co += n * dist
+                count += 1
+    bm.to_mesh(obj.data)
+    bm.free()
+    obj.data.update()
+    log("kaldırılan ince parça: %d" % count)
+
+
+def flatten_parts(obj, boxes):
+    """Kaynaktaki sapma köşeleri düzeltir: kutudaki parçaların köşeleri |x| <= sınır olacak şekilde içeri çekilir."""
+    bm = bmesh.new()
+    bm.from_mesh(obj.data)
+    count = 0
+    for box, limit in boxes:
+        for comp, _, _ in parts_in(bm, [box]):
+            for v in {v for f in comp for v in f.verts if abs(v.co.x) > limit}:
+                v.co.x = math.copysign(limit, v.co.x)
+                count += 1
+    bm.to_mesh(obj.data)
+    bm.free()
+    obj.data.update()
+    log("düzleştirilen sapma köşe: %d" % count)
+
+
+def orient_parts(obj):
+    """Kapalı parçaların yüzleri dışa baksın: işaretli hacmi eksi olan (içi dışına dönmüş) parçayı çevirir."""
+    bm = bmesh.new()
+    bm.from_mesh(obj.data)
+    turned = []
+    for comp, mn, mx in loose_parts(bm):
+        if any(e.is_boundary for f in comp for e in f.edges):
+            continue
+        c = Vector((mn + mx) / 2)
+        vol = 0.0
+        for f in comp:
+            v = [p.co - c for p in f.verts]
+            for i in range(1, len(v) - 1):
+                vol += v[0].dot(v[i].cross(v[i + 1])) / 6.0
+        if vol < 0:
+            bmesh.ops.reverse_faces(bm, faces=comp)
+            turned.append("%d yüz (%.2f %.2f %.2f)" % (len(comp), c.x, c.y, c.z))
+    bm.to_mesh(obj.data)
+    bm.free()
+    obj.data.update()
+    log("içi dışına dönmüş parça: %d %s" % (len(turned), "; ".join(turned[:12])))
 
 
 def world_bounds(objs):
@@ -425,7 +775,10 @@ def extract_surface(body_objs, surface):
         raise RuntimeError("%s kutu dışına taştı: %s %s" % (obj.name, tuple(mn), tuple(mx)))
 
     a, b = hinge_line(obj, surface["vertical"], surface["hinge"])
-    if surface["hinge"] > 0:
+    if surface["hinge"] > 0 and surface["vertical"]:
+        # Tümü hareketli dikey stabilize: kökten, yüzeyin eğimi boyunca (geriye yatmadan) döner.
+        pivot, axis = a, Vector((b.x - a.x, 0.0, b.z - a.z)).normalized()
+    elif surface["hinge"] > 0:
         # Hareketli yüzey (stabilize): kökteki eksen noktasından tam yanal döner.
         pivot, axis = a, Vector((1.0, 0.0, 0.0))
     else:
@@ -439,6 +792,38 @@ def extract_surface(body_objs, surface):
     log("%s: %d tris, menteşe (%.2f, %.2f, %.2f) yön (%.2f, %.2f, %.2f)" % (
         obj.name, tri_count(obj), pivot.x, pivot.y, pivot.z, axis.x, axis.y, axis.z))
     return obj
+
+
+def extract_prop(body_objs, prop, blade_tris=None):
+    """Pervaneyi gövdeden ayırır: '<ad>_Hub' (göbek, hep görünür) ve '<ad>_Blades' (palalar; Unity'de yüksek devirde
+    yerlerini dönme diski alır). İkisinin de kökü göbeğin merkezinde, dönme ekseni Y (Unity Z)."""
+    hub = []
+    for o in body_objs:
+        bm = bmesh.new()
+        bm.from_mesh(o.data)
+        hub += [(mn, mx) for _, mn, mx in parts_in(bm, [prop["hub"]])]
+        bm.free()
+    if not hub:
+        raise RuntimeError("Pervane göbeği bulunamadı: " + prop["name"])
+    mn = np.min([h[0] for h in hub], axis=0)
+    mx = np.max([h[1] for h in hub], axis=0)
+    # Göbek ayrı: palalarla birlikte sadeleşirse küçük olduğu için ezilir.
+    hubs = [p for p in (extract_parts(o, [prop["hub"]]) for o in body_objs) if p]
+    blades = [p for p in (extract_parts(o, [prop["blades"]]) for o in body_objs) if p]
+    if not blades:
+        raise RuntimeError("Pervane palası bulunamadı: " + prop["name"])
+    blade = join(blades, prop["name"] + "_Blades")
+    if blade_tris:
+        decimate(blade, blade_tris)
+    pivot = Vector(((mn[0] + mx[0]) / 2, (mn[1] + mx[1]) / 2, (mn[2] + mx[2]) / 2))
+    out = [join(hubs, prop["name"] + "_Hub"), blade]
+    for obj in out:
+        obj.data.transform(Matrix.Translation(-pivot))
+        obj.location = pivot
+    r = np.array([v.co[:] for v in blade.data.vertices])
+    log("%s: %d tris, göbek (%.3f, %.3f, %.3f), yarıçap %.2f" % (
+        prop["name"], sum(tri_count(o) for o in out), pivot.x, pivot.y, pivot.z, np.hypot(r[:, 0], r[:, 2]).max()))
+    return out
 
 
 def add_nozzles(body_objs, boxes, radius_factor=0.75):
@@ -513,6 +898,24 @@ def erase(arr, box, mode, extra=None):
     if mode == "solid":
         sub[~bg] = np.array(extra, dtype=np.float32)
         return
+    if mode == "rect":
+        sx, sy = extra
+        sub[:] = np.median(arr[sy - 2:sy + 3, sx - 2:sx + 3, :3].reshape(-1, 3), axis=0)
+        return
+    if mode == "flat":
+        mask = sub.min(axis=2) > extra
+        fill = np.median(sub[~mask], axis=0)
+        sub[_dilate(_dilate(mask)) & (sub.min(axis=2) > fill.min() + 0.02)] = fill
+        return
+    if mode == "stroke":
+        ax, ay, aw, bx, by, bw, sx, sy = extra
+        col = np.median(arr[sy - 1:sy + 2, sx - 1:sx + 2, :3].reshape(-1, 3), axis=0)
+        ys, xs = np.mgrid[y0:y1, x0:x1].astype(np.float32)
+        t = (xs - ax) / (bx - ax)
+        cover = np.clip((aw + t * (bw - aw)) / 2 - np.abs(ys - (ay + t * (by - ay))) + 0.5, 0.0, 1.0)
+        cover[(t < 0) | (t > 1)] = 0.0
+        sub[:] = sub * (1 - cover[..., None]) + col * cover[..., None]
+        return
     if (~bg).sum() < 16:
         return
     ref = np.median(sub[~bg], axis=0)
@@ -554,7 +957,72 @@ def metal_smooth(arr):
     return out
 
 
+def upscale(arr, size):
+    """En yakın komşu büyütme: palet dokularındaki (renk başına 4x4 piksel) blokları mip/sıkıştırmaya dayanıklı yapar."""
+    h, w = arr.shape[:2]
+    ys = (np.arange(size[1]) * h // size[1]).astype(int)
+    xs = (np.arange(size[0]) * w // size[0]).astype(int)
+    return arr[ys][:, xs]
+
+
+def compose_atlas(spec, out_dir):
+    """Kaynağın parça parça dokularını tek base / normal / metal atlasına dizer. Hücre kenarları komşuya 16 px uzatılır
+    (uzak mip seviyelerinde renk sızmasın). Metal haritası çeyrek çözünürlükte: yalnız düz değerler taşır."""
+    name = spec["name"]
+    w, h = spec["atlas"]["size"]
+    out = {"Base": np.zeros((h, w, 4), np.float32), "Normal": np.zeros((h, w, 4), np.float32),
+           "MetalSmooth": np.zeros((h // 4, w // 4, 4), np.float32)}
+    out["Base"][:] = (0.5, 0.5, 0.5, 1.0)
+    out["Normal"][:] = (0.5, 0.5, 1.0, 1.0)
+    layers = []
+    for cell in spec["atlas"]["cells"]:
+        x0, y0, x1, y1 = cell["box"]
+        size = (x1 - x0, y1 - y0)
+        base = load_pixels(os.path.join(DOWNLOADS, cell["base"]))
+        for item in cell.get("erase", []):
+            erase(base, item[0], item[1], item[2] if len(item) > 2 else None)
+        base[..., 3] = 1.0
+        if spec["atlas"].get("lift_black"):
+            # Neredeyse saf siyah boya ekranda şekilsiz bir leke olur: koyu tonları antrasite kaldır, açıklara dokunma.
+            lum = base[..., :3] @ np.array([0.299, 0.587, 0.114], np.float32)
+            base[..., :3] += (spec["atlas"]["lift_black"] * (1.0 - np.clip((lum - 0.10) / 0.20, 0.0, 1.0)))[..., None]
+        if (base.shape[1], base.shape[0]) != size:
+            base = upscale(base, size)
+        layers.append(("Base", base, cell["box"]))
+        if cell.get("normal"):
+            nrm = load_pixels(os.path.join(DOWNLOADS, cell["normal"]))
+            nrm[..., :2] = (nrm[..., :2] - 0.5) * cell.get("normal_scale", 1.0) + 0.5  # glTF normalTexture.scale
+            nrm[..., 3] = 1.0
+            if (nrm.shape[1], nrm.shape[0]) != size:
+                raise RuntimeError("Normal boyutu hücreyle uyuşmuyor: " + cell["normal"])
+            layers.append(("Normal", nrm, cell["box"]))
+        small = (size[0] // 4, size[1] // 4)
+        if cell.get("metal"):
+            ms = upscale(metal_smooth(load_pixels(os.path.join(DOWNLOADS, cell["metal"]))), small)
+        else:
+            m, r = cell["mr"]
+            ms = np.empty((small[1], small[0], 4), np.float32)
+            ms[:] = (m, m, m, 1.0 - r)
+        layers.append(("MetalSmooth", ms, tuple(v // 4 for v in cell["box"])))
+    for pad in (16, 0):
+        for kind, img, (x0, y0, x1, y1) in layers:
+            dst = out[kind]
+            p = pad if kind != "MetalSmooth" else pad // 4
+            ax0, ay0, ax1, ay1 = max(0, x0 - p), max(0, y0 - p), min(dst.shape[1], x1 + p), min(dst.shape[0], y1 + p)
+            ys = np.clip(np.arange(ay0, ay1) - y0, 0, img.shape[0] - 1)
+            xs = np.clip(np.arange(ax0, ax1) - x0, 0, img.shape[1] - 1)
+            dst[ay0:ay1, ax0:ax1] = img[ys][:, xs]
+    written = {}
+    for kind, arr in out.items():
+        path = os.path.join(out_dir, "T_%s_%s.png" % (name, kind))
+        save_pixels(arr, path, None)
+        written[{"Base": "base", "Normal": "normal", "MetalSmooth": "metal"}[kind]] = path
+    return written
+
+
 def process_textures(spec, out_dir):
+    if "atlas" in spec:
+        return compose_atlas(spec, out_dir)
     name = spec["name"]
     written = {}
     for kind, (rel, size, erase_list) in spec["textures"].items():
@@ -640,12 +1108,34 @@ def preview(objs, textures, prefix, closeups=None):
 
 # ---------------------------------------------------------------- ana akış
 
-def build(aircraft_id, preview_prefix=None):
-    spec = SPECS[aircraft_id]
-    name = spec["name"]
-    out_dir = os.path.join(UNITY_ART, name)
-    os.makedirs(out_dir, exist_ok=True)
+def remap_uvs(obj, spec):
+    """Çok dokulu modeli tek dokuya indirir: 'atlas' hücresi olan malzemenin UV'leri o hücreye sıkıştırılır."""
+    mats = [m.name for m in obj.data.materials if m]
+    layer = obj.data.uv_layers[0] if obj.data.uv_layers else obj.data.uv_layers.new(name="UVMap")
+    uv = np.empty(len(layer.data) * 2, dtype=np.float32)
+    layer.data.foreach_get("uv", uv)
+    uv = uv.reshape(-1, 2)
+    if "atlas" not in spec:
+        return
+    w, h = spec["atlas"]["size"]
+    for cell in spec["atlas"]["cells"]:
+        x0, y0, x1, y1 = cell["box"]
+        if any(re.search(cell["mat"], m) for m in mats):
+            out = ((uv < -0.01) | (uv > 1.01)).any(axis=1).mean()
+            if out > 0:
+                log("uyarı: %s UV'lerinin %%%.1f'i 0-1 dışında, kenara kırpılıyor" % (obj.name, out * 100))
+            uv = np.clip(uv, 0.0, 1.0)
+            uv[:, 0] = (x0 + uv[:, 0] * (x1 - x0)) / w
+            uv[:, 1] = 1.0 - (y0 + (1.0 - uv[:, 1]) * (y1 - y0)) / h
+            layer.data.foreach_set("uv", uv.ravel())
+            attr = obj.data.attributes.new("cell", 'INT', 'FACE')
+            attr.data.foreach_set("value", np.full(len(obj.data.polygons), spec["atlas"]["cells"].index(cell), np.int32))
+            return
+    raise RuntimeError("Atlas hücresi yok: %s (%s)" % (obj.name, mats))
 
+
+def load_model(spec):
+    """Kaynağı açar, gereksizleri atar, oyun çerçevesine getirir. (gövde objeleri, cam objeleri, min, max) döndürür."""
     bpy.ops.wm.read_factory_settings(use_empty=True)
     bpy.ops.import_scene.gltf(filepath=os.path.join(DOWNLOADS, spec["source"]))
     meshes = [o for o in bpy.context.scene.objects if o.type == 'MESH']
@@ -674,7 +1164,10 @@ def build(aircraft_id, preview_prefix=None):
     bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
 
     # Temizlik + yön + ortalama + ölçek, obje obje: burun -Y, merkez kökende, boy = spec["length"] metre.
-    rot = Matrix.Rotation(math.radians(spec["rotate_z"]), 4, 'Z')
+    # pitch: yerde kuyruk tekerleği üstünde duran modelin burnunu uçuş duruşuna indirir (derece).
+    rot = Matrix.Rotation(math.radians(spec.get("pitch", 0.0)), 4, 'X') @ Matrix.Rotation(math.radians(spec["rotate_z"]), 4, 'Z')
+    for o in body:
+        remap_uvs(o, spec)
     for o in body + glass:
         clean_mesh(o, "M_Glass" if o in glass else "M_Body")
         o.data.transform(rot)
@@ -688,15 +1181,42 @@ def build(aircraft_id, preview_prefix=None):
     mn, mx = world_bounds(body + glass)
     size = mx - mn
     log("boyut (m): kanat açıklığı %.2f, boy %.2f, yükseklik %.2f" % (size.x, size.y, size.z))
+    if spec.get("join_first"):
+        # Dışa aktarıcı gövdeyi rastgele 65k köşelik dilimlere bölmüş: parçalar ancak birleşince bütün olur.
+        body = [join(body, "Body")]
+    return body, glass, mn, mx
+
+
+def build(aircraft_id, preview_prefix=None):
+    spec = SPECS[aircraft_id]
+    name = spec["name"]
+    out_dir = os.path.join(UNITY_ART, name)
+    os.makedirs(out_dir, exist_ok=True)
+    body, glass, mn, mx = load_model(spec)
+    size = mx - mn
 
     # Parça işleri birleştirmeden önce, obje obje: kaynak modelin ayrı parçaları (kapak, bölme, stabilize)
     # komşu kabuğa kaynamadan seçilebilsin.
     for o in body:
-        weld(o, 0.002, quiet=True)
+        weld(o, spec.get("part_weld", 0.002), quiet=True)
     if spec.get("delete_boxes"):
-        tris = sum(remove_parts(o, spec["delete_boxes"]) for o in body)
+        boxes = spec["delete_boxes"]
+        if spec.get("symmetric_delete"):
+            boxes = boxes + [(-b[1], -b[0]) + tuple(b[2:]) for b in boxes]
+        tris = sum(remove_parts(o, boxes) for o in body)
         log("kapak/bölme silindi: %d tris" % tris)
+    if spec.get("flatten"):
+        for o in body:
+            flatten_parts(o, spec["flatten"])
+    if spec.get("lift"):
+        for o in body:
+            lift_parts(o, spec["lift"])
+    if "atlas" in spec:
+        for o in body:
+            orient_parts(o)
+            fit_projections(o, spec)
     surfaces = [extract_surface(body, s) for s in spec.get("surfaces", [])]
+    props = [o for p in spec.get("props", []) for o in extract_prop(body, p, spec.get("prop_tris"))]
     add_nozzles(body, spec.get("nozzles", []))
 
     parts = [join(body, "Body")]
@@ -716,6 +1236,11 @@ def build(aircraft_id, preview_prefix=None):
     log("uç genişlikleri: burun %.2f m, kuyruk %.2f m" % (nose_w, tail_w))
     if nose_w >= tail_w:
         raise RuntimeError("Burun -Y'de değil: rotate_z yanlış")
+    for o in surfaces:
+        weld(o, spec.get("weld", 0.001), quiet=True)
+        decimate(o, spec.get("surface_tris"))
+    for o in parts[1:]:
+        decimate(o, spec.get("glass_tris"))
 
     if spec.get("fill_boxes"):
         fill_holes(body_obj, spec["fill_boxes"], load_pixels(os.path.join(DOWNLOADS, spec["textures"]["base"][0])))
@@ -728,9 +1253,21 @@ def build(aircraft_id, preview_prefix=None):
         bpy.context.scene.collection.objects.link(lod1)
         body_obj.name = body_obj.data.name = "Body_LOD0"
         lod1.name = lod1.data.name = "Body_LOD1"
-        decimate(lod1, spec["lod1_tris"])
+        decimate(lod1, spec["lod1_tris"], hold=False)    # uzakta boya sınırı seçilmez: köşe kilidi gerekmez
         parts.append(lod1)
-    parts += surfaces
+    parts += surfaces + props
+    # Yuvarlanma/yunuslama ekseni: yüksek kuyruk yüzünden sınır kutusunun ortası gövdenin üstünde kalabilir.
+    if spec.get("origin"):
+        shift = -Vector(spec["origin"])
+        for o in parts:
+            if o in surfaces or o in props:
+                o.location += shift
+            else:
+                o.data.transform(Matrix.Translation(shift))
+        for o in bpy.context.scene.objects:
+            if o.type == 'EMPTY' and o.parent is None:
+                o.location += shift
+        bpy.context.view_layer.update()
     for o in parts:
         select_only([o])
         bpy.ops.object.shade_smooth_by_angle(angle=math.radians(40))

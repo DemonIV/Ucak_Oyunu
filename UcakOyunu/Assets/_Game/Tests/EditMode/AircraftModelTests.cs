@@ -14,7 +14,7 @@ namespace UcakOyunu.Tests
     /// <summary>Gerçek (üçüncü taraf) uçak modelleri: lisans kredisi, oyun ölçeği, görsel kurulum.</summary>
     public sealed class AircraftModelTests
     {
-        private static readonly string[] RealModelIds = { "atmaca", "yildirim" };
+        private static readonly string[] RealModelIds = { "serce", "dogan", "kartal", "yildirim", "hayalet", "anka" };
         private readonly List<Object> _created = new List<Object>();
 
         [TearDown]
@@ -30,6 +30,9 @@ namespace UcakOyunu.Tests
             data.modelPrefab == null || AssetDatabase.GetAssetPath(data.modelPrefab).Contains("/_Placeholder/");
 
         private static IEnumerable<AircraftData> RealModelAircraft() => Config.aircraft.Where(a => !IsPlaceholder(a));
+
+        /// <summary>Alev ve pervane diski: gövde malzemesi kullanmayan saydam efektler.</summary>
+        private static bool IsEffect(Component c) => c.GetComponent<AfterburnerFlame>() != null || c.name.StartsWith("PropDisc_");
 
         [Test]
         public void RealModels_AreAssigned()
@@ -47,10 +50,24 @@ namespace UcakOyunu.Tests
             foreach (var data in RealModelAircraft())
             {
                 Assert.IsFalse(string.IsNullOrWhiteSpace(data.modelCredit), $"{data.id}: model kredisi boş");
-                StringAssert.Contains("CC BY 4.0", data.modelCredit, $"{data.id}: lisans adı yok");
+                Assert.That(data.modelCredit, Does.Contain("CC BY 4.0").Or.Contain("CC0 1.0"), $"{data.id}: lisans adı yok");
                 StringAssert.Contains("sketchfab.com/3d-models/", data.modelCredit, $"{data.id}: kaynak linki yok");
                 StringAssert.Contains("Değiştirildi", data.modelCredit, $"{data.id}: değişiklik notu yok (CC BY ister)");
             }
+        }
+
+        [Test]
+        public void Placeholders_CarryNoCredit_AndShipNoThirdPartyFiles()
+        {
+            foreach (var data in Config.aircraft.Where(IsPlaceholder))
+            {
+                Assert.IsNotNull(data.modelPrefab, $"{data.id}: yer tutucu bağlı değil");
+                Assert.IsTrue(string.IsNullOrWhiteSpace(data.modelCredit), $"{data.id}: yer tutucuda üçüncü taraf kredisi kalmış");
+            }
+            // Her model klasörü kullanılan ve lisans kaydı olan bir uçağa ait olmalı (çıkarılan model projede kalmasın).
+            var used = RealModelAircraft().Select(a => System.IO.Path.GetDirectoryName(AssetDatabase.GetAssetPath(a.modelPrefab)).Replace('\\', '/')).ToArray();
+            foreach (var folder in AssetDatabase.GetSubFolders("Assets/_Game/Art/Aircraft").Where(f => !f.EndsWith("/_Placeholder")))
+                CollectionAssert.Contains(used, folder, $"{folder}: hiçbir uçak kullanmıyor");
         }
 
         [Test]
@@ -62,7 +79,7 @@ namespace UcakOyunu.Tests
                 Bounds? total = null;
                 foreach (var mf in data.modelPrefab.GetComponentsInChildren<MeshFilter>())
                 {
-                    if (mf.GetComponent<AfterburnerFlame>() != null) continue;
+                    if (IsEffect(mf)) continue;
                     var m = root.worldToLocalMatrix * mf.transform.localToWorldMatrix;
                     var b = mf.sharedMesh.bounds;
                     foreach (var corner in Corners(b))
@@ -97,7 +114,7 @@ namespace UcakOyunu.Tests
 
                 foreach (var r in data.modelPrefab.GetComponentsInChildren<MeshRenderer>())
                 {
-                    if (r.GetComponent<AfterburnerFlame>() != null) continue;
+                    if (IsEffect(r)) continue;
                     Assert.IsNotNull(r.sharedMaterial, $"{data.id}/{r.name}: malzeme yok");
                     Assert.AreEqual(1, r.sharedMaterials.Length, $"{data.id}/{r.name}: tek malzeme beklenir");
                     if (!r.name.StartsWith("Glass"))
@@ -122,6 +139,9 @@ namespace UcakOyunu.Tests
             Assert.AreEqual(1f, AircraftVisuals.SurfaceCommand(ControlSurfaceType.ElevonLeft, up, 0f, mix), "çekişte iki elevon birlikte");
             Assert.AreEqual(1f, AircraftVisuals.SurfaceCommand(ControlSurfaceType.ElevonRight, Vector2.one, 0f, mix), "sınırda kırpılır");
             Assert.AreEqual(0.5f, AircraftVisuals.SurfaceCommand(ControlSurfaceType.ElevonLeft, Vector2.one, 0f, mix), 1e-5f);
+
+            Assert.AreEqual(-1f, AircraftVisuals.SurfaceCommand(ControlSurfaceType.Canard, up, 0f, mix), "çekiş: canard arka kenarı iner");
+            Assert.AreEqual(0f, AircraftVisuals.SurfaceCommand(ControlSurfaceType.Canard, right, 0f, mix), "canard yatışa karışmaz");
         }
 
         [Test]
@@ -176,9 +196,9 @@ namespace UcakOyunu.Tests
         }
 
         [Test]
-        public void RealModels_HaveAfterburnerFlames_AtTheTail()
+        public void RealJets_HaveAfterburnerFlames_AtTheTail()
         {
-            foreach (var data in RealModelAircraft())
+            foreach (var data in RealModelAircraft().Where(a => a.era != AircraftEra.Propeller))
             {
                 var flames = data.modelPrefab.GetComponentsInChildren<AfterburnerFlame>(true);
                 Assert.Greater(flames.Length, 0, $"{data.id}: afterburner alevi yok");
@@ -196,6 +216,68 @@ namespace UcakOyunu.Tests
                     Assert.IsNotNull(f.GetComponent<MeshFilter>().sharedMesh, "alev mesh'i yok");
                 }
             }
+        }
+
+        [Test]
+        public void RealPropellerPlanes_SpinAroundTheHub_AndSwapBladesForDiscs()
+        {
+            foreach (var data in RealModelAircraft())
+            {
+                var go = (GameObject)Object.Instantiate(data.modelPrefab);
+                _created.Add(go);
+                var root = go.transform;
+                var visuals = go.GetComponent<AircraftVisuals>();
+                var so = new SerializedObject(visuals);
+                var props = References<Transform>(so, "propellers");
+                var blades = References<Renderer>(so, "propellerBlades");
+                var discs = References<Renderer>(so, "propellerDiscs");
+                if (data.era != AircraftEra.Propeller)
+                {
+                    Assert.IsEmpty(props, $"{data.id}: jette pervane olmaz");
+                    continue;
+                }
+
+                Assert.AreEqual(data.id == "kartal" ? 4 : 1, props.Length, $"{data.id}: pervane sayısı");
+                Assert.AreEqual(props.Length, blades.Length, $"{data.id}: pala çizicileri");
+                Assert.AreEqual(props.Length, discs.Length, $"{data.id}: dönme diskleri");
+                Assert.IsEmpty(go.GetComponentsInChildren<AfterburnerFlame>(true), $"{data.id}: pervanelide alev olmaz");
+                Assert.AreEqual(Vector3.forward, so.FindProperty("propellerLocalAxis").vector3Value);
+
+                for (int i = 0; i < props.Length; i++)
+                {
+                    Assert.Less(Vector3.Angle(props[i].forward, root.forward), 0.1f, $"{data.id}/{props[i].name}: dönme ekseni uçuş yönü değil");
+                    Assert.IsTrue(blades[i].transform.IsChildOf(props[i]), $"{data.id}: pala pervane kökünde değil");
+                    // Göbek palaların tam ortasında: yoksa pervane yalpalar.
+                    Vector3 center = props[i].InverseTransformPoint(blades[i].bounds.center);
+                    float radius = BladeRadius(props[i], blades[i]);
+                    Assert.Less(new Vector2(center.x, center.y).magnitude, radius * 0.15f, $"{data.id}/{props[i].name}: göbek kaçık");
+                    Assert.Greater(radius, 0.5f, $"{data.id}/{props[i].name}: pala çok küçük");
+                    Assert.That(discs[i].transform.lossyScale.x, Is.InRange(radius * 0.98f, radius * 1.02f), $"{data.id}: disk yarıçapı palaya uymuyor");
+                }
+
+                Quaternion rest = props[0].localRotation;
+                visuals.SpinPropellers(0.02f, 180f);
+                Assert.Greater(Quaternion.Angle(rest, props[0].localRotation), 5f, $"{data.id}: pervane dönmüyor");
+                Assert.IsTrue(blades.All(b => b.enabled) && discs.All(d => !d.enabled), $"{data.id}: düşük devirde palalar görünmeli");
+                visuals.SpinPropellers(0.02f, 2400f);
+                Assert.IsTrue(blades.All(b => !b.enabled) && discs.All(d => d.enabled), $"{data.id}: uçuş devrinde disk görünmeli");
+                visuals.SpinPropellers(0.02f, 180f);
+                Assert.IsTrue(blades.All(b => b.enabled) && discs.All(d => !d.enabled), $"{data.id}: yavaşlayınca palalar dönmeli");
+            }
+        }
+
+        private static float BladeRadius(Transform hub, Renderer blades)
+        {
+            using var data = Mesh.AcquireReadOnlyMeshData(blades.GetComponent<MeshFilter>().sharedMesh);
+            using var verts = new Unity.Collections.NativeArray<Vector3>(data[0].vertexCount, Unity.Collections.Allocator.Temp);
+            data[0].GetVertices(verts);
+            return verts.Max(v => ((Vector2)hub.InverseTransformPoint(blades.transform.TransformPoint(v))).magnitude);
+        }
+
+        private static T[] References<T>(SerializedObject so, string property) where T : Object
+        {
+            var p = so.FindProperty(property);
+            return Enumerable.Range(0, p.arraySize).Select(i => (T)p.GetArrayElementAtIndex(i).objectReferenceValue).ToArray();
         }
 
         [Test]
@@ -228,7 +310,7 @@ namespace UcakOyunu.Tests
             foreach (var data in RealModelAircraft())
             {
                 var renderers = data.modelPrefab.GetComponentsInChildren<MeshRenderer>()
-                    .Where(r => r.GetComponent<AfterburnerFlame>() == null).ToArray();
+                    .Where(r => !IsEffect(r)).ToArray();
                 var group = data.modelPrefab.GetComponentInChildren<LODGroup>();
                 if (group == null)
                 {
