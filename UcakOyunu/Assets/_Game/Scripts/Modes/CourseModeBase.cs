@@ -140,6 +140,8 @@ namespace UcakOyunu.Modes
                 playerInput, Course.spawnPosition, Course.SpawnRotation, gameObject.layer);
             Aircraft.AutoLevelAssist = GameSettings.AutoLevel;
             Aircraft.Crashed += OnCrashed;
+            Aircraft.AerobaticStarted += OnAerobatic;
+            Aircraft.AerobaticRefused += OnAerobaticRefused;
             _previousPosition = Aircraft.transform.position;
 
             if (cameraEffects != null) cameraEffects.SetTarget(Aircraft);
@@ -214,6 +216,15 @@ namespace UcakOyunu.Modes
         }
 
         /// <summary>from→to hareketi halkanın düzlemini önden arkaya geçti mi; geçtiyse merkeze uzaklığı verir.</summary>
+        private void OnAerobaticRefused(Aerobatic kind)
+        {
+            if (hud != null) hud.ShowMessage("ÇOK ALÇAK!", new Color(1f, 0.4f, 0.3f), 0.9f);
+        }
+
+        private void OnAerobatic(Aerobatic kind)
+        {
+            if (hud != null) hud.ShowMessage(FlightManeuvers.DisplayName(kind), new Color(0.55f, 0.85f, 1f), 0.9f);
+        }
         protected static bool CrossedPlane(RingGate gate, Vector3 from, Vector3 to, out float radialDistance)
         {
             radialDistance = 0f;

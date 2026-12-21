@@ -10,7 +10,7 @@ namespace UcakOyunu.Flight
     /// Ateş = &lt;Gamepad&gt;/buttonWest, Füze = &lt;Gamepad&gt;/buttonNorth.
     /// </summary>
     [DisallowMultipleComponent]
-    public sealed class PlayerFlightInput : MonoBehaviour, IFlightInput
+    public sealed class PlayerFlightInput : MonoBehaviour, IFlightInput, IManeuverInput
     {
         [Header("Tilt")]
         [Tooltip("Bu kadar eğim (g cinsinden) tam girişe karşılık gelir")]
@@ -30,6 +30,8 @@ namespace UcakOyunu.Flight
         private InputAction _brake;
         private InputAction _fire;
         private InputAction _missile;
+        private InputAction _maneuver;
+        private bool _maneuverQueued;
 
         private ControlScheme _scheme;
         private bool _invertPitch;
@@ -77,6 +79,11 @@ namespace UcakOyunu.Flight
             _missile = new InputAction("Missile", InputActionType.Button);
             _missile.AddBinding("<Keyboard>/r");
             _missile.AddBinding("<Gamepad>/buttonNorth");
+
+            // AKROBASİ: basıldığı anki joystick yönü hareketi seçer (ekran düğmesi <Gamepad>/leftShoulder).
+            _maneuver = new InputAction("Maneuver", InputActionType.Button);
+            _maneuver.AddBinding("<Keyboard>/x");
+            _maneuver.AddBinding("<Gamepad>/leftShoulder");
         }
 
         private void OnEnable()
@@ -87,6 +94,7 @@ namespace UcakOyunu.Flight
             _brake.Enable();
             _fire.Enable();
             _missile.Enable();
+            _maneuver.Enable();
             GameSettings.Changed += ApplySettings;
             ApplySettings();
         }
@@ -100,6 +108,8 @@ namespace UcakOyunu.Flight
             _brake.Disable();
             _fire.Disable();
             _missile.Disable();
+            _maneuver.Disable();
+            _maneuverQueued = false;
             if (Accelerometer.current != null && Accelerometer.current.enabled)
                 InputSystem.DisableDevice(Accelerometer.current);
         }
@@ -112,6 +122,15 @@ namespace UcakOyunu.Flight
             _brake?.Dispose();
             _fire?.Dispose();
             _missile?.Dispose();
+            _maneuver?.Dispose();
+        }
+
+        /// <summary>Akrobasi düğmesine basıldı mı (bir kez döner, sonra sıfırlanır).</summary>
+        public bool ConsumeManeuver()
+        {
+            bool queued = _maneuverQueued;
+            _maneuverQueued = false;
+            return queued;
         }
 
         private void ApplySettings()
@@ -151,6 +170,7 @@ namespace UcakOyunu.Flight
             Boost = _boost.IsPressed();
             Fire = _fire.IsPressed();
             MissilePressed = _missile.WasPressedThisFrame();
+            if (_maneuver.WasPressedThisFrame()) _maneuverQueued = true;
         }
 
         private Vector2 ReadStick()

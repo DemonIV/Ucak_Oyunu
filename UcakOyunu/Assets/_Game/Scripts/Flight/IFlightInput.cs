@@ -21,6 +21,12 @@ namespace UcakOyunu.Flight
         bool Fire { get; }
     }
 
+    /// <summary>Akrobasi düğmesi olan girdi (oyuncu). Basış bir kez tüketilir: FixedUpdate kaçırmasın.</summary>
+    public interface IManeuverInput
+    {
+        bool ConsumeManeuver();
+    }
+
     /// <summary>Girdi yokken kullanılan nötr kaynak.</summary>
     public sealed class NullFlightInput : IFlightInput
     {

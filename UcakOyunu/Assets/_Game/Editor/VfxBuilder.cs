@@ -256,7 +256,8 @@ namespace UcakOyunu.EditorTools
         /// Uçak prefabına motor efektlerini ekler. Jette egzoz = alev nesneleri (lüle ağzı); pervanelide her motorun
         /// arkasında egzoz boruları (burun motorunda iki yanda, kanat motorunda motor yuvasının altında).
         /// </summary>
-        public static EngineEffects AddEngineEffects(Transform root, IReadOnlyList<Transform> nozzles, IReadOnlyList<Transform> propellers)
+        public static EngineEffects AddEngineEffects(Transform root, IReadOnlyList<Transform> nozzles, IReadOnlyList<Transform> propellers,
+            IReadOnlyList<Transform> wingtips)
         {
             var fx = new GameObject("EngineFX").transform;
             fx.SetParent(root, false);
@@ -302,6 +303,10 @@ namespace UcakOyunu.EditorTools
             Fade(glow, (Color.white, 0f, 1f), (Color.white, 1f, 0f));
             Size(glow, 1f, Curve((0f, 0.7f), (0.25f, 1f), (1f, 0.3f)));
 
+            var vapor = Emitter(fx, "FX_Vapor", 400, Smoke, true);
+            Fade(vapor, (Color.white, 0f, 0.5f), (Color.white, 0.2f, 1f), (Color.white, 0.6f, 0.7f), (Color.white, 1f, 0f));
+            Size(vapor, 1.4f, Curve((0f, 0.6f), (1f, 1f)));
+
             var effects = fx.gameObject.AddComponent<EngineEffects>();
             var so = new SerializedObject(effects);
             var list = so.FindProperty("exhausts");
@@ -311,6 +316,10 @@ namespace UcakOyunu.EditorTools
             so.FindProperty("smoke").objectReferenceValue = smoke;
             so.FindProperty("fire").objectReferenceValue = fire;
             so.FindProperty("glow").objectReferenceValue = glow;
+            so.FindProperty("vapor").objectReferenceValue = vapor;
+            var tips = so.FindProperty("wingtips");
+            tips.arraySize = wingtips.Count;
+            for (int i = 0; i < wingtips.Count; i++) tips.GetArrayElementAtIndex(i).objectReferenceValue = wingtips[i];
             so.ApplyModifiedPropertiesWithoutUndo();
             return effects;
         }

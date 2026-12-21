@@ -75,9 +75,13 @@ Her uçağın bir **karakteri** var (Doğan çevik ama yavaş, Kartal tank) → 
 ### 3.2 Stat → fizik dönüşümü (arcade uçuş modeli, Rigidbody)
 `AircraftData` (ScriptableObject) statları tutar; `AircraftController` bunları fiziğe çevirir:
 - `maxSpeed = Lerp(50, 160, hız/100)` m/s *(uygulamada 60–260'tan düşürüldü: halka parkurunda mobilde kontrol edilebilir kalsın; ekranda m/s × 3.6 × 2.5 gösterilir → jetler ~1300 km/s)*
-- `acceleration = Lerp(8, 45, ivme/100)` m/s² (hız, hedef hıza `MoveTowards` ile yaklaşır; boost = geçici +%30, depo süresi 2.5–5 sn ivmeye bağlı)
+- `acceleration = Lerp(8, 45, ivme/100)` m/s² (hız hedefe bu ivmeyle yaklaşır, son bantta azalarak: bkz. Enerji; boost = geçici +%30, depo süresi 2.5–5 sn ivmeye bağlı)
 - `pitchRate = Lerp(45, 120, manevra/100)`°/s, `rollRate = Lerp(100, 270, manevra/100)`°/s
 - **Hızda manevra cezası**: çok hızlıyken dönüş oranı %20'ye kadar düşer → hız/manevra dengesi oyuncu tarafından hissedilir
+- **Kumanda ataleti** (Faz 11): dönüş hızları komuta `1 - e^(-k·dt)` ile yaklaşır, `k = Lerp(5, 12, manevra)` /sn (yatışta ×1.5). Joystick %80'in ötesine çekilince yunuslama +%25'e kadar
+- **Enerji** (Faz 11): seyir hedefi sert dönüşte `1 - 0.18 × yük` ile düşer (yük = yunuslama hızı / azami yunuslama hızı). İtki hedefe son %25'lik bantta orantılı yaklaşır ve tırmanışta `1 - 0.6 × sin(burun)` ile zayıflar; yerçekimi etkisi 12 m/s². Sonuç: tam güçte dik tırmanış uçağı azami hızın ~%60 (pervaneli) – %80'ine (jet) indirir; fren + dik tırmanış her uçakta tutunma kaybettirir
+- **Tutunma kaybı** (Faz 11): hız < azami × 0.27 → kumanda ×0.35, burun 55°/sn yere döner, uyarı yazısı; hız > eşik × 1.25 olunca biter. En düşük uçuş hızı azami × 0.22
+- **Akrobasi** (Faz 11): AKROBASİ düğmesi + joystick yönü → tonoz (yan), looping (geri), Split-S (ileri, altta yarım looping çapı + 40 m boşluk ister), Immelmann (orta). Sabit hızla adım adım döndürülür: yunuslama `max(75, pitchRate × 1.15)`°/sn, yatış `max(112, rollRate × 1.15)`°/sn; ağır uçakta Immelmann < 4.5 sn. Hareketler arası 0.4 sn bekleme
 - `maxHP = Lerp(100, 400, dayanıklılık/100)`, `fireRate/damage` ← ateş gücü
 - Tüm aralıklar tek bir `FlightTuning` ScriptableObject'te (tasarımcı ayarı, kod değişmeden denge)
 
@@ -294,6 +298,7 @@ docs/GDD.md, docs/economy.xlsx (denge simülasyonu)
 | **8. Cila + Yayın** | Ses, VFX, post-process, performans, kalan 5 uçak, TestFlight testi → **soft launch** → ekonomi ayarı → yayın | Mağazada oyun |
 | **9. Kokpit + Şehir** (kullanıcı isteği, 2026-12-21) | Kokpit görünümü: jette HUD camı (canlı merdiven, hız, irtifa, yön) + iki çok işlevli ekran + kanopi yayı, pervanelide canlı ibreli altılı panel; sağ üstte kamera düğmesi (tercih saklanır). Kodla üretilen kıyı şehri (≈6.500 bina, iki nehir, körfez, asma köprüler, seyir kulesi, parklar, tekneler) Arcade, Yarış ve Dogfight haritası; parkur hatlarının altında binalar alçak | ✅ — şehrin üstünde 175-215 çizim çağrısı (hedef 150; gerekirse cephe dokuları tek atlasa) |
 | **10. Efektler** (kullanıcı isteği, 2026-12-21) | Füze: kanatçıklı gövde, roket alevi, motor ışığı, uzun beyaz duman izi, atış bulutu; patlama: çakma, ateş topu, kara duman, dumanlı enkaz, şok halkası, ışık. Motor: afterburner tutuşması, pervaneli egzoz dumanı, hasara göre duman ve yangın, yanarak düşme ve enkaz dumanı. Tek parçacık shader'ı, kodla üretilen dokular | ✅ |
+| **11. Manevralar** (kullanıcı isteği, 2026-12-21) | Akıcı ve tepkili kontrol (atalet, sert çekiş), gerçekçi enerji (dönüşte ve tırmanışta hız kaybı, tutunma kaybı ve uyarısı), akrobasi düğmesi (tonoz, looping, Immelmann, Split-S), kanat yoğuşma buharı; pervaneli boost'ta kara duman yerine sarı-turuncu egzoz alevi (bkz. §3.2) | ✅ |
 
 Not: Faz 5 sonrası (2 mod + monetizasyon) kapalı testte ekonomi verisi toplamak, 4 modu bitirip sonra ayarlamaktan çok daha verimli.
 

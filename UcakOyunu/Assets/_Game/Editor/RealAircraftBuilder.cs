@@ -145,12 +145,13 @@ namespace UcakOyunu.EditorTools
             var surfaces = ControlSurfaces(root.transform, model.transform, spec.Folder);
             var flames = Flames(root.transform, model.transform, spec.Folder);
             var props = PropellerBuilder.Build(root.transform, model.transform, $"{dir}/PropDisc_{spec.Folder}.asset", spec.Blades, spec.BladeBands);
-            VfxBuilder.AddEngineEffects(root.transform, flames.Select(f => f.transform).ToList(), props.Roots);
             int tris0 = SetupLods(model);
 
             var trailMat = EditorAssetUtil.TrailMaterial();
             var trailL = PlaceholderPlaneBuilder.Trail(root.transform, "Trail_L", left, trailMat);
             var trailR = PlaceholderPlaneBuilder.Trail(root.transform, "Trail_R", right, trailMat);
+            VfxBuilder.AddEngineEffects(root.transform, flames.Select(f => f.transform).ToList(), props.Roots,
+                new[] { trailL.transform, trailR.transform });
 
             var visuals = root.AddComponent<AircraftVisuals>();
             var so = new SerializedObject(visuals);

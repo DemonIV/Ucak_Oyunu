@@ -74,6 +74,43 @@ namespace UcakOyunu.Data
         [Tooltip("Azami hızda manevra kabiliyetindeki düşüş (0.25 = %25 daha az)")]
         [Range(0f, 0.9f)] public float highSpeedManeuverPenalty = 0.25f;
 
+        [Header("Kontrol hissi")]
+        [Tooltip("Kumanda tepkisi (1/sn): stat 1 → x, 100 → y. Yüksek = uçak komuta daha çabuk oturur")]
+        public Vector2 controlResponseRange = new Vector2(5f, 12f);
+        [Tooltip("Joystick sonuna kadar çekilince ek yunuslama payı (keskin dönüş; hızı da daha çok yer)")]
+        [Range(0f, 0.6f)] public float hardPullBonus = 0.25f;
+
+        [Header("Enerji")]
+        [Tooltip("Tam çekişte seyir hızından kayıp oranı (sert dönüş hız yer; boost ve dalışla geri kazanılır)")]
+        [Range(0f, 0.6f)] public float turnSpeedLoss = 0.18f;
+        [Tooltip("Bu hızın (azami hıza oranı) altında tutunma kaybı: burun düşer, kumanda zayıflar")]
+        [Range(0.1f, 0.6f)] public float stallSpeedFraction = 0.27f;
+        [Tooltip("Uçağın düşebileceği en düşük hız (azami hıza oranı)")]
+        [Range(0.05f, 0.5f)] public float minFlightSpeedFraction = 0.22f;
+        [Tooltip("İtki hedef hıza bu bant içinde (azami hıza oranı) azalarak yaklaşır: motor yerçekimini her zaman yenemez")]
+        [Range(0.05f, 0.6f)] public float thrustTaperFraction = 0.25f;
+        [Tooltip("Dik tırmanışta itki kaybı (0..1): fren + dik tırmanış tutunma kaybına götürür")]
+        [Range(0f, 0.9f)] public float climbThrustLoss = 0.6f;
+
+        /// <summary>Sabit tırmanışta (sinüs = burun yüksekliği) motorun hedefin ne kadar altında dengelendiği (m/s).</summary>
+        public float ClimbSpeedDeficit(float maxSpeed, float acceleration, float climbSine)
+        {
+            float push = acceleration * (1f - climbThrustLoss * Mathf.Max(0f, climbSine));
+            return push > 1e-4f ? gravitySpeedEffect * climbSine * maxSpeed * thrustTaperFraction / push : float.PositiveInfinity;
+        }
+        [Tooltip("Tutunma kaybında burnun düşme hızı (derece/sn)")]
+        public float stallNoseDrop = 55f;
+        [Tooltip("Tutunma kaybında kumandanın etkisi (1 = tam)")]
+        [Range(0f, 1f)] public float stallControl = 0.35f;
+
+        [Header("Akrobasi")]
+        [Tooltip("Akrobasi dönüş hızı, uçağın kendi yunuslama/yatış hızının bu katı")]
+        public float aerobaticRateMultiplier = 1.15f;
+        [Tooltip("Looping/Immelmann için en düşük yunuslama hızı (derece/sn): ağır uçak da hareketi bitirebilsin")]
+        public float aerobaticMinPitchRate = 75f;
+        [Tooltip("İki akrobasi arası bekleme (sn)")]
+        public float aerobaticCooldown = 0.4f;
+
         [Header("Yerçekimi hissi")]
         [Tooltip("Dalışta hızlanma / tırmanışta yavaşlama (m/s^2)")]
         public float gravitySpeedEffect = 12f;

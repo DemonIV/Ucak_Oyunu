@@ -18,6 +18,7 @@ Arcade tarzı bir mobil uçak oyunu. Pervanelilerden jetlere 8 uçak var ve her 
 | 1 | Gerçek uçak modelleri: Serçe, Doğan, Kartal, Yıldırım, Hayalet ve Anka hazır; Şimşek ve Atmaca hâlâ yer tutucu | 🟡 6/8 |
 | 9 | Kokpit görünümü (jette HUD, pervanelide analog panel) ve kıyı şehri (Arcade, Yarış, Dogfight haritası) | ✅ |
 | 10 | Efektler: füze (roket alevi, duman izi, patlama), motor (afterburner tutuşması, pervaneli egzoz, hasar dumanı ve yangın, yanarak düşme) | ✅ |
+| 11 | Manevralar: kumanda ataleti, sert çekiş, dönüşte ve tırmanışta enerji kaybı, tutunma kaybı, akrobasi düğmesi (tonoz, looping, Immelmann, Split-S); kanat buharı, pervaneli boost'ta egzoz alevi | ✅ |
 | 5, 8 | LevelPlay + IAP, cila + App Store yayını | ⏳ |
 
 **Platform:** yalnızca iOS (App Store). Unity, Windows'ta yalnızca Xcode projesi üretir; imzalama ve yükleme için Mac ya da Unity Build Automation ile Apple Developer Program üyeliği gerekir.
@@ -56,8 +57,9 @@ mobil-oyun/
    - İlk açılışta doğrudan **eğitim uçuşu** başlar (4 halka). Bitince Hangar açılır.
    - Hangar'da **UÇ** → bölüm seç. Uçakları ◄ ► ile gez, statları **YÜKSELT** ile geliştir.
 3. Kontroller:
-   - Editörde: **WASD/ok tuşları** yön, **Q/E** dümen, **Shift** boost, **Space** fren, **F** ateş, **R** füze, **C** kokpit ↔ dış görünüm, **Esc** duraklat. Hangar'da **←/→** uçak değiştirir.
-   - Telefonda: soldaki sanal joystick, sağdaki BOOST ve FREN düğmeleri (Dogfight'ta ayrıca ATEŞ ve FÜZE; makineli varsayılan olarak kendiliğinden ateş eder, Ayarlar'dan kapatılır). Sağ üstte duraklatmanın altındaki **kamera** düğmesi kokpit ↔ dış görünüm (tercih hatırlanır). Ayarlar'dan tilt seçilirse telefonu eğerek uçarsın.
+   - Editörde: **WASD/ok tuşları** yön, **Q/E** dümen, **Shift** boost, **Space** fren, **X** akrobasi, **F** ateş, **R** füze, **C** kokpit ↔ dış görünüm, **Esc** duraklat. Hangar'da **←/→** uçak değiştirir.
+   - Telefonda: soldaki sanal joystick, sağdaki BOOST, FREN ve **AKROBASİ** düğmeleri (Dogfight'ta ayrıca ATEŞ ve FÜZE; makineli varsayılan olarak kendiliğinden ateş eder, Ayarlar'dan kapatılır). Sağ üstte duraklatmanın altındaki **kamera** düğmesi kokpit ↔ dış görünüm (tercih hatırlanır). Ayarlar'dan tilt seçilirse telefonu eğerek uçarsın.
+   - Akrobasi, düğmeye basıldığı anki joystick yönüne göre seçilir: sağ/sol **tonoz**, geri çekili **looping**, ileri itili **Split-S** (ters dönüp dalarak geri döner; altta yer yoksa "ÇOK ALÇAK!" der), ortada **Immelmann** (yarım looping ile tırmanıp düz çıkar, yön ters döner).
 4. Sadece uçuş denemek için: `FlightTest.unity` (**1-8** uçak seçimi, **R** yeniden başlat, **T** joystick ↔ tilt).
 5. Her şeyi baştan kurmak için: **Tools > UcakOyunu > Tüm Kurulumu Çalıştır**. Sadece sahneler için: **Tools > UcakOyunu > 6. Tüm Sahneleri Kur**.
 
@@ -74,7 +76,7 @@ mobil-oyun/
 - Yarışı hemen denemek için: seviye 3 gerekir. `Race.unity` sahnesini açıp Play'e basarsan seviyeden bağımsız olarak ilk yarış başlar.
 - Dogfight görevleri (dalgalar, düşman uçakları, beceri, can/hasar çarpanları): `Assets/_Game/Editor/DogfightSetup.cs` içindeki `Specs`; aynı menü komutu `Assets/_Game/Data/Dogfights/` içine yazar. Denemek için `Dogfight.unity` sahnesini açıp Play'e bas (oyun içinde seviye 6 gerekir).
 - Serbest Uçuş görevleri (adımlar, ödül, süre): `Assets/_Game/Editor/FreeFlightSetup.cs` içindeki `Specs`; aynı menü komutu `Assets/_Game/Data/FreeFlights/` içine yazar. Adanın şekli, pistler ve yerler: `Assets/_Game/Scripts/World/IslandMap.cs` (değiştirince sahneleri yeniden kur). Denemek için `FreeFlight.unity` sahnesini açıp Play'e bas (oyun içinde seviye 10 gerekir).
-- Testler: **Window > General > Test Runner > EditMode** (106 test)
+- Testler: **Window > General > Test Runner > EditMode** (112 test)
 - Görüntü keskinliği (iOS): `Mobile_RPAsset` tam çözünürlük (render scale 1), 4x MSAA, 2048 gölge haritası; **Tools > UcakOyunu > 4. iOS Proje Ayarlarını Uygula** bunları yeniden yazar. Uçak dokuları kaynak çözünürlükte (en çok 4096), 8x anizotropi, iOS'ta ASTC (4096: 6x6, 2048: 4x4).
 
 ## Şehir ve kokpit
@@ -84,8 +86,15 @@ mobil-oyun/
 ## Efektler
 - Bütün efektler tek parçacık shader'ı (`Art/VFX/Particle.shader`: önceden çarpılmış alfa; duman örter, ateş ve parlama ışık ekler) ve kodla üretilen dokularla (duman/ateş 2x2 kare, parlama, halka) çalışır. Parçacıklar elle ve yol boyunca eşit aralıkla bırakılır (`VfxEmit`): kare hızından bağımsız, çizim çağrısı az.
 - **Füze:** kanatçıklı 3,5 m gövde, roket alevi (afterburner alevinin ince hali), kameraya dönük motor ışığı, 5-7 sn havada kalan ve genişleyen beyaz duman izi, atışta duman bulutu. Patlama: ışık çakması, ateş topu, gecikmeli kara duman, dumanlı enkaz parçaları, şok halkası, kısa nokta ışığı (`CombatEffects`).
-- **Motor** (`EngineEffects`, her uçak prefabında): jette afterburner tutuşma parlaması; pervanelide egzoz dumanı (boost'ta koyulaşır); Dogfight'ta hasarla önce gri, sonra kara duman, kritik hasarda motorun arkasında alev dili; kazada yanarak düşme, yere çarpınca ateş topu ve enkaz dumanı. Sistemler uçuşta uçaktan ayrılır, uçak silinse de iz söner gibi kaybolur.
+- **Motor** (`EngineEffects`, her uçak prefabında): jette afterburner tutuşma parlaması; pervanelide ince açık egzoz dumanı, boost'ta egzoz borularından iki yana açılıp geriye akan sarı-turuncu alev dilleri; Dogfight'ta hasarla önce gri, sonra kara duman, kritik hasarda motorun arkasında alev dili; kazada yanarak düşme, yere çarpınca ateş topu ve enkaz dumanı. Sistemler uçuşta uçaktan ayrılır, uçak silinse de iz söner gibi kaybolur.
+- **Kanat buharı:** sert dönüşte (hız × dönüş hızı yüksekken) kanatların üstünde beyaz yoğuşma sisi; oyuncu, düşman ve akrobasi aynı kuralla. Uçların yeri prefabdaki `Trail_L` / `Trail_R` noktalarıdır.
 - Yeniden kurmak: **Tools > UcakOyunu > Efektler > Efekt Dokularını Yeniden Üret**, sonra **2.**, **3.** ve **6.** menü komutları.
+
+## Uçuş hissi (`FlightTuning.asset`, `AircraftController`, `FlightManeuvers`)
+- **Atalet:** dönüş hızları komuta anında değil, kısa bir gecikmeyle oturur. Manevra statı yüksek uçak daha çabuk tepki verir (`controlResponseRange`), yatış yunuslamadan hızlıdır. Joystick sonuna kadar çekilince dönüş %25'e kadar keskinleşir (`hardPullBonus`).
+- **Enerji:** sert dönüş hızı yer (`turnSpeedLoss`). İtki hedef hıza yaklaştıkça azalır (`thrustTaperFraction`) ve tırmanışta zayıflar (`climbThrustLoss`): dik tırmanış hız kaybettirir, dalış kazandırır. Jetler pervanelilerden iyi tırmanır.
+- **Tutunma kaybı:** hız azami hızın %27'sinin altına düşerse (fren + dik tırmanış) "TUTUNMA KAYBI! BURNU İNDİR" uyarısı çıkar. Kumanda zayıflar, burun kendiliğinden yere döner, hız toparlanınca biter.
+- **Akrobasi:** hareketler kumanda yerine sabit hızla döndürülen adımlardır (`FlightManeuvers.Phases`), bu sırada joystick devre dışıdır. Hızlarını `aerobaticRateMultiplier` / `aerobaticMinPitchRate`, iki hareket arasındaki beklemeyi `aerobaticCooldown` belirler.
 
 ## Yeni uçak modeli ekleme
 1. Sketchfab'de lisansı **CC BY** ya da **CC0** olan modeli seç (NC/ND olmaz: oyunda reklam ve satın alma var). **glTF** formatında indir. Zipin içindeki `license.txt` dosyası yazarı ve linki verir. **Lisans etiketi tek başına yetmez:** yükleyenin profiline bak. Başka oyunlardan sökülmüş modelleri paylaşan hesaplar var, onların verdiği CC BY geçersizdir.

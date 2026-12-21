@@ -14,6 +14,8 @@ namespace UcakOyunu.UI
         [SerializeField] private TMP_Text aircraftNameText;
         [SerializeField] private Image boostFill;
         [SerializeField] private GameObject crashedPanel;
+        [Tooltip("Tutunma kaybı uyarısı (hız çok düştüğünde)")]
+        [SerializeField] private GameObject stallWarning;
         [SerializeField] private Color boostReadyColor = new Color(0.2f, 0.85f, 1f);
         [SerializeField] private Color boostActiveColor = new Color(1f, 0.55f, 0.1f);
 
@@ -55,6 +57,9 @@ namespace UcakOyunu.UI
 
             if (crashedPanel != null && crashedPanel.activeSelf != target.IsCrashed)
                 crashedPanel.SetActive(target.IsCrashed);
+
+            bool stalled = target.IsStalled && !target.IsCrashed;
+            if (stallWarning != null && stallWarning.activeSelf != stalled) stallWarning.SetActive(stalled);
         }
     }
 }

@@ -202,7 +202,8 @@ namespace UcakOyunu.EditorTools
             flameProp.arraySize = flames.Length;
             for (int i = 0; i < flames.Length; i++) flameProp.GetArrayElementAtIndex(i).objectReferenceValue = flames[i];
 
-            VfxBuilder.AddEngineEffects(root.transform, System.Array.ConvertAll(flames, f => f.transform), propellers);
+            VfxBuilder.AddEngineEffects(root.transform, System.Array.ConvertAll(flames, f => f.transform), propellers,
+                new[] { trailL.transform, trailR.transform });
 
             var canopy = root.transform.Find("Canopy").GetComponent<Renderer>();
             var kind = propellers.Length > 0 ? CockpitBuilder.Kind.Prop : CockpitBuilder.Kind.Jet;

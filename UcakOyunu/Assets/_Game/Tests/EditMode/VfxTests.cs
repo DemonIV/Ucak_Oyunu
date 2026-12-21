@@ -25,6 +25,9 @@ namespace UcakOyunu.Tests
                 Assert.IsNotNull(fx.Fire, $"{data.id}: ateş sistemi yok");
                 Assert.IsNotNull(fx.Glow, $"{data.id}: parlama sistemi yok");
                 Assert.IsNotEmpty(fx.Exhausts, $"{data.id}: egzoz noktası yok");
+                Assert.IsNotNull(fx.Vapor, $"{data.id}: kanat buharı yok");
+                Assert.AreEqual(2, fx.Wingtips.Length, $"{data.id}: iki kanat ucu olmalı");
+                Assert.Greater(Vector3.Distance(fx.Wingtips[0].position, fx.Wingtips[1].position), 5f, $"{data.id}: kanat açıklığı");
 
                 var flames = prefab.GetComponentsInChildren<AfterburnerFlame>(true);
                 Assert.AreEqual(flames.Length > 0, fx.IsJet, $"{data.id}: jet/pervane türü yanlış");

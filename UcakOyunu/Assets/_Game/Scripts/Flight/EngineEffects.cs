@@ -22,9 +22,18 @@ namespace UcakOyunu.Flight
         [SerializeField] private ParticleSystem fire;
         [Tooltip("Parlama (ışık ekler): tutuşma ve çarpma anı")]
         [SerializeField] private ParticleSystem glow;
+        [Tooltip("Kanat uçları: yoğuşma buharı kökten uca bu çizgide oluşur")]
+        [SerializeField] private Transform[] wingtips = System.Array.Empty<Transform>();
+        [Tooltip("Sert çekişte kanat üstü yoğuşma buharı")]
+        [SerializeField] private ParticleSystem vapor;
 
         private const float WreckSeconds = 14f;
         private const float TeleportDistance = 150f;
+        // Buhar: hız (m/s) x dönüş hızı (rad/s) bu aralıkta belirir ve tam yoğunluğa ulaşır.
+        private const float VaporStart = 70f;
+        private const float VaporFull = 165f;
+        private const float VaporRate = 600f;
+        private const float VaporSample = 0.05f; // dönüş hızı bu pencerede ölçülür (kare başı açı çok küçük, hassasiyet kaybolur)
 
         private IAircraftVisualState _state;
         private Rigidbody _body;
@@ -38,6 +47,11 @@ namespace UcakOyunu.Flight
         private bool _landed;
         private float _wreckUntil;
         private float _wreckTimer;
+        private Vector3 _sampleForward;
+        private Vector3 _samplePosition;
+        private float _sampleTime;
+        private float _vaporTarget;
+        private float _vaporCarry;
 
         /// <summary>0 sağlam … 1 yok olmak üzere (Dogfight canından).</summary>
         public float Damage { get; private set; }
@@ -48,6 +62,10 @@ namespace UcakOyunu.Flight
         public ParticleSystem Smoke => smoke;
         public ParticleSystem Fire => fire;
         public ParticleSystem Glow => glow;
+        public ParticleSystem Vapor => vapor;
+        public Transform[] Wingtips => wingtips;
+        /// <summary>0..1 kanat buharı yoğunluğu (yükten).</summary>
+        public float VaporLevel { get; private set; }
 
         public void SetDamage(float damage01) => Damage = Mathf.Clamp01(damage01);
 
@@ -63,6 +81,9 @@ namespace UcakOyunu.Flight
             Detach(smoke);
             Detach(fire);
             Detach(glow);
+            Detach(vapor);
+            _sampleForward = transform.forward;
+            _samplePosition = transform.position;
             _started = true;
         }
 
@@ -79,6 +100,7 @@ namespace UcakOyunu.Flight
             Release(smoke, 8f);
             Release(fire, 2f);
             Release(glow, 1f);
+            Release(vapor, 1f);
         }
 
         /// <summary>Uçak gitti: ayrılmış sistem son parçacıkları sönünce silinir.</summary>
@@ -119,6 +141,46 @@ namespace UcakOyunu.Flight
             }
 
             if (_landed && Time.time < _wreckUntil) Wreck(dt);
+            UpdateVapor(dt, crashed);
+        }
+
+        /// <summary>
+        /// Yoğuşma buharı: sert dönüşte kanadın üstünde beyaz bulut. Yük = hız x dönüş hızı (oyuncu, yapay zekâ ve
+        /// akrobasi aynı kuralla). Parçacıklar uçakla gider, birkaç metre geride söner.
+        /// </summary>
+        private void UpdateVapor(float dt, bool crashed)
+        {
+            Vector3 forward = transform.forward, position = transform.position;
+            _sampleTime += dt;
+            if (_sampleTime >= VaporSample)
+            {
+                Vector3 moved = position - _samplePosition;
+                float turn = Vector3.Angle(_sampleForward, forward) * Mathf.Deg2Rad / _sampleTime;
+                bool teleported = moved.sqrMagnitude > TeleportDistance * TeleportDistance;
+                _vaporTarget = crashed || teleported ? 0f : Mathf.InverseLerp(VaporStart, VaporFull, moved.magnitude / _sampleTime * turn);
+                _sampleForward = forward;
+                _samplePosition = position;
+                _sampleTime = 0f;
+            }
+            VaporLevel = Mathf.MoveTowards(VaporLevel, crashed ? 0f : _vaporTarget, dt * 6f);
+            Vector3 velocity = _body != null ? _body.linearVelocity : Vector3.zero;
+            if (VaporLevel <= 0.01f || vapor == null || wingtips.Length < 2 || wingtips[0] == null || wingtips[1] == null) return;
+
+            _vaporCarry += VaporLevel * VaporRate * dt;
+            int count = Mathf.Min(24, (int)_vaporCarry);
+            _vaporCarry -= count;
+            Vector3 up = transform.up;
+            float span = Vector3.Distance(wingtips[0].position, wingtips[1].position);
+            for (int n = 0; n < count; n++)
+            {
+                Vector3 tip = wingtips[n % 2].position;
+                Vector3 offset = tip - position;
+                Vector3 root = position + forward * Vector3.Dot(offset, forward) + up * Vector3.Dot(offset, up);
+                // Kanadın üstüne yapışık ince sis: hız neredeyse uçağınki, ömür kısa (kopup baloncuk dizisi olmasın).
+                Vector3 p = Vector3.Lerp(root, tip, Random.Range(0.18f, 0.95f)) + up * (span * 0.025f) + forward * Random.Range(-0.07f, 0.05f) * span;
+                VfxEmit.Burst(vapor, p, 1, velocity * 0.985f, 0.3f, span * Random.Range(0.12f, 0.18f) * Mathf.Lerp(0.8f, 1.15f, VaporLevel),
+                    Random.Range(0.1f, 0.16f), new Color(1f, 1f, 1f, Mathf.Lerp(0.35f, 0.85f, VaporLevel)));
+            }
         }
 
         private void Trail(int i, Vector3 from, Vector3 to, Vector3 velocity, bool crashed, bool boosting, float throttle)
@@ -136,14 +198,23 @@ namespace UcakOyunu.Flight
                 VfxEmit.Along(smoke, from, to, Mathf.Lerp(2.2f, 0.9f, k), ref _smokeCarry[i], Vector3.up * 1.2f, 0.8f,
                     Mathf.Lerp(1.7f, 2.9f, k), Mathf.Lerp(2f, 3.2f, k), color);
             }
+            else if (!jet && !crashed && boosting)
+            {
+                // Tam güç: egzoz borularından sarı-turuncu alev dilleri (uçakla gider, kısa) ve çok hafif açık duman.
+                // Egzoz borusundan yana-aşağı fışkırıp geriye akan ince alev dili (iki yana açılır, burunda top olmaz).
+                Vector3 side = transform.right * (Vector3.Dot(to - transform.position, transform.right) >= 0f ? 1f : -1f);
+                var flame = new Color(1f, Random.Range(0.62f, 0.85f), 0.32f, 0.9f);
+                VfxEmit.Along(fire, from, to, 0.2f, ref _fireCarry[i], velocity * 0.8f + side * 2.5f - transform.up * 0.8f, 0.4f, 0.75f,
+                    Random.Range(0.1f, 0.17f), flame);
+                VfxEmit.Along(smoke, from, to, 2.4f, ref _smokeCarry[i], Vector3.up * 0.4f, 0.4f, 0.8f, 0.9f, new Color(0.78f, 0.78f, 0.78f, 0.14f));
+            }
             else if (!jet && !crashed)
             {
-                // Pervaneli egzoz: normalde zor seçilen ince duman, tam güçte koyu iz.
-                float power = boosting ? 1f : Mathf.Lerp(0.2f, 0.5f, throttle);
-                float shade = Mathf.Lerp(0.8f, 0.24f, power);
-                var color = new Color(shade, shade, shade, Mathf.Lerp(0.12f, 0.62f, power));
-                VfxEmit.Along(smoke, from, to, Mathf.Lerp(2.8f, 0.9f, power), ref _smokeCarry[i], Vector3.up * 0.4f, 0.4f,
-                    Mathf.Lerp(0.7f, 1.5f, power), Mathf.Lerp(0.7f, 1.5f, power), color);
+                // Pervaneli egzoz: zor seçilen ince açık duman.
+                float power = Mathf.Lerp(0.2f, 0.5f, throttle);
+                float shade = Mathf.Lerp(0.85f, 0.7f, power);
+                var color = new Color(shade, shade, shade, Mathf.Lerp(0.1f, 0.2f, power));
+                VfxEmit.Along(smoke, from, to, 2.8f, ref _smokeCarry[i], Vector3.up * 0.4f, 0.4f, 0.75f, 0.8f, color);
             }
 
             if (burning || damage > 0.82f)

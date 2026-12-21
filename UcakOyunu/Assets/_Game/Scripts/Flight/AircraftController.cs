@@ -32,6 +32,13 @@ namespace UcakOyunu.Flight
         private bool _boosting;
         private bool _initialized;
 
+        // Kumanda ataleti: anlık dönüş hızları (derece/sn; x yunuslama + burun aşağı, y sapma, z yatış + sola).
+        private Vector3 _rates;
+        private AerobaticPhase[] _phases = System.Array.Empty<AerobaticPhase>();
+        private int _phase;
+        private float _phaseLeft;
+        private float _aerobaticReadyAt;
+
         // Pistte: kalkışta azami hızın bu oranında burun kaldırılabilir; oyuncu çekmezse biraz sonra kendiliğinden kalkar.
         private const float LiftoffSpeedFraction = 0.45f;
         private const float AutoLiftSpeedFraction = 0.65f;
@@ -44,6 +51,17 @@ namespace UcakOyunu.Flight
 
         public event Action<Collision> Crashed;
         public event Action<bool> BoostStateChanged;
+        /// <summary>Akrobasi başladı (HUD adını gösterir).</summary>
+        public event Action<Aerobatic> AerobaticStarted;
+        /// <summary>Akrobasi yapılamadı (Split-S için aşağıda yer yok).</summary>
+        public event Action<Aerobatic> AerobaticRefused;
+
+        /// <summary>Süren akrobasi (yoksa None): bu sırada joystick devre dışı.</summary>
+        public Aerobatic CurrentAerobatic { get; private set; }
+        /// <summary>Tutunma kaybı: hız çok düştü, burun düşüyor, kumanda zayıf.</summary>
+        public bool IsStalled { get; private set; }
+        /// <summary>Anlık dönüş hızları (derece/sn): x yunuslama (+ aşağı), y sapma, z yatış (+ sola).</summary>
+        public Vector3 AngularRates => _rates;
 
         public AircraftData Data => data;
         public FlightTuning Tuning => tuning;
@@ -114,6 +132,9 @@ namespace UcakOyunu.Flight
             _body.useGravity = false;
             _body.linearVelocity = transform.forward * _speed;
             _body.angularVelocity = Vector3.zero;
+            _rates = Vector3.zero;
+            CurrentAerobatic = Aerobatic.None;
+            IsStalled = false;
             _initialized = true;
         }
 
@@ -130,8 +151,11 @@ namespace UcakOyunu.Flight
                 return;
             }
             UpdateBoost(dt);
+            if (_input is IManeuverInput maneuvers && maneuvers.ConsumeManeuver())
+                TryStartAerobatic(FlightManeuvers.Choose(_input.Steer, out int side), side);
             UpdateSpeed(dt);
-            UpdateRotation(dt);
+            if (CurrentAerobatic != Aerobatic.None) UpdateAerobatic(dt);
+            else UpdateRotation(dt);
 
             _body.linearVelocity = transform.forward * _speed;
             _body.angularVelocity = Vector3.zero;
@@ -169,18 +193,79 @@ namespace UcakOyunu.Flight
             float throttle = Mathf.Clamp01(_input.Throttle);
             float cruise = _params.maxSpeed * Mathf.Lerp(tuning.minThrottleSpeedFraction, 1f, throttle);
             float target = _boosting ? _params.maxSpeed * tuning.boostSpeedMultiplier : cruise;
+            // Sert çekiş hız yer: dönüşte enerji kaybı (boost ve dalışla geri kazanılır).
+            float load = _params.pitchRate > 0f ? Mathf.Abs(_rates.x) / _params.pitchRate : 0f;
+            target *= FlightManeuvers.TurnSpeedFactor(load, tuning.turnSpeedLoss);
 
-            float rate = target > _speed
-                ? _params.acceleration * (_boosting ? tuning.boostAccelerationMultiplier : 1f)
-                : _params.deceleration;
+            float rate = _params.deceleration;
+            if (target > _speed)
+            {
+                // İtki hedefe yaklaştıkça azalır ve tırmanışta zayıflar: dik tırmanış hız yer, fren + dik tırmanış tutunma kaybettirir.
+                float band = Mathf.Max(1f, _params.maxSpeed * tuning.thrustTaperFraction);
+                float climb = 1f - tuning.climbThrustLoss * Mathf.Max(0f, transform.forward.y);
+                rate = _params.acceleration * (_boosting ? tuning.boostAccelerationMultiplier : 1f) *
+                       Mathf.Clamp01((target - _speed) / band) * climb;
+            }
             _speed = Mathf.MoveTowards(_speed, target, rate * dt);
 
             // Dalışta hızlan, tırmanışta yavaşla.
             _speed -= transform.forward.y * tuning.gravitySpeedEffect * dt;
 
-            float minSpeed = _params.maxSpeed * tuning.minThrottleSpeedFraction * 0.8f;
+            float minSpeed = _params.maxSpeed * tuning.minFlightSpeedFraction;
             float maxSpeed = _params.maxSpeed * tuning.boostSpeedMultiplier * 1.1f;
             _speed = Mathf.Clamp(_speed, minSpeed, maxSpeed);
+
+            // Tutunma kaybı: dik tırmanışta hızı bitirmiş, ivmesi zayıf uçak. Toparlanınca biter (eşikte titreşmesin).
+            if (CurrentAerobatic != Aerobatic.None) return;
+            float stall = _params.maxSpeed * tuning.stallSpeedFraction;
+            if (!IsStalled && _speed < stall) IsStalled = true;
+            else if (IsStalled && _speed > stall * 1.25f) IsStalled = false;
+        }
+
+        /// <summary>Akrobasi başlatır (pistte, düşerken, başka akrobasi sürerken ya da bekleme bitmeden başlamaz).</summary>
+        public bool TryStartAerobatic(Aerobatic kind, int side)
+        {
+            if (kind == Aerobatic.None || CurrentAerobatic != Aerobatic.None || !_initialized || IsCrashed || IsGrounded ||
+                Time.time < _aerobaticReadyAt) return false;
+            if (kind == Aerobatic.SplitS && !HasRoomToDive())
+            {
+                AerobaticRefused?.Invoke(kind);
+                return false;
+            }
+            _phases = FlightManeuvers.Phases(kind, side, _params.pitchRate, _params.rollRate, tuning);
+            if (_phases.Length == 0) return false;
+            _phase = 0;
+            _phaseLeft = _phases[0].angle;
+            CurrentAerobatic = kind;
+            IsStalled = false;
+            AerobaticStarted?.Invoke(kind);
+            return true;
+        }
+
+        /// <summary>Split-S yarım looping çapı kadar alçalır: altında zemin/bina varsa yapılmaz.</summary>
+        private bool HasRoomToDive()
+        {
+            float rate = Mathf.Max(tuning.aerobaticMinPitchRate, _params.pitchRate * tuning.aerobaticRateMultiplier) * Mathf.Deg2Rad;
+            float diameter = 2f * _speed / Mathf.Max(0.1f, rate);
+            return !Physics.Raycast(transform.position, Vector3.down, diameter + 40f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
+        }
+
+        private void UpdateAerobatic(float dt)
+        {
+            var p = _phases[_phase];
+            float step = Mathf.Min(p.rate * dt, _phaseLeft);
+            _phaseLeft -= step;
+            _rates = p.axis * p.rate;
+            _body.MoveRotation(_body.rotation * Quaternion.AngleAxis(step, p.axis));
+            if (_phaseLeft > 1e-3f) return;
+            if (++_phase < _phases.Length)
+            {
+                _phaseLeft = _phases[_phase].angle;
+                return;
+            }
+            CurrentAerobatic = Aerobatic.None;
+            _rates = Vector3.zero; // hareket temiz bitsin, savrulmasın
+            _aerobaticReadyAt = Time.time + tuning.aerobaticCooldown;
         }
 
         private void UpdateRotation(float dt)
@@ -188,9 +273,12 @@ namespace UcakOyunu.Flight
             Vector2 steer = Vector2.ClampMagnitude(_input.Steer, 1f);
             float yawInput = Mathf.Clamp(_input.Yaw, -1f, 1f);
             float maneuver = tuning.ManeuverFactor(Speed01);
+            // Joystick sonuna kadar çekilince daha keskin döner (hızı da daha çok yer).
+            float pull = Mathf.Abs(steer.y);
+            float hardPull = pull > 0.8f ? 1f + tuning.hardPullBonus * (pull - 0.8f) / 0.2f : 1f;
 
             // Yerel eksenlerde: +X burnu aşağı, +Z sola yatırır, +Y sağa çevirir.
-            float pitch = -steer.y * _params.pitchRate * maneuver;
+            float pitch = -steer.y * _params.pitchRate * maneuver * hardPull;
             float roll = -steer.x * _params.rollRate * maneuver;
             float yaw = yawInput * _params.yawRate * maneuver;
 
@@ -205,7 +293,20 @@ namespace UcakOyunu.Flight
                         (1f - Mathf.Abs(steer.x) * 10f);
             }
 
-            Quaternion local = Quaternion.Euler(pitch * dt, yaw * dt, roll * dt);
+            if (IsStalled)
+            {
+                pitch *= tuning.stallControl;
+                roll *= tuning.stallControl;
+                yaw *= tuning.stallControl;
+            }
+
+            // Kumanda ataleti: çevik uçak komuta daha çabuk oturur; yatış yunuslamadan hızlı.
+            float response = Mathf.Lerp(tuning.controlResponseRange.x, tuning.controlResponseRange.y, _stats.Normalized(StatType.Maneuver));
+            float k = 1f - Mathf.Exp(-response * dt);
+            float kRoll = 1f - Mathf.Exp(-response * 1.5f * dt);
+            _rates = new Vector3(Mathf.Lerp(_rates.x, pitch, k), Mathf.Lerp(_rates.y, yaw, k), Mathf.Lerp(_rates.z, roll, kRoll));
+
+            Quaternion local = Quaternion.Euler(_rates.x * dt, _rates.y * dt, _rates.z * dt);
             Quaternion rotation = _body.rotation * local;
 
             // Yatışla koordineli dönüş (dünya Y ekseni etrafında): sağa yatınca sağa döner.
@@ -214,6 +315,14 @@ namespace UcakOyunu.Flight
                 float rightY = (rotation * Vector3.right).y; // sağ kanat aşağıdaysa negatif
                 float bankYaw = -rightY * _params.bankTurnRate * maneuver * dt;
                 rotation = Quaternion.AngleAxis(bankYaw, Vector3.up) * rotation;
+            }
+
+            if (IsStalled)
+            {
+                // Kanat tutunmuyor: burun yere doğru düşer, dalışla hız toplanır.
+                Vector3 nose = rotation * Vector3.forward;
+                Vector3 axis = Vector3.Cross(nose, Vector3.down);
+                if (axis.sqrMagnitude > 1e-4f) rotation = Quaternion.AngleAxis(tuning.stallNoseDrop * dt, axis.normalized) * rotation;
             }
 
             _body.MoveRotation(rotation);

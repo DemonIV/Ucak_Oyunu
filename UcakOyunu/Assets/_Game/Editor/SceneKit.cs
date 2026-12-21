@@ -224,6 +224,13 @@ namespace UcakOyunu.EditorTools
             var hud = canvas.gameObject.AddComponent<FlightHud>();
             UiKit.Set(hud, ("speedText", speed), ("altitudeText", altitude), ("aircraftNameText", name), ("boostFill", fill));
 
+            var stall = UiKit.Text(canvas, "StallWarning", "TUTUNMA KAYBI!  BURNU İNDİR", 52, UiKit.Center, new Vector2(0f, 330f),
+                new Vector2(1200f, 80f), TextAlignmentOptions.Center, UiKit.Center);
+            stall.color = new Color(1f, 0.55f, 0.15f);
+            stall.fontStyle = FontStyles.Bold;
+            stall.gameObject.SetActive(false);
+            UiKit.Set(hud, "stallWarning", stall.gameObject);
+
             if (withCrashText)
             {
                 var crashed = UiKit.Text(canvas, "CrashedText", "DÜŞTÜN!", 120, UiKit.Center, new Vector2(0f, 200f), new Vector2(1000f, 160f), TextAlignmentOptions.Center);
@@ -263,7 +270,13 @@ namespace UcakOyunu.EditorTools
             UiKit.Image(view.transform, "Icon", Color.white, UiKit.Center, Vector2.zero, new Vector2(72f, 72f), EditorAssetUtil.CameraSprite(), UiKit.Center)
                 .raycastTarget = false;
 
-            return new[] { stickBase.gameObject, boost.gameObject, brake.gameObject, view.gameObject };
+            // AKROBASİ: basıldığı anki joystick yönü (sağ/sol tonoz, geri looping, ileri Split-S, orta Immelmann).
+            var aerobatic = UiKit.Image(canvas, "AerobaticButton", new Color(0.3f, 0.6f, 0.95f, 0.8f), UiKit.BottomRight,
+                new Vector2(-200f, 610f), new Vector2(150f, 150f), UiKit.Knob, UiKit.Center);
+            aerobatic.gameObject.AddComponent<OnScreenButton>().controlPath = "<Gamepad>/leftShoulder";
+            UiKit.Label(aerobatic.transform, "AKROBASİ", 24);
+
+            return new[] { stickBase.gameObject, boost.gameObject, brake.gameObject, view.gameObject, aerobatic.gameObject };
         }
     }
 }
