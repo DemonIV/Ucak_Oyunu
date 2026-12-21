@@ -17,6 +17,7 @@ Arcade tarzı bir mobil uçak oyunu. Pervanelilerden jetlere 8 uçak var ve her 
 | 7 | Serbest Uçuş: ada haritası, 6 görev, kalkış ve iniş | ✅ |
 | 1 | Gerçek uçak modelleri: Serçe, Doğan, Kartal, Yıldırım, Hayalet ve Anka hazır; Şimşek ve Atmaca hâlâ yer tutucu | 🟡 6/8 |
 | 9 | Kokpit görünümü (jette HUD, pervanelide analog panel) ve kıyı şehri (Arcade, Yarış, Dogfight haritası) | ✅ |
+| 10 | Efektler: füze (roket alevi, duman izi, patlama), motor (afterburner tutuşması, pervaneli egzoz, hasar dumanı ve yangın, yanarak düşme) | ✅ |
 | 5, 8 | LevelPlay + IAP, cila + App Store yayını | ⏳ |
 
 **Platform:** yalnızca iOS (App Store). Unity, Windows'ta yalnızca Xcode projesi üretir; imzalama ve yükleme için Mac ya da Unity Build Automation ile Apple Developer Program üyeliği gerekir.
@@ -73,12 +74,18 @@ mobil-oyun/
 - Yarışı hemen denemek için: seviye 3 gerekir. `Race.unity` sahnesini açıp Play'e basarsan seviyeden bağımsız olarak ilk yarış başlar.
 - Dogfight görevleri (dalgalar, düşman uçakları, beceri, can/hasar çarpanları): `Assets/_Game/Editor/DogfightSetup.cs` içindeki `Specs`; aynı menü komutu `Assets/_Game/Data/Dogfights/` içine yazar. Denemek için `Dogfight.unity` sahnesini açıp Play'e bas (oyun içinde seviye 6 gerekir).
 - Serbest Uçuş görevleri (adımlar, ödül, süre): `Assets/_Game/Editor/FreeFlightSetup.cs` içindeki `Specs`; aynı menü komutu `Assets/_Game/Data/FreeFlights/` içine yazar. Adanın şekli, pistler ve yerler: `Assets/_Game/Scripts/World/IslandMap.cs` (değiştirince sahneleri yeniden kur). Denemek için `FreeFlight.unity` sahnesini açıp Play'e bas (oyun içinde seviye 10 gerekir).
-- Testler: **Window > General > Test Runner > EditMode** (100 test)
+- Testler: **Window > General > Test Runner > EditMode** (106 test)
 - Görüntü keskinliği (iOS): `Mobile_RPAsset` tam çözünürlük (render scale 1), 4x MSAA, 2048 gölge haritası; **Tools > UcakOyunu > 4. iOS Proje Ayarlarını Uygula** bunları yeniden yazar. Uçak dokuları kaynak çözünürlükte (en çok 4096), 8x anizotropi, iOS'ta ASTC (4096: 6x6, 2048: 4x4).
 
 ## Şehir ve kokpit
 - **Şehir:** Arcade, Yarış ve Dogfight haritası kıyı şehridir (≈6.500 bina, iki nehir, körfez, asma köprüler, seyir kulesi, parklar, tekneler). Binalar sahne açılırken `CityLayout` tohumundan üretilir: sahne dosyası ve uygulama boyutu küçük kalır, editörde de görünür ama sahneye kaydedilmez. Parkur hatlarının altına yüksek bina dikilmez (`CityHeightCap`). Haritayı değiştirmek: `Assets/_Game/Scripts/World/CityLayout.cs` (`IsWater`, `Towerness`), sonra **6. Tüm Sahneleri Kur**. Dokuları yeniden üretmek: **Tools > UcakOyunu > Şehir > Dokuları Yeniden Üret**.
 - **Kokpit:** her uçak prefabında kapalı duran bir kokpit vardır (pervanelide analog altılı panel, jette HUD camı + iki çok işlevli ekran + kanopi yayı). Göz noktası kanopi camından hesaplanır; `RealAircraftBuilder.Specs` içindeki `EyeOffset` ile düzeltilir, camı ayrı parça olmayan modelde `Eye` ile doğrudan verilir. Kokpit "Cockpit" katmanındadır ve ana kameranın üstüne ikinci (overlay) kamerayla çizilir: dış modelin burnu ya da kapakları panelin önüne geçemez. Kokpitleri yeniden üretmek: **Tools > UcakOyunu > Kokpit > Kokpitleri Yeniden Üret**, sonra **2.** ve **3.** menü komutları.
+
+## Efektler
+- Bütün efektler tek parçacık shader'ı (`Art/VFX/Particle.shader`: önceden çarpılmış alfa; duman örter, ateş ve parlama ışık ekler) ve kodla üretilen dokularla (duman/ateş 2x2 kare, parlama, halka) çalışır. Parçacıklar elle ve yol boyunca eşit aralıkla bırakılır (`VfxEmit`): kare hızından bağımsız, çizim çağrısı az.
+- **Füze:** kanatçıklı 3,5 m gövde, roket alevi (afterburner alevinin ince hali), kameraya dönük motor ışığı, 5-7 sn havada kalan ve genişleyen beyaz duman izi, atışta duman bulutu. Patlama: ışık çakması, ateş topu, gecikmeli kara duman, dumanlı enkaz parçaları, şok halkası, kısa nokta ışığı (`CombatEffects`).
+- **Motor** (`EngineEffects`, her uçak prefabında): jette afterburner tutuşma parlaması; pervanelide egzoz dumanı (boost'ta koyulaşır); Dogfight'ta hasarla önce gri, sonra kara duman, kritik hasarda motorun arkasında alev dili; kazada yanarak düşme, yere çarpınca ateş topu ve enkaz dumanı. Sistemler uçuşta uçaktan ayrılır, uçak silinse de iz söner gibi kaybolur.
+- Yeniden kurmak: **Tools > UcakOyunu > Efektler > Efekt Dokularını Yeniden Üret**, sonra **2.**, **3.** ve **6.** menü komutları.
 
 ## Yeni uçak modeli ekleme
 1. Sketchfab'de lisansı **CC BY** ya da **CC0** olan modeli seç (NC/ND olmaz: oyunda reklam ve satın alma var). **glTF** formatında indir. Zipin içindeki `license.txt` dosyası yazarı ve linki verir. **Lisans etiketi tek başına yetmez:** yükleyenin profiline bak. Başka oyunlardan sökülmüş modelleri paylaşan hesaplar var, onların verdiği CC BY geçersizdir.

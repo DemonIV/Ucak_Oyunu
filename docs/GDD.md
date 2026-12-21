@@ -293,6 +293,7 @@ docs/GDD.md, docs/economy.xlsx (denge simülasyonu)
 | **7. Serbest Uçuş** | Arazi (optimize), görev sistemi (veriye dayalı), iniş/kalkış | 4. mod |
 | **8. Cila + Yayın** | Ses, VFX, post-process, performans, kalan 5 uçak, TestFlight testi → **soft launch** → ekonomi ayarı → yayın | Mağazada oyun |
 | **9. Kokpit + Şehir** (kullanıcı isteği, 2026-12-21) | Kokpit görünümü: jette HUD camı (canlı merdiven, hız, irtifa, yön) + iki çok işlevli ekran + kanopi yayı, pervanelide canlı ibreli altılı panel; sağ üstte kamera düğmesi (tercih saklanır). Kodla üretilen kıyı şehri (≈6.500 bina, iki nehir, körfez, asma köprüler, seyir kulesi, parklar, tekneler) Arcade, Yarış ve Dogfight haritası; parkur hatlarının altında binalar alçak | ✅ — şehrin üstünde 175-215 çizim çağrısı (hedef 150; gerekirse cephe dokuları tek atlasa) |
+| **10. Efektler** (kullanıcı isteği, 2026-12-21) | Füze: kanatçıklı gövde, roket alevi, motor ışığı, uzun beyaz duman izi, atış bulutu; patlama: çakma, ateş topu, kara duman, dumanlı enkaz, şok halkası, ışık. Motor: afterburner tutuşması, pervaneli egzoz dumanı, hasara göre duman ve yangın, yanarak düşme ve enkaz dumanı. Tek parçacık shader'ı, kodla üretilen dokular | ✅ |
 
 Not: Faz 5 sonrası (2 mod + monetizasyon) kapalı testte ekonomi verisi toplamak, 4 modu bitirip sonra ayarlamaktan çok daha verimli.
 

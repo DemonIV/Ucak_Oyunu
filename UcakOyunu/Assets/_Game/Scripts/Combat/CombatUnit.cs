@@ -11,11 +11,8 @@ namespace UcakOyunu.Combat
     [DisallowMultipleComponent]
     public sealed class CombatUnit : MonoBehaviour
     {
-        private const float SmokeHealth = 0.4f;
-        private const float SmokeInterval = 0.06f;
-
         private CombatEffects _effects;
-        private float _smokeTimer;
+        private EngineEffects _engine;
         private float _invulnerableUntil;
 
         public CombatTeam Team { get; private set; }
@@ -42,6 +39,9 @@ namespace UcakOyunu.Combat
             unit.Health = new Health(maxHealth);
             unit.Health.Died += unit.OnHealthGone;
             aircraft.Crashed += unit.OnCrashed;
+            unit._engine = aircraft.GetComponentInChildren<EngineEffects>(true);
+            // Patlamayı bu sınıf gösterir; motor efekti yalnız yangın ve dumanı üstlenir.
+            if (unit._engine != null) unit._engine.SuppressCrashBurst = true;
             return unit;
         }
 
@@ -71,13 +71,10 @@ namespace UcakOyunu.Combat
             Died?.Invoke(this);
         }
 
+        /// <summary>Hasarlı motor duman, ağır hasarda alev çıkarır (reklamla devamda can dolunca söner).</summary>
         private void Update()
         {
-            if (_effects == null || Health.Fraction > SmokeHealth) return;
-            _smokeTimer -= Time.deltaTime;
-            if (_smokeTimer > 0f) return;
-            _smokeTimer = SmokeInterval;
-            _effects.Smoke(transform.position - transform.forward * 3f);
+            if (_engine != null) _engine.SetDamage(1f - Health.Fraction);
         }
     }
 }

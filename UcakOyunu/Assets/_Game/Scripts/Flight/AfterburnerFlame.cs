@@ -31,6 +31,8 @@ namespace UcakOyunu.Flight
         private float _length;
         private float _intensity;
         private float _boost;
+        private float _kick;
+        private bool _wasBoosting;
 
         /// <summary>0: sönük, 1: tam afterburner. Test ve ses için.</summary>
         public float BoostLevel => _boost;
@@ -58,18 +60,25 @@ namespace UcakOyunu.Flight
             float targetLength = alive ? Mathf.Lerp(idleLength, fullThrottleLength, throttle) : 0f;
             float targetIntensity = alive ? Mathf.Lerp(idleIntensity, fullThrottleIntensity, throttle) : 0f;
 
+            // Tutuşma: afterburner yandığı an alev kısa bir süre parlayıp uzar, sonra oturur.
+            bool boostingNow = targetBoost > 0.5f;
+            if (boostingNow && !_wasBoosting) _kick = 1f;
+            _wasBoosting = boostingNow;
+            _kick *= Mathf.Exp(-7f * Mathf.Max(0f, dt));
+
             float k = 1f - Mathf.Exp(-response * Mathf.Max(0f, dt));
             _boost = Mathf.Lerp(_boost, targetBoost, k);
             _length = Mathf.Lerp(_length, Mathf.Lerp(targetLength, boostLength, _boost), k);
             _intensity = Mathf.Lerp(_intensity, Mathf.Lerp(targetIntensity, boostIntensity, _boost), k);
+            float kick = 1f + _kick;
 
             bool visible = _intensity > 0.02f && _length > 0.05f;
             if (_renderer.enabled != visible) _renderer.enabled = visible;
             if (!visible) return;
 
             float jitter = 1f + flicker * _boost * (Mathf.PerlinNoise(Time.time * 18f, _radius * 7f) - 0.5f) * 2f;
-            transform.localScale = new Vector3(_radius, _radius, _radius * _length * jitter);
-            _block.SetFloat(IntensityId, _intensity);
+            transform.localScale = new Vector3(_radius * (1f + 0.15f * _kick), _radius * (1f + 0.15f * _kick), _radius * _length * jitter * (1f + 0.35f * _kick));
+            _block.SetFloat(IntensityId, _intensity * kick);
             _block.SetFloat(DiamondsId, _boost);
             _renderer.SetPropertyBlock(_block);
         }

@@ -76,8 +76,8 @@ namespace UcakOyunu.EditorTools
         {
             var go = new GameObject("CombatField");
             var field = go.AddComponent<CombatField>();
-            var effects = CreateEffects(go.transform);
-            var template = CreateMissileTemplate(go.transform);
+            var effects = VfxBuilder.CreateCombatEffects(go.transform);
+            var template = VfxBuilder.CreateMissile(go.transform);
             UiKit.Set(field,
                 ("effects", effects),
                 ("tracerMesh", Resources.GetBuiltinResource<Mesh>("Cube.fbx")),
@@ -85,120 +85,6 @@ namespace UcakOyunu.EditorTools
                 ("enemyTracer", EditorAssetUtil.LitMaterial("M_TracerEnemy", new Color(1f, 0.3f, 0.2f), 0.2f, 0f, new Color(1f, 0.2f, 0.1f) * 4f)),
                 ("missileTemplate", template));
             return field;
-        }
-
-        private static Missile CreateMissileTemplate(Transform parent)
-        {
-            var go = new GameObject("MissileTemplate");
-            go.transform.SetParent(parent, false);
-            var body = EditorAssetUtil.LitMaterial("M_Missile", new Color(0.9f, 0.9f, 0.92f), 0.5f, 0.2f);
-            EditorAssetUtil.VisualPrimitive(PrimitiveType.Cylinder, "Body", go.transform, Vector3.zero,
-                new Vector3(0.4f, 1.3f, 0.4f), body, new Vector3(90f, 0f, 0f));
-            EditorAssetUtil.VisualPrimitive(PrimitiveType.Sphere, "Nose", go.transform, new Vector3(0f, 0f, 1.3f),
-                new Vector3(0.4f, 0.4f, 0.9f), EditorAssetUtil.LitMaterial("M_TracerEnemy", new Color(1f, 0.3f, 0.2f), 0.2f, 0f, new Color(1f, 0.2f, 0.1f) * 4f));
-
-            var trailGo = new GameObject("Trail");
-            trailGo.transform.SetParent(go.transform, false);
-            trailGo.transform.localPosition = new Vector3(0f, 0f, -1.4f);
-            var trail = trailGo.AddComponent<TrailRenderer>();
-            trail.sharedMaterial = EditorAssetUtil.TrailMaterial();
-            trail.time = 0.9f;
-            trail.minVertexDistance = 2f;
-            trail.widthCurve = new AnimationCurve(new Keyframe(0f, 0.7f), new Keyframe(1f, 1.8f));
-            trail.colorGradient = Gradient((new Color(1f, 0.8f, 0.5f), 0f, 0.9f), (new Color(0.9f, 0.9f, 0.9f), 0.15f, 0.6f), (new Color(0.8f, 0.8f, 0.8f), 1f, 0f));
-            trail.shadowCastingMode = ShadowCastingMode.Off;
-
-            var missile = go.AddComponent<Missile>();
-            go.SetActive(false);
-            return missile;
-        }
-
-        private static CombatEffects CreateEffects(Transform parent)
-        {
-            var root = new GameObject("Effects").transform;
-            root.SetParent(parent, false);
-
-            var explosion = Particles(root, "Explosion", 500, (0.5f, 1.3f), (4f, 26f), (2.5f, 7f), 1.5f);
-            SetColor(explosion, (new Color(1f, 0.95f, 0.7f), 0f, 1f), (new Color(1f, 0.55f, 0.15f), 0.25f, 0.9f), (new Color(0.2f, 0.18f, 0.17f), 0.6f, 0.6f), (new Color(0.1f, 0.1f, 0.1f), 1f, 0f));
-            SetSize(explosion, 0.5f, 1.4f);
-            var drag = explosion.limitVelocityOverLifetime;
-            drag.enabled = true;
-            drag.limit = 3f;
-            drag.dampen = 0.08f;
-
-            var sparks = Particles(root, "Sparks", 300, (0.15f, 0.4f), (10f, 32f), (0.25f, 0.6f), 0.5f);
-            SetColor(sparks, (new Color(1f, 1f, 0.8f), 0f, 1f), (new Color(1f, 0.6f, 0.15f), 1f, 0f));
-            var stretch = sparks.GetComponent<ParticleSystemRenderer>();
-            stretch.renderMode = ParticleSystemRenderMode.Stretch;
-            stretch.lengthScale = 1.5f;
-            stretch.velocityScale = 0.06f;
-
-            var smoke = Particles(root, "Smoke", 400, (1f, 1.8f), (0f, 1.5f), (1.4f, 2.6f), 0.4f);
-            SetColor(smoke, (new Color(0.25f, 0.24f, 0.24f), 0f, 0.6f), (new Color(0.3f, 0.3f, 0.3f), 1f, 0f));
-            SetSize(smoke, 0.7f, 2.2f);
-
-            var effects = root.gameObject.AddComponent<CombatEffects>();
-            UiKit.Set(effects, ("explosion", explosion), ("sparks", sparks), ("smoke", smoke));
-            return effects;
-        }
-
-        /// <summary>Kendiliğinden yaymayan, dünya uzayında çalışan parçacık sistemi (CombatEffects Emit ile kullanır).</summary>
-        private static ParticleSystem Particles(Transform parent, string name, int max, (float min, float max) life,
-            (float min, float max) speed, (float min, float max) size, float radius)
-        {
-            var go = new GameObject(name);
-            go.transform.SetParent(parent, false);
-            var system = go.AddComponent<ParticleSystem>();
-
-            var main = system.main;
-            main.loop = true;
-            main.playOnAwake = true;
-            main.simulationSpace = ParticleSystemSimulationSpace.World;
-            main.maxParticles = max;
-            main.startLifetime = new ParticleSystem.MinMaxCurve(life.min, life.max);
-            main.startSpeed = new ParticleSystem.MinMaxCurve(speed.min, speed.max);
-            main.startSize = new ParticleSystem.MinMaxCurve(size.min, size.max);
-            main.startRotation = new ParticleSystem.MinMaxCurve(0f, Mathf.PI * 2f);
-
-            var emission = system.emission;
-            emission.enabled = false;
-            var shape = system.shape;
-            shape.shapeType = ParticleSystemShapeType.Sphere;
-            shape.radius = radius;
-
-            var renderer = go.GetComponent<ParticleSystemRenderer>();
-            renderer.sharedMaterial = EditorAssetUtil.ParticleMaterial();
-            renderer.shadowCastingMode = ShadowCastingMode.Off;
-            renderer.receiveShadows = false;
-            return system;
-        }
-
-        private static void SetColor(ParticleSystem system, params (Color color, float time, float alpha)[] keys)
-        {
-            var module = system.colorOverLifetime;
-            module.enabled = true;
-            module.color = Gradient(keys);
-        }
-
-        private static void SetSize(ParticleSystem system, float from, float to)
-        {
-            var module = system.sizeOverLifetime;
-            module.enabled = true;
-            module.size = new ParticleSystem.MinMaxCurve(1f, AnimationCurve.EaseInOut(0f, from, 1f, to));
-        }
-
-        private static Gradient Gradient(params (Color color, float time, float alpha)[] keys)
-        {
-            var colors = new GradientColorKey[keys.Length];
-            var alphas = new GradientAlphaKey[keys.Length];
-            for (int i = 0; i < keys.Length; i++)
-            {
-                colors[i] = new GradientColorKey(keys[i].color, keys[i].time);
-                alphas[i] = new GradientAlphaKey(keys[i].alpha, keys[i].time);
-            }
-            var gradient = new Gradient();
-            gradient.SetKeys(colors, alphas);
-            return gradient;
         }
 
         // ---------------- HUD ----------------

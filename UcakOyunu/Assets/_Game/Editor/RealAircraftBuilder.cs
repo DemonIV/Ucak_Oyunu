@@ -145,6 +145,7 @@ namespace UcakOyunu.EditorTools
             var surfaces = ControlSurfaces(root.transform, model.transform, spec.Folder);
             var flames = Flames(root.transform, model.transform, spec.Folder);
             var props = PropellerBuilder.Build(root.transform, model.transform, $"{dir}/PropDisc_{spec.Folder}.asset", spec.Blades, spec.BladeBands);
+            VfxBuilder.AddEngineEffects(root.transform, flames.Select(f => f.transform).ToList(), props.Roots);
             int tris0 = SetupLods(model);
 
             var trailMat = EditorAssetUtil.TrailMaterial();
