@@ -17,6 +17,7 @@ MonoBehaviour:
   description: "Adalar\u0131n d\xF6rt k\xF6\u015Fesini foto\u011Frafla."
   order: 2
   isTutorial: 0
+  map: {fileID: 11400000, guid: 748a7d8dd7654c141a95e08120d86983, type: 2}
   spawnPosition: {x: -489.99997, y: 21.1, z: -700}
   spawnForward: {x: 0.99999994, y: 0, z: 0.000000059604645}
   gates: []

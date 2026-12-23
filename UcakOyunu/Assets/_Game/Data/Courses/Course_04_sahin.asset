@@ -17,6 +17,7 @@ MonoBehaviour:
   description: "Keskin d\xF6n\xFC\u015Fler, k\xFC\xE7\xFCk halkalar."
   order: 4
   isTutorial: 0
+  map: {fileID: 11400000, guid: 17f22c3a8e591eb4782f22ed8b7db295, type: 2}
   spawnPosition: {x: 2000, y: 170, z: 600}
   spawnForward: {x: -1, y: 0, z: -0.00000004371139}
   gates:

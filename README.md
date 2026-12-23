@@ -15,10 +15,11 @@ Arcade tarzı bir mobil uçak oyunu. Pervanelilerden jetlere 8 uçak var ve her 
 | 4 | Hava yarışı: 3 yarış, 3-5 rakip, canlı sıralama | ✅ |
 | 6 | Dogfight: 3 görev, düşman pilotları, makineli, kilitlenen füze | ✅ |
 | 7 | Serbest Uçuş: ada haritası, 6 görev, kalkış ve iniş | ✅ |
-| 1 | Gerçek uçak modelleri: Serçe, Doğan, Kartal, Yıldırım, Hayalet ve Anka hazır; Şimşek ve Atmaca hâlâ yer tutucu | 🟡 6/8 |
+| 1 | Gerçek uçak modelleri: 8 uçağın hepsi gerçek model (Serçe, Doğan, Kartal, Şimşek, Atmaca, Yıldırım, Hayalet, Anka) | ✅ 8/8 |
 | 9 | Kokpit görünümü (jette HUD, pervanelide analog panel) ve kıyı şehri (Arcade, Yarış, Dogfight haritası) | ✅ |
 | 10 | Efektler: füze (roket alevi, duman izi, patlama), motor (afterburner tutuşması, pervaneli egzoz, hasar dumanı ve yangın, yanarak düşme) | ✅ |
 | 11 | Manevralar: kumanda ataleti, sert çekiş, dönüşte ve tırmanışta enerji kaybı, tutunma kaybı, akrobasi düğmesi (tonoz, looping, Immelmann, Split-S); kanat buharı, pervaneli boost'ta egzoz alevi | ✅ |
+| 12 | Haritalar: uçmadan önce harita seçimi, altında gündüz/gece; Blender'da üretilen **Buzul Fiyortu** (fiyort, buzul dili, donmuş göl, dar boğaz ve şelale, köy, fener, buzdağları; 3 parkur, 1 yarış, 1 dogfight). Gece: yıldızlı gök, ay ışığı, fiyortta kutup ışıkları, şehirde ışıklı pencereler | ✅ |
 | 5, 8 | LevelPlay + IAP, cila + App Store yayını | ⏳ |
 
 **Platform:** yalnızca iOS (App Store). Unity, Windows'ta yalnızca Xcode projesi üretir; imzalama ve yükleme için Mac ya da Unity Build Automation ile Apple Developer Program üyeliği gerekir.
@@ -29,10 +30,11 @@ mobil-oyun/
   docs/                 Tasarım dokümanları
   art-source/
     blender/            prepare_aircraft.py: Sketchfab modelini temizleyip Unity'ye FBX + doku olarak yazar
+                        build_fjord.py: Buzul Fiyortu haritasını kodla üretir (FBX + yükseklik + rotalar; .blend git'e girmez)
     _downloads/         İndirilen ham modeller (git'e girmez)
   UcakOyunu/            Unity projesi (Unity 6000.3.17f1 LTS, URP, iOS)
     Assets/_Game/
-      Data/             FlightTuning, EconomyConfig, 8 AircraftData, Courses/ (6 parkur), Races/ (3 yarış), Dogfights/ (3 görev), FreeFlights/ (6 görev)
+      Data/             FlightTuning, EconomyConfig, 8 AircraftData, Maps/ (3 harita + fiyort yüksekliği), Courses/ (9 parkur), Races/ (4 yarış), Dogfights/ (4 görev), FreeFlights/ (6 görev)
       Resources/        GameConfig (oyunun tüm verisine tek giriş noktası)
       Scripts/
         Core/           GameServices, ServicesHost, SceneFlow, BootLoader
@@ -40,14 +42,16 @@ mobil-oyun/
         Combat/         Can, silahlar, mermi/füze, kilitlenme, düşman pilotu
         Meta/           PlayerProfile, SaveService, ProgressionService, EconomyConfig
         Modes/          CourseModeBase → ArcadeMode / RaceMode / DogfightMode / FreeFlightMode ve bölüm verileri
-        World/          Ada haritası, pist ve iniş kuralları, orman; kıyı şehri (CityLayout + CityGenerator), deniz
+        World/          Haritalar (MapData, MapHeightField, MapEnvironment: harita yükleme, gündüz/gece), ada haritası, pist ve iniş kuralları, orman; kıyı şehri (CityLayout + CityGenerator), deniz
         Monetization/   IAdService + FakeAdService (editörde test reklamı)
         UI/             HUD'lar, Hangar, sonuç/kaza/duraklatma/ayar panelleri
       Editor/           Kurulum araçları (Tools > UcakOyunu menüsü)
       Art/Aircraft/     Uçak modelleri: _Placeholder/ (üretilen yer tutucular), Serce/, Dogan/, Kartal/, Yildirim/, Hayalet/, Anka/ (FBX + doku + prefab)
       Art/City/         Şehir dokuları ve malzemeleri (kodla üretilir: cepheler, çatılar, sokak, deniz)
       Art/Cockpit/      Kokpit prefabları (Jet, Prop), panel/gösterge dokuları (kodla üretilir)
-      Tests/EditMode/   Denge, ilerleme, kayıt, yarış, dogfight, serbest uçuş, şehir, kokpit ve model/lisans testleri
+      Art/Maps/         BuzulFiyortu/ (Blender FBX, yükseklik, rotalar, prefab, malzemeler), Sky/ (gece gökyüzü), Previews/ (menü kartı görselleri)
+      Art/Shaders/      Vertex Color Lit (Blender haritaları), Night Sky (yıldızlar + kutup ışıkları), Glow Additive (fener huzmesi)
+      Tests/EditMode/   Denge, ilerleme, kayıt, yarış, dogfight, serbest uçuş, şehir, harita, kokpit ve model/lisans testleri
       Scenes/           Boot → Hangar → Arcade / Race / Dogfight / FreeFlight (+ FlightTest)
 ```
 
@@ -55,7 +59,7 @@ mobil-oyun/
 1. Unity Hub ile `UcakOyunu/` klasörünü **6000.3.17f1** sürümüyle aç.
 2. `Assets/_Game/Scenes/Boot.unity` sahnesini aç ve **Play**'e bas.
    - İlk açılışta doğrudan **eğitim uçuşu** başlar (4 halka). Bitince Hangar açılır.
-   - Hangar'da **UÇ** → bölüm seç. Uçakları ◄ ► ile gez, statları **YÜKSELT** ile geliştir.
+   - Hangar'da **UÇ** → harita seç (altından **GÜNDÜZ** / **GECE**) → **BÖLÜMLER** → bölüm seç. Uçakları ◄ ► ile gez, statları **YÜKSELT** ile geliştir.
 3. Kontroller:
    - Editörde: **WASD/ok tuşları** yön, **Q/E** dümen, **Shift** boost, **Space** fren, **X** akrobasi, **F** ateş, **R** füze, **C** kokpit ↔ dış görünüm, **Esc** duraklat. Hangar'da **←/→** uçak değiştirir.
    - Telefonda: soldaki sanal joystick, sağdaki BOOST, FREN ve **AKROBASİ** düğmeleri (Dogfight'ta ayrıca ATEŞ ve FÜZE; makineli varsayılan olarak kendiliğinden ateş eder, Ayarlar'dan kapatılır). Sağ üstte duraklatmanın altındaki **kamera** düğmesi kokpit ↔ dış görünüm (tercih hatırlanır). Ayarlar'dan tilt seçilirse telefonu eğerek uçarsın.
@@ -83,6 +87,14 @@ mobil-oyun/
 - **Şehir:** Arcade, Yarış ve Dogfight haritası kıyı şehridir (≈6.500 bina, iki nehir, körfez, asma köprüler, seyir kulesi, parklar, tekneler). Binalar sahne açılırken `CityLayout` tohumundan üretilir: sahne dosyası ve uygulama boyutu küçük kalır, editörde de görünür ama sahneye kaydedilmez. Parkur hatlarının altına yüksek bina dikilmez (`CityHeightCap`). Haritayı değiştirmek: `Assets/_Game/Scripts/World/CityLayout.cs` (`IsWater`, `Towerness`), sonra **6. Tüm Sahneleri Kur**. Dokuları yeniden üretmek: **Tools > UcakOyunu > Şehir > Dokuları Yeniden Üret**.
 - **Kokpit:** her uçak prefabında kapalı duran bir kokpit vardır (pervanelide analog altılı panel, jette HUD camı + iki çok işlevli ekran + kanopi yayı). Göz noktası kanopi camından hesaplanır; `RealAircraftBuilder.Specs` içindeki `EyeOffset` ile düzeltilir, camı ayrı parça olmayan modelde `Eye` ile doğrudan verilir. Kokpit "Cockpit" katmanındadır ve ana kameranın üstüne ikinci (overlay) kamerayla çizilir: dış modelin burnu ya da kapakları panelin önüne geçemez. Kokpitleri yeniden üretmek: **Tools > UcakOyunu > Kokpit > Kokpitleri Yeniden Üret**, sonra **2.** ve **3.** menü komutları.
 
+## Haritalar ve gündüz/gece
+- **Akış:** Hangar'da UÇ → **Harita seç** (kartta önizleme, oynanabilen modlar, kilit) → kartın altındaki **GÜNDÜZ / GECE** → **BÖLÜMLER**. Bölüm listesi seçilen haritanınkidir; her harita kendi içinde sırayla açılır (`ProgressionService.IsCourseUnlocked`). Seçim `GameSettings.SelectedMapId` / `NightMode` ile hatırlanır.
+- **Haritalar** (`Data/Maps/Map_*.asset`, `MapData`): **Kıyı Şehri** (Arcade, Yarış, Dogfight; seviye 1), **Takımada** (Serbest Uçuş; seviye 1), **Buzul Fiyortu** (3 parkur, 1 yarış, 1 dogfight; seviye 3). Bölümün haritası `CourseData.map`; mod sahnesindeki `MapEnvironment` haritayı kurar: başka haritanın bölümü oynanınca yerleşik şehir/ada kapanır (binalar hiç üretilmez), haritanın prefabı yüklenir, ışık önayarı uygulanır.
+- **Gündüz/gece** (`LightingPreset`): güneş/ay, gökyüzü, üç renkli ortam ışığı, sis, yansıma. Gece: `Night Sky` gölgelendiricisi (yıldızlar, Samanyolu, ay; fiyortta gökyüzünün parçası olarak çizilen, dağların arkasında kalan hareketli kutup ışıkları), ay ışığı, gece yansıması; şehirde camların bir kısmı yanar (`MapData.nightMaterials`: cephe malzemeleri gece sürümleriyle değişir), fiyortta köy pencereleri ve fener yanar, fener huzmesi döner (`DayNightObject`).
+- **Buzul Fiyortu'nu yeniden üretmek:** `"C:\Program Files\Blender Foundation\Blender 5.1\blender.exe" -b --factory-startup --python art-source/blender/build_fjord.py -- [--preview <png öneki>]` (≈15 sn; Blender açıkken de olur). Çıktılar `Art/Maps/BuzulFiyortu/`: `BuzulFiyortu.fbx` (arazi parçaları LOD0/LOD1, ağaçlar, köy, pencereler, fener, buzdağları), `Fjord_Height.bytes` (641×641 yükseklik), `Fjord_Meta.json` (güneş yönü, rotalar) ve incelemek için `art-source/blender/fjord/BuzulFiyortu.blend` (Blender'da kuzey +Y). Sonra Unity'de **Tools > UcakOyunu > Haritalar > Buzul Fiyortu Prefabını Kur** ve **Haritaları ve Fiyort Bölümlerini Kur**.
+- **Nasıl görünüyor, neden hızlı:** vertex rengi = albedo, alfa = parlaklık; dağ gölgeleri ve ortam kapanması Blender'da araziye pişirilir (gerçek zamanlı gölge 50 m'de biter), yüzey ayrıntısı dünya uzayında üç düzlemli doku. Arazi 5×5 parça (2,4 km), oynanan sütunlar 18,75 m ızgara + LOD, kenarlar etekli; arazi gölge çizmez; çarpıştırıcılar derlemede pişer (Player Settings > Prebake Collision Meshes). Rotalar Blender'da yükseklik alanına göre kurulur; testler halkaların, düz hatların, yarış eğrisinin ve rakip şeritlerinin arazinin üstünde kaldığını doğrular (`MapTests`).
+- Menü kartı görselleri `Art/Maps/Previews/` (oyunun içinden çekildi: harita başına gündüz + gece).
+
 ## Efektler
 - Bütün efektler tek parçacık shader'ı (`Art/VFX/Particle.shader`: önceden çarpılmış alfa; duman örter, ateş ve parlama ışık ekler) ve kodla üretilen dokularla (duman/ateş 2x2 kare, parlama, halka) çalışır. Parçacıklar elle ve yol boyunca eşit aralıkla bırakılır (`VfxEmit`): kare hızından bağımsız, çizim çağrısı az.
 - **Füze:** kanatçıklı 3,5 m gövde, roket alevi (afterburner alevinin ince hali), kameraya dönük motor ışığı, 5-7 sn havada kalan ve genişleyen beyaz duman izi, atışta duman bulutu. Patlama: ışık çakması, ateş topu, gecikmeli kara duman, dumanlı enkaz parçaları, şok halkası, kısa nokta ışığı (`CombatEffects`).
@@ -101,12 +113,17 @@ mobil-oyun/
 2. Zipi `art-source/_downloads/<kısa-ad>/` içine aç.
 3. `art-source/blender/prepare_aircraft.py` dosyasındaki `SPECS` listesine bir satır ekle: kaynak dosya, burun yönü (`rotate_z`), boy, silinecek parçalar, poligon hedefi, dokudan silinecek gerçek nişan/numara kutuları. İsteğe bağlı alanlar:
    - `delete_boxes` / `fill_boxes`: açık iniş takımı kapaklarını ve bölmelerini siler, kalan deliği çevre kabuğun rengiyle kapatır.
-   - `surfaces`: kanatçık, elevon ve dümen kutuları. Parça gövdeden ayrılır, pivotu menteşeye taşınır, menteşe yönü `<ad>_Axis` boşluğuyla Unity'ye geçer. `hinge > 0` tamamen hareketli stabilizedir (pivot veter boyunun o oranında).
+   - `surfaces`: kanatçık, elevon ve dümen kutuları. Parça gövdeden ayrılır, pivotu menteşeye taşınır, menteşe yönü `<ad>_Axis` boşluğuyla Unity'ye geçer. `hinge > 0` tamamen hareketli stabilizedir (pivot veter boyunun o oranında). Yüzey gövdeyle tek kabuk modellenmişse `cut=True`: kutunun altı düzlemiyle kesilip içte kalan yüzler ayrılır (Atmaca). Unity testleri her gerçek modelde iki yanda yatış yüzeyi, yunuslama yüzeyi ve dümen ister.
    - `nozzles`: lüle kutusu ya da `(x, çıkış_y, z, yarıçap)`. `Nozzle_<n>` boşluğu olur, Unity'de yerine afterburner alevi konur.
    - `props`: pervanenin pala ve göbek kutuları. `Prop_<n>_Hub` / `Prop_<n>_Blades` olur; Unity'de göbek etrafında döner, uçuş devrinde palaların yerini yarı saydam dönme diski alır (pala sayısı ve renkleri `RealAircraftBuilder` içindeki `Blades` / `BladeBands`).
    - `atlas`: kaynağın parça parça dokularını tek base / normal / metal atlasında birleştirir. Düz izdüşümle boyanmış modellerde poligon azalınca UV yeniden hesaplanır, çizgiler kaymaz.
    - `lift`, `flatten`, `pitch`, `lift_black`: gövdeye gömülen ince parçaları kaldırır, sapma köşeleri düzeltir, kuyruk üstünde duran modeli yataylar, saf siyah boyayı antrasite açar.
    - `lod1_tris`: verilirse `Body_LOD0` / `Body_LOD1` üretilir ve Unity'de LODGroup kurulur.
+   - `keep_objects`: dosyada birden çok uçak ya da sürüm varsa yalnız bu objeler kalır. `roll`: uçuş pozunda yatırılmış kaynağı düzeltir (derece).
+   - Atlas hücresinde `color=(r, g, b)`: dokusuz (düz renkli) malzeme için tek renk hücre; UV'ler hücre ortasına toplanır. Hücreleri dokunun boş (siyah, UV kullanmayan) köşesine koy: atlas 2 üssü kalsın, Unity NPOT dokuyu yeniden boyutlar.
+   - `pixel_art=True`: piksel boyalı dokuyu en yakın komşuyla büyütür (bilinear büyütme bulanıklaştırır). Unity testi renk dokusunun iOS boyutunun en az 2048 olmasını ister.
+   - `livery` + `livery_size`: modeli yeniden boyar. Çakışmasız yeni UV açılır (Smart UV), her doku pikselinin 3B konumu ve normali hesaplanır, `LIVERIES` içindeki boya fonksiyonu rengi ve metal/pürüzsüzlüğü verir; kaynak dokunun panel çizgileri ayrıntı olarak kalır (Şimşek: `livery_simsek`).
+   - Doku silme kipi `"ink"`: saf siyah yazıyı (bort numarası) çevredeki boyayla doldurur; diğer kipler saf siyahı UV boşluğu sayıp atlar.
 4. Repo kökünden çalıştır (Blender 4.5):
    `blender -b --factory-startup --python art-source/blender/prepare_aircraft.py -- <uçak_id> --preview <png_öneki>`
    Önizleme PNG'lerine bakıp nişan kalmadığından emin ol. `closeups` verilmişse yakın çekimlerin `_geo` (dokusuz, arka yüz kesimli) halleri de çıkar: delik ya da ters yüz orada görünür.

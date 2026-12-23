@@ -35,7 +35,8 @@ namespace UcakOyunu.EditorTools
             SceneKit.SetupFlightCamera(Camera.main);
             SceneKit.CreateVolume();
             var segments = RaceSetup.AllSegments(config);
-            CityBuilder.Create(CityBuilder.CapsFromSegments(segments, ArcadeSceneBuilder.PillarClearance, ArcadeSceneBuilder.CityClearance), 7373);
+            var city = CityBuilder.Create(CityBuilder.CapsFromSegments(segments, ArcadeSceneBuilder.PillarClearance, ArcadeSceneBuilder.CityClearance), 7373);
+            SceneKit.AddMapEnvironment(MapSetup.KiyiId, city.transform.parent.gameObject);
 
             var cameraEffects = SceneKit.CreateFlightCameraRig();
             var player = new GameObject("PlayerInput").AddComponent<PlayerFlightInput>();

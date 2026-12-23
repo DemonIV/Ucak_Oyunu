@@ -1,0 +1,62 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 18b9576b1f8e68f4dae7cb3681eb2184, type: 3}
+  m_Name: Course_F2_buzul_dili
+  m_EditorClassIdentifier: UcakOyunu.Runtime::UcakOyunu.Modes.CourseData
+  id: buzul_dili
+  displayName: Buzul Dili
+  description: "Buzda\u011Flar\u0131n\u0131n aras\u0131ndan buzulun s\u0131rt\u0131na
+    t\u0131rman."
+  order: 101
+  isTutorial: 0
+  map: {fileID: 11400000, guid: 5b6606ea623b494408efc07eedd106d3, type: 2}
+  spawnPosition: {x: 11.328125, y: 75, z: 440.23438}
+  spawnForward: {x: -0.41807082, y: 0, z: 0.9084144}
+  gates:
+  - position: {x: -199.39748, y: 75, z: 898.11414}
+    forward: {x: -0.30568302, y: 0, z: 0.95213336}
+    radius: 25
+  - position: {x: -256.2434, y: 75, z: 1193.709}
+    forward: {x: -0.05359162, y: 0, z: 0.99856293}
+    radius: 25
+  - position: {x: -230.44763, y: 75, z: 1504.7052}
+    forward: {x: 0.16652535, y: 0, z: 0.98603714}
+    radius: 25
+  - position: {x: -152.60509, y: 75, z: 1807.2213}
+    forward: {x: 0.33050433, y: 0, z: 0.94380444}
+    radius: 25
+  - position: {x: -29.149847, y: 75, z: 2082.3242}
+    forward: {x: 0.5416945, y: 0, z: 0.8405754}
+    radius: 25
+  - position: {x: 177.34108, y: 75, z: 2316.2993}
+    forward: {x: 0.58399296, y: 0.027216455, z: 0.8113023}
+    radius: 25
+  - position: {x: 328.56866, y: 107.84191, z: 2577.9036}
+    forward: {x: 0.36900166, y: 0.04706077, z: 0.92823654}
+    radius: 25
+  - position: {x: 398.4029, y: 131.37473, z: 2872.146}
+    forward: {x: 0.24375649, y: 0.05215792, z: 0.9684329}
+    radius: 25
+  - position: {x: 478.8078, y: 172.38536, z: 3174.1396}
+    forward: {x: 0.24083823, y: 0.07036188, z: 0.96801144}
+    radius: 25
+  - position: {x: 549.27014, y: 219.54366, z: 3478.5898}
+    forward: {x: 0.21114926, y: 0.082854465, z: 0.9739359}
+    radius: 25
+  - position: {x: 609.1718, y: 274.46762, z: 3774.877}
+    forward: {x: 0.101299085, y: 0.095275395, z: 0.99028337}
+    radius: 25
+  - position: {x: 610.4412, y: 336.59125, z: 4086.5085}
+    forward: {x: 0.0040533105, y: 0.099182494, z: 0.99506104}
+    radius: 25
+  threeStarTime: 61
+  twoStarTime: 78

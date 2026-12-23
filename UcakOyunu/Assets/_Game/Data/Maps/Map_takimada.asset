@@ -1,0 +1,56 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cefa92a1e60766d4883ee1df7c2d22d5, type: 3}
+  m_Name: Map_takimada
+  m_EditorClassIdentifier: UcakOyunu.Runtime::UcakOyunu.World.MapData
+  id: takimada
+  displayName: "Tak\u0131mada"
+  description: "Adalar, pistler, k\xF6y ve deniz feneri."
+  order: 1
+  requiredLevel: 1
+  environmentPrefab: {fileID: 0}
+  heightField: {fileID: 0}
+  worldHalfSize: 2900
+  dayPreview: {fileID: 21300000, guid: 014a4011e05cbc54f9bbf3b4a6e91368, type: 3}
+  nightPreview: {fileID: 21300000, guid: 26191dbc7c684434bbb7c91d0aa7ce25, type: 3}
+  accent: {r: 0.2, g: 0.75, b: 0.55, a: 1}
+  day:
+    apply: 0
+    sunEuler: {x: 0, y: 0, z: 0}
+    sunColor: {r: 0, g: 0, b: 0, a: 0}
+    sunIntensity: 0
+    shadowStrength: 0
+    skybox: {fileID: 0}
+    ambientSky: {r: 0, g: 0, b: 0, a: 0}
+    ambientEquator: {r: 0, g: 0, b: 0, a: 0}
+    ambientGround: {r: 0, g: 0, b: 0, a: 0}
+    fogColor: {r: 0, g: 0, b: 0, a: 0}
+    fogDensity: 0
+    reflectionIntensity: 0
+    reflection: {fileID: 0}
+    bakedSun: 1
+  night:
+    apply: 1
+    sunEuler: {x: 34, y: -48, z: 0}
+    sunColor: {r: 0.6, g: 0.7, b: 1, a: 1}
+    sunIntensity: 0.6
+    shadowStrength: 0.7
+    skybox: {fileID: 2100000, guid: 27d2beb225ceb8641ad0571b6fd0f816, type: 2}
+    ambientSky: {r: 0.19, g: 0.23, b: 0.37, a: 1}
+    ambientEquator: {r: 0.11, g: 0.13, b: 0.19, a: 1}
+    ambientGround: {r: 0.04, g: 0.04, b: 0.05, a: 1}
+    fogColor: {r: 0.07, g: 0.095, b: 0.15, a: 1}
+    fogDensity: 0.00038
+    reflectionIntensity: 0.4
+    reflection: {fileID: 8900000, guid: 54d20fcce1fee6446b1c65ccf1f7f777, type: 2}
+    bakedSun: 0.8
+  nightMaterials: []

@@ -114,6 +114,7 @@ namespace UcakOyunu.EditorTools
             var segments = new List<(Vector3, Vector3)>();
             foreach (var race in config.raceCourses)
             {
+                if (race == null || config.MapOf(race) != config.DefaultMap) continue; // yalnız şehirdeki yarışlar
                 var path = race.BuildPath();
                 for (int i = 0; i < pieces; i++)
                     segments.Add((path.Position(path.Length * i / pieces), path.Position(path.Length * (i + 1) / pieces)));

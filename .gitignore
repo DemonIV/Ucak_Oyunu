@@ -61,3 +61,7 @@ art-source/_downloads/
 .DS_Store
 Thumbs.db
 desktop.ini
+
+# Blender'da kodla üretilen harita dosyaları (art-source/blender/build_fjord.py yeniden üretir)
+art-source/blender/fjord/*.blend
+art-source/blender/fjord/*.blend1

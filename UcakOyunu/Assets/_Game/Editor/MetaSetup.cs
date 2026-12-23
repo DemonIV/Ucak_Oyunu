@@ -81,6 +81,7 @@ namespace UcakOyunu.EditorTools
             config.raceCourses = RaceSetup.CreateAll(config);
             config.dogfightMissions = DogfightSetup.CreateAll(config);
             config.freeFlightMissions = FreeFlightSetup.CreateAll();
+            MapSetup.CreateAll(config); // haritalar + bölümlerin haritaları + fiyort bölümleri
             EditorUtility.SetDirty(config);
             AssetDatabase.SaveAssets();
 
@@ -201,7 +202,9 @@ namespace UcakOyunu.EditorTools
         public static List<(Vector3 a, Vector3 b)> AllCourseSegments(GameConfig config)
         {
             var segments = new List<(Vector3, Vector3)>();
-            var all = new List<CourseData>(config.arcadeCourses);
+            // Yalnız şehirde uçulan parkurlar (şehir binaları bu hatların altında alçak kalır).
+            var city = config.DefaultMap;
+            var all = config.arcadeCourses.FindAll(c => c != null && config.MapOf(c) == city);
             if (config.tutorialCourse != null) all.Add(config.tutorialCourse);
             foreach (var course in all)
             {

@@ -1,0 +1,85 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 36b8a2e9bbdfd1346938f780920dcc70, type: 3}
+  m_Name: Race_F1_fiyort_turu
+  m_EditorClassIdentifier: UcakOyunu.Runtime::UcakOyunu.Modes.RaceData
+  id: fiyort_turu
+  displayName: Fiyort Turu
+  description: "Fiyort, vadi, donmu\u015F g\xF6l ve bo\u011Fazdan ge\xE7en uzun tur."
+  order: 100
+  isTutorial: 0
+  map: {fileID: 11400000, guid: 5b6606ea623b494408efc07eedd106d3, type: 2}
+  spawnPosition: {x: 361.2841, y: 84.018265, z: -748.2846}
+  spawnForward: {x: -0.41181338, y: 0.050064765, z: 0.90989184}
+  gates:
+  - position: {x: 299.53226, y: 90, z: -600.82117}
+    forward: {x: -0.37251943, y: 0.010590092, z: 0.927964}
+    radius: 30
+  - position: {x: 164.69327, y: 90, z: -21.964993}
+    forward: {x: -0.2775822, y: -0.00014114575, z: 0.9607019}
+    radius: 30
+  - position: {x: -29.90844, y: 90, z: 528.62866}
+    forward: {x: -0.35914934, y: -0.00071718567, z: 0.9332798}
+    radius: 30
+  - position: {x: -245.38216, y: 90, z: 1070.0929}
+    forward: {x: 0.3483487, y: 0.06791995, z: 0.93490106}
+    radius: 30
+  - position: {x: 261.75238, y: 202.05768, z: 1308.4999}
+    forward: {x: 0.9207415, y: 0.06054446, z: 0.385447}
+    radius: 30
+  - position: {x: 814.9743, y: 229.18661, z: 1521.3602}
+    forward: {x: 0.9616837, y: 0.022514468, z: 0.27323535}
+    radius: 30
+  - position: {x: 1384.0706, y: 255.89664, z: 1624.945}
+    forward: {x: 0.9997079, y: 0.022646101, z: 0.008444924}
+    radius: 30
+  - position: {x: 1958.0406, y: 280.96286, z: 1530.7826}
+    forward: {x: 0.9629042, y: 0.020194102, z: -0.26908672}
+    radius: 30
+  - position: {x: 2507.2117, y: 302.97437, z: 1312.1385}
+    forward: {x: 0.88536197, y: 0.01585256, z: -0.4646319}
+    radius: 30
+  - position: {x: 2988.2725, y: 318, z: 985.4459}
+    forward: {x: 0.39792863, y: 0.009858867, z: -0.9173634}
+    radius: 30
+  - position: {x: 2839.6648, y: 318, z: 542.48254}
+    forward: {x: -0.503866, y: -0.052254304, z: -0.86219984}
+    radius: 30
+  - position: {x: 2467.8904, y: 209.38704, z: 80.935265}
+    forward: {x: -0.63927275, y: -0.06293263, z: -0.7664005}
+    radius: 30
+  - position: {x: 2087.8484, y: 170.96774, z: -361.0551}
+    forward: {x: -0.69153184, y: -0.0356542, z: -0.7214655}
+    radius: 30
+  - position: {x: 1661.0233, y: 125.152016, z: -757.6955}
+    forward: {x: -0.8193959, y: -0.043128744, z: -0.57160324}
+    radius: 30
+  - position: {x: 1135.3661, y: 71.566025, z: -1021.8094}
+    forward: {x: -0.97626096, y: -0.025518611, z: -0.21508932}
+    radius: 30
+  - position: {x: 564.0868, y: 68, z: -997.06903}
+    forward: {x: -0.89284235, y: 0.0104026785, z: 0.45024908}
+    radius: 30
+  threeStarTime: 40
+  twoStarTime: 55
+  laps: 1
+  startDistance: 160
+  rivals:
+  - pilotName: Ayaz
+    aircraft: {fileID: 11400000, guid: 04d24323e5dc66c4c890969b5a5bf4ae, type: 2}
+    skill: 0.9
+  - pilotName: Tipi
+    aircraft: {fileID: 11400000, guid: b7432097dd83b8f45a344c310b71879c, type: 2}
+    skill: 0.9
+  - pilotName: Kuzgun
+    aircraft: {fileID: 11400000, guid: 826e0654bb8735b408e81d1799a6f9bb, type: 2}
+    skill: 0.82

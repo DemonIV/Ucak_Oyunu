@@ -4,6 +4,7 @@ using UcakOyunu.Core;
 using UcakOyunu.Flight;
 using UcakOyunu.Meta;
 using UcakOyunu.UI;
+using UcakOyunu.World;
 using UnityEngine;
 
 namespace UcakOyunu.Modes
@@ -156,6 +157,8 @@ namespace UcakOyunu.Modes
             float angle = (slot - (total - 1) * 0.5f) * 14f + Range(-4f, 4f);
             Vector3 position = origin + Quaternion.AngleAxis(angle, Vector3.up) * direction * spawnDistance;
             position.y = Mathf.Clamp(origin.y + Range(-30f, 70f), 180f, 420f);
+            // Dağlık haritada düşman dağın içinde doğmasın.
+            position.y = Mathf.Max(position.y, MapEnvironment.GroundHeight(position.x, position.z) + 150f);
             Vector3 facing = origin - position;
             facing.y = 0f;
 

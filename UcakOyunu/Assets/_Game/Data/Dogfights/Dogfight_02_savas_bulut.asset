@@ -17,6 +17,7 @@ MonoBehaviour:
   description: "\xC7evik avc\u0131lar ve z\u0131rhl\u0131 bir lider."
   order: 1
   isTutorial: 0
+  map: {fileID: 11400000, guid: 17f22c3a8e591eb4782f22ed8b7db295, type: 2}
   spawnPosition: {x: 0, y: 280, z: -900}
   spawnForward: {x: 0, y: 0, z: 1}
   gates: []

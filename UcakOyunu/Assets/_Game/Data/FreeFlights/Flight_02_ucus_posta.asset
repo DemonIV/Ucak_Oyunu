@@ -17,6 +17,7 @@ MonoBehaviour:
   description: "K\xF6ye ve fenere yard\u0131m b\u0131rak, havaalan\u0131na d\xF6n."
   order: 1
   isTutorial: 0
+  map: {fileID: 11400000, guid: 748a7d8dd7654c141a95e08120d86983, type: 2}
   spawnPosition: {x: -489.99997, y: 21.1, z: -700}
   spawnForward: {x: 0.99999994, y: 0, z: 0.000000059604645}
   gates: []

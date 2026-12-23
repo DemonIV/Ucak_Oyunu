@@ -17,6 +17,7 @@ MonoBehaviour:
   description: "En uzun ve en zor parkur. H\u0131zl\u0131 bir u\xE7ak iste!"
   order: 5
   isTutorial: 0
+  map: {fileID: 11400000, guid: 17f22c3a8e591eb4782f22ed8b7db295, type: 2}
   spawnPosition: {x: 0, y: 180, z: 2200}
   spawnForward: {x: -0.00000008742278, y: 0, z: -1}
   gates:

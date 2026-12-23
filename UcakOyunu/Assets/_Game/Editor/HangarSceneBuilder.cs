@@ -11,7 +11,7 @@ using UnityEngine.UI;
 
 namespace UcakOyunu.EditorTools
 {
-    /// <summary>Hangar (ana menü + garaj + bölüm seçimi) ve Boot sahnelerini kurar.</summary>
+    /// <summary>Hangar (ana menü + garaj + harita ve bölüm seçimi) ve Boot sahnelerini kurar.</summary>
     public static class HangarSceneBuilder
     {
         public const string HangarPath = "Assets/_Game/Scenes/Hangar.unity";
@@ -42,7 +42,8 @@ namespace UcakOyunu.EditorTools
             CreateAircraftPanel(canvas, screen);
             CreateCarouselAndPlay(canvas, screen);
             var settings = MenuPanels.CreateSettings(canvas, true);
-            CreateCoursePanel(canvas, screen);
+            CreateMapPanel(canvas, screen);
+            CreateCoursePanel(canvas, screen); // açılınca harita paneli gizlenir; geri tuşu harita seçimine döner
             settings.transform.SetAsLastSibling();
             CreateToast(canvas, screen);
             UiKit.CreateEventSystem();
@@ -303,6 +304,10 @@ namespace UcakOyunu.EditorTools
             var back = UiKit.Button(panel, "BackButton", "◄", 48, UiKit.Grey, UiKit.TopLeft, new Vector2(30f, -30f), new Vector2(130f, 100f));
             var title = UiKit.Text(panel, "Title", "BÖLÜM SEÇ", 56, UiKit.TopLeft, new Vector2(190f, -44f), new Vector2(800f, 70f), TextAlignmentOptions.TopLeft);
             title.fontStyle = FontStyles.Bold;
+            var mapInfo = UiKit.Text(panel, "MapInfo", "", 34, UiKit.TopRight, new Vector2(-40f, -54f), new Vector2(1000f, 56f), TextAlignmentOptions.TopRight);
+            mapInfo.color = UiKit.Gold;
+            mapInfo.fontStyle = FontStyles.Bold;
+            UiKit.Set(screen, "courseMapText", mapInfo);
 
             string[] tabNames = { "ARCADE", "HAVA YARIŞI", "DOGFIGHT", "SERBEST UÇUŞ" };
             var tabs = new Button[4];
@@ -329,6 +334,84 @@ namespace UcakOyunu.EditorTools
             UiKit.SetArray(screen, "modeTabs", tabs);
             UiKit.SetArray(screen, "modeTabLabels", tabLabels);
             UiKit.SetArray(screen, "courseCards", cards);
+        }
+
+        // ---------------- Harita seçimi ----------------
+
+        private static void CreateMapPanel(Transform canvas, HangarScreen screen)
+        {
+            var panel = UiKit.Stretch(canvas, "MapPanel");
+            UiKit.Backdrop(panel, "Backdrop", new Color(0.03f, 0.04f, 0.07f, 0.94f));
+
+            var back = UiKit.Button(panel, "BackButton", "◄", 48, UiKit.Grey, UiKit.TopLeft, new Vector2(30f, -30f), new Vector2(130f, 100f));
+            var title = UiKit.Text(panel, "Title", "HARİTA SEÇ", 56, UiKit.TopLeft, new Vector2(190f, -44f), new Vector2(800f, 70f), TextAlignmentOptions.TopLeft);
+            title.fontStyle = FontStyles.Bold;
+            var subtitle = UiKit.Text(panel, "Subtitle", "Haritayı seç, altından gündüz ya da gece uçuşunu belirle.", 30, UiKit.TopLeft,
+                new Vector2(190f, -118f), new Vector2(1400f, 44f), TextAlignmentOptions.TopLeft);
+            subtitle.color = new Color(1f, 1f, 1f, 0.6f);
+
+            var cards = new MapCardView[3];
+            for (int i = 0; i < cards.Length; i++) cards[i] = CreateMapCard(panel, $"Map_{i}", new Vector2(-600f + i * 600f, 60f));
+
+            var hint = UiKit.Text(panel, "Hint", "", 28, UiKit.BottomLeft, new Vector2(60f, 70f), new Vector2(1300f, 44f), TextAlignmentOptions.Left);
+            hint.color = new Color(1f, 1f, 1f, 0.7f);
+            hint.enableAutoSizing = true;
+            hint.fontSizeMin = 20f;
+            hint.fontSizeMax = 28f;
+            var next = UiKit.Button(panel, "ContinueButton", "BÖLÜMLER  ►", 40, UiKit.Orange, UiKit.BottomRight, new Vector2(-40f, 36f), new Vector2(420f, 110f));
+
+            UiKit.Set(screen, ("mapPanel", panel.gameObject), ("mapBackButton", back), ("mapContinueButton", next), ("mapHintText", hint));
+            UiKit.SetArray(screen, "mapCards", cards);
+        }
+
+        private static MapCardView CreateMapCard(Transform parent, string name, Vector2 position)
+        {
+            var frame = UiKit.Image(parent, name, new Color(0.12f, 0.16f, 0.22f, 0.95f), UiKit.Center, position, new Vector2(572f, 492f), UiKit.Rounded, UiKit.Center);
+            var button = frame.gameObject.AddComponent<Button>();
+            var card = UiKit.Image(frame.transform, "Card", UiKit.Panel, UiKit.Center, Vector2.zero, new Vector2(552f, 472f), UiKit.Rounded, UiKit.Center);
+            card.raycastTarget = false;
+            var preview = UiKit.Image(card.transform, "Preview", Color.white, UiKit.TopCenter, new Vector2(0f, -10f), new Vector2(532f, 300f), null, UiKit.TopCenter);
+            preview.raycastTarget = false;
+            var shade = UiKit.Image(preview.transform, "Shade", new Color(0f, 0f, 0f, 0f), UiKit.Center, Vector2.zero, new Vector2(532f, 300f), null, UiKit.Center);
+            shade.raycastTarget = false;
+
+            var title = UiKit.Text(card.transform, "Name", "HARİTA", 40, UiKit.TopLeft, new Vector2(22f, -322f), new Vector2(508f, 54f), TextAlignmentOptions.TopLeft);
+            title.fontStyle = FontStyles.Bold;
+            title.enableAutoSizing = true;
+            title.fontSizeMin = 28f;
+            title.fontSizeMax = 40f;
+            var info = UiKit.Text(card.transform, "Info", "", 26, UiKit.TopLeft, new Vector2(22f, -382f), new Vector2(508f, 76f), TextAlignmentOptions.TopLeft);
+            info.color = new Color(1f, 1f, 1f, 0.75f);
+            info.textWrappingMode = TextWrappingModes.Normal;
+
+            var lockBadge = UiKit.Image(card.transform, "Lock", new Color(0f, 0f, 0f, 0.72f), UiKit.TopCenter, new Vector2(0f, -105f), new Vector2(300f, 110f), UiKit.Rounded, UiKit.TopCenter);
+            lockBadge.raycastTarget = false;
+            var lockTitle = UiKit.Text(lockBadge.transform, "Title", "KİLİTLİ", 30, UiKit.TopCenter, new Vector2(0f, -10f), new Vector2(280f, 44f), TextAlignmentOptions.Center);
+            lockTitle.fontStyle = FontStyles.Bold;
+            var lockText = UiKit.Text(lockBadge.transform, "Level", "SEVİYE 3", 26, UiKit.TopCenter, new Vector2(0f, -58f), new Vector2(280f, 40f), TextAlignmentOptions.Center);
+            lockText.color = UiKit.Gold;
+
+            // Haritanın altında gündüz / gece
+            var day = TimeButton(frame.transform, "DayButton", "GÜNDÜZ", EditorAssetUtil.SunSprite(), new Vector2(-141f, -296f), out var dayImage);
+            var night = TimeButton(frame.transform, "NightButton", "GECE", EditorAssetUtil.MoonSprite(), new Vector2(141f, -296f), out var nightImage);
+
+            var view = frame.gameObject.AddComponent<MapCardView>();
+            UiKit.Set(view, ("button", button), ("frame", frame), ("preview", preview), ("previewShade", shade), ("nameText", title),
+                ("infoText", info), ("lockBadge", lockBadge.gameObject), ("lockText", lockText), ("dayButton", day), ("nightButton", night),
+                ("dayImage", dayImage), ("nightImage", nightImage));
+            return view;
+        }
+
+        private static Button TimeButton(Transform parent, string name, string label, Sprite icon, Vector2 position, out Image image)
+        {
+            var button = UiKit.Button(parent, name, label, 30, new Color(0.18f, 0.21f, 0.27f, 0.95f), UiKit.Center, position,
+                new Vector2(270f, 86f), out var text, UiKit.Center);
+            image = button.GetComponent<Image>();
+            UiKit.Image(button.transform, "Icon", Color.white, UiKit.MiddleLeft, new Vector2(30f, 0f), new Vector2(48f, 48f), icon, new Vector2(0f, 0.5f))
+                .raycastTarget = false;
+            ((RectTransform)text.transform).offsetMin = new Vector2(78f, 8f);
+            text.alignment = TextAlignmentOptions.Left;
+            return button;
         }
 
         private static CourseCardView CreateCourseCard(Transform parent, string name, Vector2 position)

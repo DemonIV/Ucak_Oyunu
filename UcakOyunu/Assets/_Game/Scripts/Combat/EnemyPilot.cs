@@ -1,4 +1,5 @@
 using UcakOyunu.Flight;
+using UcakOyunu.World;
 using UnityEngine;
 
 namespace UcakOyunu.Combat
@@ -176,6 +177,7 @@ namespace UcakOyunu.Combat
             Vector3 radial = Flat(_unit.Position - center, -_unit.Forward);
             Vector3 point = center + Quaternion.AngleAxis(_side * 35f, Vector3.up) * radial * LoiterRadius;
             point.y = Mathf.Clamp(center.y + 40f, MinAltitude + 60f, MaxAltitude - 60f);
+            point.y = Mathf.Max(point.y, MapEnvironment.GroundHeight(point.x, point.z) + MinAltitude + 80f);
             _desired = point - _unit.Position;
         }
 
@@ -187,9 +189,14 @@ namespace UcakOyunu.Combat
             if (new Vector2(toCenter.x, toCenter.z).magnitude > _arenaRadius) _desired = toCenter;
 
             _desired.Normalize();
-            if (position.y < MinAltitude) _desired.y = Mathf.Max(_desired.y, 0.35f);
-            else if (position.y < MinAltitude + 70f) _desired.y = Mathf.Max(_desired.y, -0.1f);
-            else if (position.y > MaxAltitude) _desired.y = Mathf.Min(_desired.y, -0.25f);
+            // Taban irtifası zemine göre (dağlık haritalar); 2 sn ilerideki zemin de hesaba katılır.
+            Vector3 ahead = position + _unit.Forward * (_unit.Aircraft.Speed * 2f);
+            float ground = Mathf.Max(0f, MapEnvironment.GroundHeight(position.x, position.z),
+                MapEnvironment.GroundHeight(ahead.x, ahead.z));
+            float altitude = position.y - ground;
+            if (altitude < MinAltitude) _desired.y = Mathf.Max(_desired.y, 0.35f);
+            else if (altitude < MinAltitude + 70f) _desired.y = Mathf.Max(_desired.y, -0.1f);
+            else if (position.y > Mathf.Max(MaxAltitude, ground + MinAltitude + 220f)) _desired.y = Mathf.Min(_desired.y, -0.25f);
 
             Vector3 start = position + _unit.Forward * 8f;
             if (!Physics.SphereCast(start, 9f, _unit.Forward, out var hit, _unit.Aircraft.Speed * 2f,

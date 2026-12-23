@@ -249,6 +249,19 @@ namespace UcakOyunu.EditorTools
             return (body || bump) && !hole ? 1f : 0f;
         });
 
+        /// <summary>Güneş simgesi: dolu daire + 8 ışın (harita gündüz düğmesi).</summary>
+        public static Sprite SunSprite() => AlphaSprite("T_SunIcon.png", p =>
+        {
+            float r = p.magnitude;
+            if (r < 0.42f) return 1f;
+            float ray = Mathf.Abs(Mathf.Sin(Mathf.Atan2(p.y, p.x) * 4f));
+            return r > 0.58f && r < 0.93f && ray < 0.24f ? 1f : 0f;
+        });
+
+        /// <summary>Hilal simgesi (harita gece düğmesi).</summary>
+        public static Sprite MoonSprite() => AlphaSprite("T_MoonIcon.png", p =>
+            p.magnitude < 0.82f && (p - new Vector2(0.36f, 0.26f)).magnitude > 0.66f ? 1f : 0f);
+
         /// <summary>Yumuşak nokta (parçacıklar).</summary>
         public static Sprite SoftCircleSprite() => AlphaSprite("T_SoftCircle.png", p =>
         {

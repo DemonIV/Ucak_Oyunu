@@ -17,6 +17,7 @@ MonoBehaviour:
   description: "Geni\u015F virajl\u0131 ilk yar\u0131\u015F."
   order: 0
   isTutorial: 0
+  map: {fileID: 11400000, guid: 17f22c3a8e591eb4782f22ed8b7db295, type: 2}
   spawnPosition: {x: -858.1069, y: 164.30083, z: -201.30821}
   spawnForward: {x: 0.9653286, y: 0.0380594, z: 0.25824848}
   gates:

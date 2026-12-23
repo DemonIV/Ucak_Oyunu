@@ -17,6 +17,7 @@ MonoBehaviour:
   description: "Sa\u011Fa, sola, sa\u011Fa... Yatarak d\xF6n!"
   order: 2
   isTutorial: 0
+  map: {fileID: 11400000, guid: 17f22c3a8e591eb4782f22ed8b7db295, type: 2}
   spawnPosition: {x: 1800, y: 150, z: -2000}
   spawnForward: {x: -0.34202012, y: 0, z: 0.9396926}
   gates:

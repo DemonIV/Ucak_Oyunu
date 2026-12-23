@@ -201,14 +201,18 @@ namespace UcakOyunu.Tests
         public void ProjectAssets_MissionsAreValid()
         {
             var config = Resources.Load<GameConfig>(GameConfig.ResourcePath);
-            Assert.That(config.dogfightMissions, Has.Count.EqualTo(3));
+            // Şehirdeki 3 görev zorlaşarak sıralanır; diğer haritaların görevleri kendi sıralarında (MapTests).
+            Assert.That(config.CoursesFor(GameModeType.Dogfight, config.DefaultMap), Has.Count.EqualTo(3));
             var ids = new HashSet<string>();
             int previous = 0;
             foreach (var mission in config.dogfightMissions)
             {
                 Assert.That(ids.Add(mission.id), Is.True, mission.id);
-                Assert.That(mission.EnemyCount, Is.GreaterThan(previous), $"{mission.displayName} öncekinden kalabalık olmalı");
-                previous = mission.EnemyCount;
+                if (config.MapOf(mission) == config.DefaultMap)
+                {
+                    Assert.That(mission.EnemyCount, Is.GreaterThan(previous), $"{mission.displayName} öncekinden kalabalık olmalı");
+                    previous = mission.EnemyCount;
+                }
                 foreach (var wave in mission.waves)
                 {
                     Assert.That(wave.Count, Is.InRange(1, 6), "HUD'da 6 düşman işareti var");

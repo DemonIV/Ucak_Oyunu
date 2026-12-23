@@ -23,6 +23,8 @@ namespace UcakOyunu.Core
         private const string KeyAutoLevel = "settings.autoLevel";
         private const string KeyAutoFire = "settings.autoFire";
         private const string KeyCockpitView = "settings.cockpitView";
+        private const string KeyMap = "settings.map";
+        private const string KeyNight = "settings.night";
 
         public static event Action Changed;
 
@@ -69,6 +71,28 @@ namespace UcakOyunu.Core
             set
             {
                 PlayerPrefs.SetInt(KeyCockpitView, value ? 1 : 0);
+                PlayerPrefs.Save();
+            }
+        }
+
+        /// <summary>Menüde seçilen harita (MapData.id; boşsa varsayılan harita). Changed olayını tetiklemez.</summary>
+        public static string SelectedMapId
+        {
+            get => PlayerPrefs.GetString(KeyMap, string.Empty);
+            set
+            {
+                PlayerPrefs.SetString(KeyMap, value ?? string.Empty);
+                PlayerPrefs.Save();
+            }
+        }
+
+        /// <summary>Gece uçuşu (menüde haritanın altından seçilir). Changed olayını tetiklemez.</summary>
+        public static bool NightMode
+        {
+            get => PlayerPrefs.GetInt(KeyNight, 0) == 1;
+            set
+            {
+                PlayerPrefs.SetInt(KeyNight, value ? 1 : 0);
                 PlayerPrefs.Save();
             }
         }

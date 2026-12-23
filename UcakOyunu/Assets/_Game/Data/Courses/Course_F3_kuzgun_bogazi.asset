@@ -1,0 +1,68 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 18b9576b1f8e68f4dae7cb3681eb2184, type: 3}
+  m_Name: Course_F3_kuzgun_bogazi
+  m_EditorClassIdentifier: UcakOyunu.Runtime::UcakOyunu.Modes.CourseData
+  id: kuzgun_bogazi
+  displayName: "Kuzgun Bo\u011Faz\u0131"
+  description: "Darac\u0131k kanyon, \u015Felale ve donmu\u015F g\xF6l. Dikkatli
+    u\xE7!"
+  order: 102
+  isTutorial: 0
+  map: {fileID: 11400000, guid: 5b6606ea623b494408efc07eedd106d3, type: 2}
+  spawnPosition: {x: -330.1819, y: 55, z: -2750.9827}
+  spawnForward: {x: 0.10714193, y: 0, z: 0.9942437}
+  gates:
+  - position: {x: -272.92746, y: 55, z: -2219.6794}
+    forward: {x: 0.16878922, y: 0, z: 0.9856522}
+    radius: 22
+  - position: {x: -189.46172, y: 55, z: -1866.161}
+    forward: {x: 0.338604, y: 0, z: 0.940929}
+    radius: 22
+  - position: {x: -24.51373, y: 55, z: -1532.4056}
+    forward: {x: 0.49321756, y: 0, z: 0.86990595}
+    radius: 22
+  - position: {x: 177.81842, y: 55, z: -1218.5095}
+    forward: {x: 0.49094304, y: 0, z: 0.8711916}
+    radius: 22
+  - position: {x: 328.82498, y: 55, z: -908.9005}
+    forward: {x: 0.9264594, y: 0, z: 0.3763948}
+    radius: 22
+  - position: {x: 678.80054, y: 55, z: -1034.7538}
+    forward: {x: 0.9836189, y: 0, z: -0.1802603}
+    radius: 22
+  - position: {x: 1047.3424, y: 55, z: -1041.1285}
+    forward: {x: 0.98857695, y: 0.02034215, z: 0.14933798}
+    radius: 22
+  - position: {x: 1399.7373, y: 84.81615, z: -925.2475}
+    forward: {x: 0.8981407, y: 0.04225654, z: 0.43767294}
+    radius: 22
+  - position: {x: 1708.1611, y: 117.18381, z: -719.06805}
+    forward: {x: 0.78536093, y: 0.042515237, z: 0.6175765}
+    radius: 22
+  - position: {x: 1982.0029, y: 147.85999, z: -467.29355}
+    forward: {x: 0.7091595, y: 0.036774345, z: 0.7040884}
+    radius: 22
+  - position: {x: 2235.6794, y: 171.89763, z: -195.35371}
+    forward: {x: 0.6626994, y: 0.032986823, z: 0.74815863}
+    radius: 22
+  - position: {x: 2475.1228, y: 196.95229, z: 89.42663}
+    forward: {x: 0.63768625, y: 0.06429343, z: 0.7676084}
+    radius: 22
+  - position: {x: 2711.1465, y: 268.14117, z: 377.03946}
+    forward: {x: 0.61396545, y: 0.10617624, z: 0.78215915}
+    radius: 22
+  - position: {x: 2934.1758, y: 355.8092, z: 674.34076}
+    forward: {x: 0.59596115, y: 0.11712977, z: 0.7944249}
+    radius: 22
+  threeStarTime: 73
+  twoStarTime: 93

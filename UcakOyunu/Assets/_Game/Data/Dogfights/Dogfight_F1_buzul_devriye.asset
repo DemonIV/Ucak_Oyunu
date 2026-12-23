@@ -1,0 +1,51 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 68c5e3d1baeb38e43baa5f4a1ec471e9, type: 3}
+  m_Name: Dogfight_F1_buzul_devriye
+  m_EditorClassIdentifier: UcakOyunu.Runtime::UcakOyunu.Modes.DogfightData
+  id: buzul_devriye
+  displayName: Buzul Devriyesi
+  description: "Fiyort a\u011Fz\u0131nda d\xFC\u015Fman avc\u0131lar\u0131. Da\u011Flar\u0131n
+    arkas\u0131na saklan!"
+  order: 100
+  isTutorial: 0
+  map: {fileID: 11400000, guid: 5b6606ea623b494408efc07eedd106d3, type: 2}
+  spawnPosition: {x: 250, y: 320, z: -5500}
+  spawnForward: {x: 0, y: 0, z: 1}
+  gates: []
+  threeStarTime: 40
+  twoStarTime: 55
+  waves:
+  - enemies:
+    - aircraft: {fileID: 11400000, guid: 04d24323e5dc66c4c890969b5a5bf4ae, type: 2}
+      count: 2
+      skill: 0.45
+  - enemies:
+    - aircraft: {fileID: 11400000, guid: 04d24323e5dc66c4c890969b5a5bf4ae, type: 2}
+      count: 2
+      skill: 0.5
+    - aircraft: {fileID: 11400000, guid: b7432097dd83b8f45a344c310b71879c, type: 2}
+      count: 1
+      skill: 0.5
+  - enemies:
+    - aircraft: {fileID: 11400000, guid: b7432097dd83b8f45a344c310b71879c, type: 2}
+      count: 2
+      skill: 0.55
+    - aircraft: {fileID: 11400000, guid: 826e0654bb8735b408e81d1799a6f9bb, type: 2}
+      count: 1
+      skill: 0.55
+  enemyHealthScale: 0.6
+  enemyDamageScale: 0.55
+  maxAttackers: 2
+  arenaCenter: {x: 250, y: 380, z: -4400}
+  arenaRadius: 1500
+  ceiling: 950

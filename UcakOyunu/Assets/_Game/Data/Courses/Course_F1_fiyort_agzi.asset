@@ -1,0 +1,61 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 18b9576b1f8e68f4dae7cb3681eb2184, type: 3}
+  m_Name: Course_F1_fiyort_agzi
+  m_EditorClassIdentifier: UcakOyunu.Runtime::UcakOyunu.Modes.CourseData
+  id: fiyort_agzi
+  displayName: "Fiyort A\u011Fz\u0131"
+  description: "Denizden fiyorta gir, geni\u015F k\u0131vr\u0131mlar\u0131 izle."
+  order: 100
+  isTutorial: 0
+  map: {fileID: 11400000, guid: 5b6606ea623b494408efc07eedd106d3, type: 2}
+  spawnPosition: {x: 305.54688, y: 85, z: -5273.047}
+  spawnForward: {x: -0.008995647, y: 0, z: 0.99995947}
+  gates:
+  - position: {x: 300.41003, y: 85, z: -4702.0337}
+    forward: {x: -0.1094559, y: 0.012014179, z: 0.993919}
+    radius: 28
+  - position: {x: 206.42827, y: 106.52068, z: -4262.1504}
+    forward: {x: -0.32570732, y: 0.01677453, z: 0.9453218}
+    radius: 28
+  - position: {x: 9.164881, y: 114.987206, z: -3856.9048}
+    forward: {x: -0.4500288, y: -0.0006935701, z: 0.8930138}
+    radius: 28
+  - position: {x: -199.32483, y: 105.26389, z: -3457.0044}
+    forward: {x: -0.36508363, y: -0.01774513, z: 0.9308056}
+    radius: 28
+  - position: {x: -317.71597, y: 83.24878, z: -3023.9753}
+    forward: {x: -0.13698214, y: -0.024084004, z: 0.9902807}
+    radius: 28
+  - position: {x: -321.33914, y: 62.295925, z: -2573.5676}
+    forward: {x: 0.07084777, y: -0.015568082, z: 0.99736565}
+    radius: 28
+  - position: {x: -252.56549, y: 55.115063, z: -2117.9028}
+    forward: {x: 0.22698782, y: 0.002198105, z: 0.9738951}
+    radius: 28
+  - position: {x: -116.20521, y: 66.062004, z: -1689.5344}
+    forward: {x: 0.42030507, y: 0.018667543, z: 0.9071908}
+    radius: 28
+  - position: {x: 123.1786, y: 88.496475, z: -1307.4233}
+    forward: {x: 0.46463585, y: 0.02384912, z: 0.88518065}
+    radius: 28
+  - position: {x: 300.3709, y: 108.810036, z: -896.4837}
+    forward: {x: 0.17478973, y: 0.015010383, z: 0.9844914}
+    radius: 28
+  - position: {x: 275.48035, y: 114.68075, z: -448.09158}
+    forward: {x: -0.15466897, y: -0.0034743904, z: 0.9879602}
+    radius: 28
+  - position: {x: 161.66313, y: 102.547516, z: -11.753279}
+    forward: {x: -0.25237796, y: -0.013452096, z: 0.96753526}
+    radius: 28
+  threeStarTime: 81
+  twoStarTime: 104

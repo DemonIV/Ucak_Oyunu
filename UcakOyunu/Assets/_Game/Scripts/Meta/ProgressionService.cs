@@ -1,6 +1,7 @@
 using System;
 using UcakOyunu.Data;
 using UcakOyunu.Modes;
+using UcakOyunu.World;
 using UnityEngine;
 
 namespace UcakOyunu.Meta
@@ -92,6 +93,9 @@ namespace UcakOyunu.Meta
         }
 
         public bool IsModeUnlocked(GameModeType mode) => _profile.level >= Economy.UnlockLevel(mode);
+
+        /// <summary>Harita oyuncu seviyesi yetince açılır (harita yoksa açık).</summary>
+        public bool IsMapUnlocked(MapData map) => map == null || _profile.level >= map.requiredLevel;
 
         // ---------------- Uçaklar ----------------
 
@@ -207,9 +211,15 @@ namespace UcakOyunu.Meta
             if (course == null) return false;
             if (course.isTutorial) return true;
             if (!IsModeUnlocked(course.Mode)) return false;
+            var map = _config.MapOf(course);
+            if (!IsMapUnlocked(map)) return false;
             int index = _config.CourseIndex(course);
-            if (index <= 0) return index == 0;
-            return IsCompleted(_config.CoursesFor(course.Mode)[index - 1]);
+            if (index < 0) return false;
+            // Her harita kendi içinde sırayla açılır: aynı haritadaki bir önceki bölüm bitmeli.
+            var list = _config.CoursesFor(course.Mode);
+            for (int i = index - 1; i >= 0; i--)
+                if (list[i] != null && _config.MapOf(list[i]) == map) return IsCompleted(list[i]);
+            return true;
         }
 
         /// <summary>Moddaki bölümlerden toplanan yıldız (Arcade'de eğitim dahil).</summary>
@@ -217,6 +227,15 @@ namespace UcakOyunu.Meta
         {
             int total = mode == GameModeType.Arcade ? BestStars(_config.tutorialCourse) : 0;
             foreach (var course in _config.CoursesFor(mode)) total += BestStars(course);
+            return total;
+        }
+
+        /// <summary>Moddaki bölümlerden bu haritada toplanan yıldız (eğitim kendi haritasında sayılır).</summary>
+        public int TotalStars(GameModeType mode, MapData map)
+        {
+            int total = mode == GameModeType.Arcade && _config.tutorialCourse != null && _config.MapOf(_config.tutorialCourse) == map
+                ? BestStars(_config.tutorialCourse) : 0;
+            foreach (var course in _config.CoursesFor(mode, map)) total += BestStars(course);
             return total;
         }
 

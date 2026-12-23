@@ -17,6 +17,7 @@ MonoBehaviour:
   description: "Da\u011F\u0131n tepesindeki k\u0131sa piste in."
   order: 5
   isTutorial: 0
+  map: {fileID: 11400000, guid: 748a7d8dd7654c141a95e08120d86983, type: 2}
   spawnPosition: {x: 1530.2943, y: 17.1, z: -1819.7056}
   spawnForward: {x: 0.7071068, y: 0, z: 0.7071067}
   gates: []

@@ -40,6 +40,7 @@ namespace UcakOyunu.EditorTools
             RenderSettings.ambientEquatorColor = new Color(0.46f, 0.5f, 0.54f);
             RenderSettings.ambientGroundColor = new Color(0.3f, 0.31f, 0.27f);
             var runways = IslandBuilder.Build();
+            SceneKit.AddMapEnvironment(MapSetup.TakimadaId, GameObject.Find("World"));
 
             var cameraEffects = SceneKit.CreateFlightCameraRig();
             var player = new GameObject("PlayerInput").AddComponent<PlayerFlightInput>();

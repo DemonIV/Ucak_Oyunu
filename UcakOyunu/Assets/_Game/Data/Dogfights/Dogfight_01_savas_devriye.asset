@@ -17,6 +17,7 @@ MonoBehaviour:
   description: "\u0130lk g\xF6rev: acemi pilotlar."
   order: 0
   isTutorial: 0
+  map: {fileID: 11400000, guid: 17f22c3a8e591eb4782f22ed8b7db295, type: 2}
   spawnPosition: {x: 0, y: 280, z: -900}
   spawnForward: {x: 0, y: 0, z: 1}
   gates: []

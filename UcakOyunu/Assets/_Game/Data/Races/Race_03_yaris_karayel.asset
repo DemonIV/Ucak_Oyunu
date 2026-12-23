@@ -17,6 +17,7 @@ MonoBehaviour:
   description: "Jetlerle h\u0131z yar\u0131\u015F\u0131."
   order: 2
   isTutorial: 0
+  map: {fileID: 11400000, guid: 17f22c3a8e591eb4782f22ed8b7db295, type: 2}
   spawnPosition: {x: -158.71753, y: 284.01743, z: 1419.9784}
   spawnForward: {x: 0.99198025, y: -0.08764985, z: 0.091063984}
   gates:

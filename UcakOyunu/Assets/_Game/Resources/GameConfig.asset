@@ -31,14 +31,19 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 3f6794315a822e043a69aafd3afbafa4, type: 2}
   - {fileID: 11400000, guid: 7313b68ec0f2a4e4ea7ee74e326e480d, type: 2}
   - {fileID: 11400000, guid: dcba6860f7e84784fa05f7b17ad46d08, type: 2}
+  - {fileID: 11400000, guid: 52bbfb35424544d44880b5210f92584b, type: 2}
+  - {fileID: 11400000, guid: dd7bb0ba39e6efd43b53915d4ac3eb34, type: 2}
+  - {fileID: 11400000, guid: 35341c90364cd934dab74016003dbbe5, type: 2}
   raceCourses:
   - {fileID: 11400000, guid: 42c4370410f855c45952b70075238305, type: 2}
   - {fileID: 11400000, guid: 813381d140bfe404ba7bc488d1a7527a, type: 2}
   - {fileID: 11400000, guid: b225576f731164b42a865eeeeb98ec33, type: 2}
+  - {fileID: 11400000, guid: 1a4d8b3d32ab90c4987f5d470bfad40a, type: 2}
   dogfightMissions:
   - {fileID: 11400000, guid: 5322377bf76aa8342897a157e9811101, type: 2}
   - {fileID: 11400000, guid: 1aeb2084adc96224eb03a3ef4118ef90, type: 2}
   - {fileID: 11400000, guid: 418ff46584ee3744cb8a739c898d1bc8, type: 2}
+  - {fileID: 11400000, guid: e0841a565af2ca54bac2924136242463, type: 2}
   freeFlightMissions:
   - {fileID: 11400000, guid: ea84a0eb6b9743449997b66a8eba2ffe, type: 2}
   - {fileID: 11400000, guid: 117b2bca714b7d1499995c527c86fcfd, type: 2}
@@ -46,3 +51,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: be8a7d6021f8b0c49aa7e534847ca7aa, type: 2}
   - {fileID: 11400000, guid: d746c91db67c17a47af55b4b0a958a87, type: 2}
   - {fileID: 11400000, guid: f5b00d14a3b273d4ba96cf6363f8721a, type: 2}
+  maps:
+  - {fileID: 11400000, guid: 17f22c3a8e591eb4782f22ed8b7db295, type: 2}
+  - {fileID: 11400000, guid: 748a7d8dd7654c141a95e08120d86983, type: 2}
+  - {fileID: 11400000, guid: 5b6606ea623b494408efc07eedd106d3, type: 2}

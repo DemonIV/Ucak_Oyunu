@@ -5,6 +5,7 @@ using UcakOyunu.Flight;
 using UcakOyunu.Meta;
 using UcakOyunu.Monetization;
 using UcakOyunu.UI;
+using UcakOyunu.World;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -241,8 +242,8 @@ namespace UcakOyunu.Modes
 
         private void CheckLost(Vector3 position)
         {
-            bool outside = Mathf.Abs(position.x) > worldHalfSize || Mathf.Abs(position.z) > worldHalfSize ||
-                           position.y > ceiling;
+            float half = MapEnvironment.WorldHalfSize(worldHalfSize);
+            bool outside = Mathf.Abs(position.x) > half || Mathf.Abs(position.z) > half || position.y > ceiling;
             if (!outside && !IsOffCourse(position))
             {
                 if (_lostTimer > 0f) hud.HideWarning();
@@ -258,7 +259,7 @@ namespace UcakOyunu.Modes
 
         protected void RespawnAt(Vector3 position, Vector3 direction)
         {
-            position.y = Mathf.Max(position.y, 45f);
+            position.y = Mathf.Max(position.y, 45f, MapEnvironment.GroundHeight(position.x, position.z) + 60f);
             Aircraft.Revive(position, Quaternion.LookRotation(direction, Vector3.up));
             _previousPosition = position;
             _lostTimer = 0f;

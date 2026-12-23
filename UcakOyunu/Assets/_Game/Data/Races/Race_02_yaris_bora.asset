@@ -17,6 +17,7 @@ MonoBehaviour:
   description: "K\u0131vr\u0131ml\u0131 \xFC\xE7 tur. \xC7evik bir u\xE7ak iste!"
   order: 1
   isTutorial: 0
+  map: {fileID: 11400000, guid: 17f22c3a8e591eb4782f22ed8b7db295, type: 2}
   spawnPosition: {x: 953.67847, y: 182.712, z: -112.10299}
   spawnForward: {x: -0.92202336, y: -0.16331677, z: 0.35099927}
   gates:

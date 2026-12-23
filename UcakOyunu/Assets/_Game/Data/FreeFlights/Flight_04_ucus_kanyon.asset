@@ -17,6 +17,7 @@ MonoBehaviour:
   description: "Kanyonun i\xE7inden al\xE7aktan ge\xE7, aday\u0131 dolan."
   order: 3
   isTutorial: 0
+  map: {fileID: 11400000, guid: 748a7d8dd7654c141a95e08120d86983, type: 2}
   spawnPosition: {x: -111.55758, y: 110, z: -520}
   spawnForward: {x: 0, y: 0, z: 1}
   gates:

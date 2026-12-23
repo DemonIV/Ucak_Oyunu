@@ -18,6 +18,7 @@ MonoBehaviour:
     h\u0131zlan\u0131rs\u0131n."
   order: 3
   isTutorial: 0
+  map: {fileID: 11400000, guid: 17f22c3a8e591eb4782f22ed8b7db295, type: 2}
   spawnPosition: {x: -2000, y: 160, z: 400}
   spawnForward: {x: 1, y: 0, z: -0.00000004371139}
   gates:

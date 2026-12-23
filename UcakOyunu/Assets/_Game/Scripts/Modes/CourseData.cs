@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using UcakOyunu.Meta;
+using UcakOyunu.World;
 using UnityEngine;
 
 namespace UcakOyunu.Modes
@@ -38,6 +39,8 @@ namespace UcakOyunu.Modes
         public int order;
         [Tooltip("Eğitim parkuru: düşünce ücretsiz devam, ipuçları, özel ödül")]
         public bool isTutorial;
+        [Tooltip("Bölümün oynandığı harita (boşsa GameConfig'teki ilk harita)")]
+        public MapData map;
 
         [Header("Başlangıç")]
         public Vector3 spawnPosition = new Vector3(0f, 120f, -250f);

@@ -104,6 +104,17 @@ Modlar **oyuncu seviyesiyle** açılır → ilk açılışta karmaşa yok, süre
 
 Arcade ve Yarış aynı halka/checkpoint/parkur altyapısını paylaşır → önce bunlar yapılır.
 
+### 4.1 Haritalar ve gündüz/gece (Faz 12)
+Oyuncu uçmadan önce haritayı seçer, kartın altından **gündüz** ya da **gece** uçuşunu belirler; bölüm listesi o haritanınkidir.
+
+| Harita | Açılış | Modlar | Öne çıkan |
+|---|---|---|---|
+| **Kıyı Şehri** | Baştan | Arcade (eğitim + 5), Yarış (3), Dogfight (3) | Gökdelenler, nehirler, köprüler; gece ışıklı pencereler |
+| **Takımada** | Baştan (Serbest Uçuş seviye 10) | Serbest Uçuş (6) | Adalar, pistler, fener |
+| **Buzul Fiyortu** | Seviye 3 | Arcade (Fiyort Ağzı, Buzul Dili, Kuzgun Boğazı), Yarış (Fiyort Turu: fiyort → vadi → donmuş göl → boğaz, 1 tur), Dogfight (Buzul Devriyesi, fiyort ağzında) | Karlı zirveler, buzul dili ve buzdağları, donmuş göl, dar kanyon ve şelaleler, köy, fener; gece kutup ışıkları |
+
+Her harita kendi içinde sırayla açılır (aynı haritadaki önceki bölüm). Yeni harita = Blender betiği (arazi + rotalar) + `MapData` + bölüm verileri; mod sahneleri değişmez.
+
 ---
 
 ## 5. Ekonomi ("zor ama adil")
@@ -206,7 +217,8 @@ flowchart TD
     R1 --> H
     B -- Hayır --> D[Günlük ödül popup'ı<br/>7 günlük seri]
     D --> H[HANGAR / Ana Menü<br/>döner platformda seçili uçak]
-    H --> M[Mod Seçimi<br/>kilitli modlar: 'Seviye X'te açılır']
+    H --> MAP[Harita seçimi<br/>Kıyı Şehri / Takımada / Buzul Fiyortu<br/>altında Gündüz / Gece]
+    MAP --> M[Mod ve bölüm seçimi<br/>kilitli modlar: 'Seviye X'te açılır']
     H --> G[Garaj: Uçak seç / Yükselt / Satın al]
     H --> S[Mağaza: Coin paketleri, Premium, Reklamsız]
     H --> Q[Günlük görevler]
@@ -288,7 +300,7 @@ docs/GDD.md, docs/economy.xlsx (denge simülasyonu)
 | Faz | İçerik | Çıktı |
 |---|---|---|
 | **0. Kurulum** | Unity 6 LTS + URP Mobile, Input System, Cinemachine, git + Unity .gitignore, klasör yapısı, `docs/GDD.md` (bu planın detayı) | Boş ama düzenli proje |
-| **1. Modeller** | 8 model seç (lisans kaydıyla), 2–3'ünü Blender hattından geçir, prefab + `AircraftVisuals` | Hangar'da dönen 3 uçak — 🟡 6/8 (eksik: Şimşek ve Atmaca; hat: `art-source/blender/prepare_aircraft.py` → `RealAircraftBuilder`, Ayarlar'da Krediler ekranı; iniş takımı bölmeleri kapalı, Blender'da ayrılmış hareketli kontrol yüzeyleri, pervane + dönme diski, afterburner alevi, LOD, tam çözünürlük + 4x MSAA) |
+| **1. Modeller** | 8 model seç (lisans kaydıyla), 2–3'ünü Blender hattından geçir, prefab + `AircraftVisuals` | Hangar'da dönen 3 uçak — ✅ 8/8 (2026-12-22: Şimşek ← "Low-Poly Fighter Jet", Atmaca ← "MIG-21 Fishbed", ikisi de CC BY 4.0; hat: `art-source/blender/prepare_aircraft.py` → `RealAircraftBuilder`, Ayarlar'da Krediler ekranı; iniş takımı bölmeleri kapalı, Blender'da ayrılmış hareketli kontrol yüzeyleri, pervane + dönme diski, afterburner alevi, LOD, tam çözünürlük + 4x MSAA) |
 | **2. Uçuş çekirdeği** | `AircraftData`, `FlightTuning`, `AircraftController`, joystick + tilt, kamera, test sahnesi | Stat farkı **hissedilen** uçuş |
 | **3. Arcade + Meta** | Halka parkuru, 5 bölüm, sonuç ekranı, coin/XP/kayıt, Garaj/yükseltme, eğitim | **Oynanabilir dikey dilim** |
 | **4. Yarış** | Checkpoint, spline'lı AI rakipler, 3 parkur | 2. mod |
@@ -298,6 +310,7 @@ docs/GDD.md, docs/economy.xlsx (denge simülasyonu)
 | **8. Cila + Yayın** | Ses, VFX, post-process, performans, kalan 5 uçak, TestFlight testi → **soft launch** → ekonomi ayarı → yayın | Mağazada oyun |
 | **9. Kokpit + Şehir** (kullanıcı isteği, 2026-12-21) | Kokpit görünümü: jette HUD camı (canlı merdiven, hız, irtifa, yön) + iki çok işlevli ekran + kanopi yayı, pervanelide canlı ibreli altılı panel; sağ üstte kamera düğmesi (tercih saklanır). Kodla üretilen kıyı şehri (≈6.500 bina, iki nehir, körfez, asma köprüler, seyir kulesi, parklar, tekneler) Arcade, Yarış ve Dogfight haritası; parkur hatlarının altında binalar alçak | ✅ — şehrin üstünde 175-215 çizim çağrısı (hedef 150; gerekirse cephe dokuları tek atlasa) |
 | **10. Efektler** (kullanıcı isteği, 2026-12-21) | Füze: kanatçıklı gövde, roket alevi, motor ışığı, uzun beyaz duman izi, atış bulutu; patlama: çakma, ateş topu, kara duman, dumanlı enkaz, şok halkası, ışık. Motor: afterburner tutuşması, pervaneli egzoz dumanı, hasara göre duman ve yangın, yanarak düşme ve enkaz dumanı. Tek parçacık shader'ı, kodla üretilen dokular | ✅ |
+| **12. Haritalar** (kullanıcı isteği, 2026-12-23) | Moddan bağımsız haritalar (`MapData`, `CourseData.map`, `MapEnvironment`), Hangar'da harita seçimi ve altında gündüz/gece. Blender'da kodla üretilen Buzul Fiyortu (12 km arazi, LOD, pişmiş dağ gölgesi, köy, fener, buzdağları) + 3 parkur, 1 yarış, 1 dogfight; gece: yıldızlı gök, ay ışığı, kutup ışıkları, şehirde ışıklı pencereler | ✅ — sırada: Kızıl Kanyon, Volkan Adası, Açık Deniz (plan) |
 | **11. Manevralar** (kullanıcı isteği, 2026-12-21) | Akıcı ve tepkili kontrol (atalet, sert çekiş), gerçekçi enerji (dönüşte ve tırmanışta hız kaybı, tutunma kaybı ve uyarısı), akrobasi düğmesi (tonoz, looping, Immelmann, Split-S), kanat yoğuşma buharı; pervaneli boost'ta kara duman yerine sarı-turuncu egzoz alevi (bkz. §3.2) | ✅ |
 
 Not: Faz 5 sonrası (2 mod + monetizasyon) kapalı testte ekonomi verisi toplamak, 4 modu bitirip sonra ayarlamaktan çok daha verimli.

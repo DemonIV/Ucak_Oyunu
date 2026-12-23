@@ -1,0 +1,60 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cefa92a1e60766d4883ee1df7c2d22d5, type: 3}
+  m_Name: Map_buzul
+  m_EditorClassIdentifier: UcakOyunu.Runtime::UcakOyunu.World.MapData
+  id: buzul
+  displayName: Buzul Fiyortu
+  description: "Karl\u0131 zirveler, buzul dili, donmu\u015F g\xF6l ve dar bir kanyon."
+  order: 2
+  requiredLevel: 3
+  environmentPrefab: {fileID: 2924787707525261450, guid: 993aa98b81d520c4690f2a72ddd8b9d1, type: 3}
+  heightField: {fileID: 11400000, guid: b82f99d550533a94a95f1afc686668a3, type: 2}
+  worldHalfSize: 5850
+  dayPreview: {fileID: 21300000, guid: 4e88c888d154caa42bf1530f0cfe1096, type: 3}
+  nightPreview: {fileID: 21300000, guid: ce4c240719812bf4ab9ea9090d3603d1, type: 3}
+  accent: {r: 0.45, g: 0.8, b: 1, a: 1}
+  day:
+    apply: 1
+    sunEuler: {x: 32, y: -50, z: 0}
+    sunColor: {r: 1, g: 0.95, b: 0.88, a: 1}
+    sunIntensity: 1.35
+    shadowStrength: 0.85
+    skybox: {fileID: 2100000, guid: 5413a178a7b4af049a4328bcf8131843, type: 2}
+    ambientSky: {r: 0.68, g: 0.76, b: 0.9, a: 1}
+    ambientEquator: {r: 0.58, g: 0.62, b: 0.68, a: 1}
+    ambientGround: {r: 0.32, g: 0.3, b: 0.28, a: 1}
+    fogColor: {r: 0.76, g: 0.83, b: 0.91, a: 1}
+    fogDensity: 0.0003
+    reflectionIntensity: 1
+    reflection: {fileID: 0}
+    bakedSun: 1
+  night:
+    apply: 1
+    sunEuler: {x: 34, y: -48, z: 0}
+    sunColor: {r: 0.6, g: 0.7, b: 1, a: 1}
+    sunIntensity: 0.8
+    shadowStrength: 0.7
+    skybox: {fileID: 2100000, guid: 1c86de74486a34746915875994f6d86b, type: 2}
+    ambientSky: {r: 0.19, g: 0.23, b: 0.37, a: 1}
+    ambientEquator: {r: 0.11, g: 0.13, b: 0.19, a: 1}
+    ambientGround: {r: 0.04, g: 0.04, b: 0.05, a: 1}
+    fogColor: {r: 0.07, g: 0.1, b: 0.15, a: 1}
+    fogDensity: 0.00032
+    reflectionIntensity: 0.4
+    reflection: {fileID: 8900000, guid: 54d20fcce1fee6446b1c65ccf1f7f777, type: 2}
+    bakedSun: 0.8
+  nightMaterials:
+  - from: {fileID: 2100000, guid: d260b10e42389f946a726e9bc2290280, type: 2}
+    to: {fileID: 2100000, guid: c1071e757aa039248a7fba7b187619e3, type: 2}
+  - from: {fileID: 2100000, guid: f51c66334682d614ba5d4344928a4a77, type: 2}
+    to: {fileID: 2100000, guid: aa741e986eedca74a92f7abf4a9bba68, type: 2}

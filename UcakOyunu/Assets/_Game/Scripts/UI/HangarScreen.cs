@@ -7,6 +7,7 @@ using UcakOyunu.Data;
 using UcakOyunu.Meta;
 using UcakOyunu.Modes;
 using UcakOyunu.Monetization;
+using UcakOyunu.World;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
@@ -14,7 +15,7 @@ using UnityEngine.UI;
 namespace UcakOyunu.UI
 {
     /// <summary>
-    /// Ana menü + garaj: uçakları gez, satın al/seç, statları yükselt, bedava coin (reklam), bölüm seç ve uç.
+    /// Ana menü + garaj: uçakları gez, satın al/seç, statları yükselt, bedava coin (reklam), harita (gündüz/gece) ve bölüm seç, uç.
     /// </summary>
     public sealed class HangarScreen : MonoBehaviour
     {
@@ -58,6 +59,14 @@ namespace UcakOyunu.UI
         [SerializeField] private CourseCardView tutorialCard;
         [SerializeField] private CourseCardView[] courseCards = Array.Empty<CourseCardView>();
 
+        [Header("Harita seçimi")]
+        [SerializeField] private GameObject mapPanel;
+        [SerializeField] private Button mapBackButton;
+        [SerializeField] private Button mapContinueButton;
+        [SerializeField] private TMP_Text mapHintText;
+        [SerializeField] private MapCardView[] mapCards = Array.Empty<MapCardView>();
+        [SerializeField] private TMP_Text courseMapText;
+
         [Header("Bildirim")]
         [SerializeField] private GameObject toastRoot;
         [SerializeField] private TMP_Text toastText;
@@ -77,6 +86,8 @@ namespace UcakOyunu.UI
         private List<AircraftData> _aircraft;
         private int _index;
         private GameModeType _mode = GameModeType.Arcade;
+        private MapData _map;
+        private bool _night;
         private Coroutine _toast;
 
         private static ProgressionService Progression => GameServices.Progression;
@@ -93,11 +104,11 @@ namespace UcakOyunu.UI
             nextButton.onClick.AddListener(() => Browse(1));
             actionButton.onClick.AddListener(OnActionClicked);
             foreach (var row in statRows) row.UpgradeClicked += OnUpgradeClicked;
-            playButton.onClick.AddListener(OpenCourseSelect);
+            playButton.onClick.AddListener(OpenMapSelect);
             freeCoinsButton.onClick.AddListener(OnFreeCoinsClicked);
             settingsButton.onClick.AddListener(settings.Show);
             settings.ProgressReset += SceneFlow.GoToHangar;
-            courseBackButton.onClick.AddListener(() => coursePanel.SetActive(false));
+            courseBackButton.onClick.AddListener(BackToMaps);
             for (int i = 0; i < modeTabs.Length && i < Modes.Length; i++)
             {
                 var mode = Modes[i];
@@ -105,8 +116,20 @@ namespace UcakOyunu.UI
             }
             tutorialCard.Clicked += SceneFlow.PlayCourse;
             foreach (var card in courseCards) card.Clicked += SceneFlow.PlayCourse;
+            mapBackButton.onClick.AddListener(() => mapPanel.SetActive(false));
+            mapContinueButton.onClick.AddListener(OpenCourseSelect);
+            foreach (var card in mapCards)
+            {
+                card.Clicked += OnMapClicked;
+                card.TimeClicked += OnMapTimeClicked;
+            }
+
+            _map = Config.FindMap(GameSettings.SelectedMapId);
+            if (_map == null || !Progression.IsMapUnlocked(_map)) _map = Config.DefaultMap;
+            _night = GameSettings.NightMode;
 
             Progression.Changed += Refresh;
+            mapPanel.SetActive(false);
             coursePanel.SetActive(false);
             toastRoot.SetActive(false);
 
@@ -124,8 +147,12 @@ namespace UcakOyunu.UI
         {
             var keyboard = Keyboard.current;
             if (keyboard == null) return;
-            if (keyboard.escapeKey.wasPressedThisFrame && coursePanel.activeSelf) coursePanel.SetActive(false);
-            if (coursePanel.activeSelf) return;
+            if (keyboard.escapeKey.wasPressedThisFrame)
+            {
+                if (coursePanel.activeSelf) BackToMaps();
+                else if (mapPanel.activeSelf) mapPanel.SetActive(false);
+            }
+            if (coursePanel.activeSelf || mapPanel.activeSelf) return;
             if (keyboard.leftArrowKey.wasPressedThisFrame) Browse(-1);
             if (keyboard.rightArrowKey.wasPressedThisFrame) Browse(1);
         }
@@ -146,6 +173,7 @@ namespace UcakOyunu.UI
             RefreshTopBar();
             RefreshAircraft();
             RefreshBottomBar();
+            if (mapPanel.activeSelf) RefreshMaps();
             if (coursePanel.activeSelf) RefreshCourses();
         }
 
@@ -311,7 +339,11 @@ namespace UcakOyunu.UI
         {
             var rewards = SceneFlow.LastRewards;
             SceneFlow.LastRewards = null;
-            if (rewards == null || rewards.unlockedAircraft.Count == 0) return;
+            if (rewards == null) return;
+            foreach (var map in Config.maps)
+                if (map != null && map.requiredLevel > rewards.levelBefore && map.requiredLevel <= rewards.levelAfter)
+                    Toast($"Seviye {rewards.levelAfter}! Yeni harita açıldı: {map.displayName}");
+            if (rewards.unlockedAircraft.Count == 0) return;
 
             var unlocked = rewards.unlockedAircraft[0];
             int index = _aircraft.IndexOf(unlocked);
@@ -322,15 +354,77 @@ namespace UcakOyunu.UI
             Toast($"Seviye {rewards.levelAfter}! {unlocked.displayName} artık satın alınabilir.");
         }
 
+        // ---------------- Harita seçimi ----------------
+
+        private void OpenMapSelect()
+        {
+            mapPanel.SetActive(true);
+            RefreshMaps();
+        }
+
+        private void RefreshMaps()
+        {
+            var maps = Config.maps;
+            for (int i = 0; i < mapCards.Length; i++)
+            {
+                var map = i < maps.Count ? maps[i] : null;
+                mapCards[i].Show(map, Progression.IsMapUnlocked(map), map == _map, _night, map != null ? ModesOn(map) : string.Empty);
+            }
+            if (mapHintText != null)
+                mapHintText.text = _map != null ? $"{_map.displayName}  ·  {(_night ? "Gece" : "Gündüz")}  ·  {_map.description}" : string.Empty;
+        }
+
+        private static string ModesOn(MapData map)
+        {
+            var names = new List<string>();
+            foreach (var mode in Modes)
+                if (Config.CoursesFor(mode, map).Count > 0) names.Add(ModeNames.Get(mode));
+            return names.Count > 0 ? string.Join(" · ", names) : "Yakında";
+        }
+
+        private void OnMapClicked(MapData map) => SelectMap(map, _night);
+
+        private void OnMapTimeClicked(MapData map, bool night) => SelectMap(map, night);
+
+        private void SelectMap(MapData map, bool night)
+        {
+            if (!Progression.IsMapUnlocked(map))
+            {
+                Toast($"{map.displayName} seviye {map.requiredLevel}'te açılır. Parkurlarda XP kazan!");
+                return;
+            }
+            _map = map;
+            _night = night;
+            GameSettings.SelectedMapId = map.id;
+            GameSettings.NightMode = night;
+            RefreshMaps();
+        }
+
         // ---------------- Bölüm seçimi ----------------
 
         private void OpenCourseSelect()
         {
+            if (_map == null || !Progression.IsMapUnlocked(_map)) _map = Config.DefaultMap;
+            mapPanel.SetActive(false);
             coursePanel.SetActive(true);
-            SelectMode(Progression.IsModeUnlocked(SceneFlow.LastMode) ? SceneFlow.LastMode : GameModeType.Arcade);
+            var mode = SceneFlow.LastMode;
+            if (!Progression.IsModeUnlocked(mode) || !IsPlayable(mode))
+            {
+                mode = GameModeType.Arcade;
+                foreach (var m in Modes)
+                    if (Progression.IsModeUnlocked(m) && IsPlayable(m)) { mode = m; break; }
+            }
+            SelectMode(mode);
         }
 
-        private static bool IsPlayable(GameModeType mode) => Config.CoursesFor(mode).Count > 0;
+        /// <summary>Bölüm panelinden harita seçimine geri dön.</summary>
+        private void BackToMaps()
+        {
+            coursePanel.SetActive(false);
+            OpenMapSelect();
+        }
+
+        private bool IsPlayable(GameModeType mode) => Config.CoursesFor(mode, _map).Count > 0;
 
         private void SelectMode(GameModeType mode)
         {
@@ -338,7 +432,7 @@ namespace UcakOyunu.UI
             if (!unlocked || !IsPlayable(mode))
             {
                 Toast(unlocked
-                    ? $"{ModeNames.Get(mode)} çok yakında geliyor!"
+                    ? $"{ModeNames.Get(mode)} bu haritada yok. Başka bir harita seç!"
                     : $"{ModeNames.Get(mode)} seviye {Config.economy.UnlockLevel(mode)}'de açılır.");
                 return;
             }
@@ -356,14 +450,17 @@ namespace UcakOyunu.UI
             {
                 var mode = Modes[i];
                 string sub = !Progression.IsModeUnlocked(mode) ? $"Seviye {Config.economy.UnlockLevel(mode)}"
-                    : IsPlayable(mode) ? $"{Progression.TotalStars(mode)} yıldız"
-                    : "Yakında";
+                    : IsPlayable(mode) ? $"{Progression.TotalStars(mode, _map)} yıldız"
+                    : "Bu haritada yok";
                 modeTabLabels[i].text = $"{ModeNames.Upper(mode)}\n<size=65%>{sub}</size>";
             }
 
-            // Kartlar sırayla dolar: Arcade'de ilk yuva eğitim, diğerlerinde doğrudan 1. bölüm.
-            var courses = Config.CoursesFor(_mode);
-            bool arcade = _mode == GameModeType.Arcade;
+            if (courseMapText != null)
+                courseMapText.text = _map != null ? $"{TextUtil.UpperTr(_map.displayName)}  ·  {(_night ? "GECE" : "GÜNDÜZ")}" : string.Empty;
+
+            // Kartlar sırayla dolar: eğitimin haritasında Arcade'in ilk yuvası eğitim, diğerlerinde doğrudan 1. bölüm.
+            var courses = Config.CoursesFor(_mode, _map);
+            bool arcade = _mode == GameModeType.Arcade && Config.tutorialCourse != null && Config.MapOf(Config.tutorialCourse) == _map;
             if (arcade) ShowCard(tutorialCard, Config.tutorialCourse, 0);
             else ShowCard(tutorialCard, courses.Count > 0 ? courses[0] : null, 1);
 
@@ -379,7 +476,7 @@ namespace UcakOyunu.UI
                 {
                     GameModeType.Race => "İlk 3'e gir, sonraki yarışı aç. Hız ve ivme burada kazandırır!",
                     GameModeType.Dogfight => "Düşman dalgalarını temizle. Ateş, dayanıklılık ve manevra burada kazandırır!",
-                    GameModeType.FreeFlight => "Adaları gez, görevleri tamamla, piste in.",
+                    GameModeType.FreeFlight => "Haritayı gez, görevleri tamamla, piste in.",
                     _ => "Halkalardan geç, süreyi kısalt, 3 yıldızı topla!"
                 };
         }

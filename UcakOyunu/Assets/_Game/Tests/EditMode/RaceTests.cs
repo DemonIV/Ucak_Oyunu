@@ -175,13 +175,15 @@ namespace UcakOyunu.Tests
         public void ProjectAssets_RacesAreValid()
         {
             var config = Resources.Load<GameConfig>(GameConfig.ResourcePath);
-            Assert.That(config.raceCourses, Has.Count.EqualTo(3));
+            // Şehirdeki 3 yarış şehrin sınırları içinde; fiyort yarışının araziyle ilişkisi MapTests'te.
+            Assert.That(config.CoursesFor(GameModeType.Race, config.DefaultMap), Has.Count.EqualTo(3));
             var ids = new HashSet<string>();
             foreach (var race in config.raceCourses)
             {
                 Assert.That(ids.Add(race.id), Is.True, race.id);
                 Assert.That(race.rivals.Count, Is.InRange(3, 5), race.displayName);
                 foreach (var rival in race.rivals) Assert.That(rival.aircraft, Is.Not.Null, race.displayName);
+                if (config.MapOf(race) != config.DefaultMap) continue;
 
                 var path = race.BuildPath();
                 for (float d = 0f; d < path.Length; d += 20f)

@@ -2,6 +2,7 @@ using System;
 using TMPro;
 using UcakOyunu.Flight;
 using UcakOyunu.UI;
+using UcakOyunu.World;
 using Unity.Cinemachine;
 using Unity.Cinemachine.TargetTracking;
 using UnityEditor;
@@ -34,6 +35,19 @@ namespace UcakOyunu.EditorTools
             RenderSettings.fogDensity = 0.00045f;
             RenderSettings.fogColor = new Color(0.72f, 0.8f, 0.9f);
             RenderSettings.ambientMode = AmbientMode.Skybox;
+        }
+
+        /// <summary>
+        /// Harita yükleyicisi: sahnenin yerleşik çevresi (şehir/ada) <paramref name="mapId"/> haritasıdır; başka haritanın bölümü
+        /// oynanınca o haritanın prefabı yüklenir. Gündüz/gece ışığını da uygular. Güneş: RenderSettings.sun (SetupDaylight'tan sonra çağır).
+        /// </summary>
+        public static MapEnvironment AddMapEnvironment(string mapId, GameObject builtInEnvironment)
+        {
+            var map = MapSetup.LoadMap(mapId);
+            if (map == null) Debug.LogWarning($"[UcakOyunu] '{mapId}' haritası yok: önce '5. Ekonomi, Parkurlar ve GameConfig' çalıştır.");
+            var environment = new GameObject("MapEnvironment").AddComponent<MapEnvironment>();
+            UiKit.Set(environment, ("defaultMap", map), ("builtInEnvironment", builtInEnvironment), ("sun", RenderSettings.sun));
+            return environment;
         }
 
         public static void SetupFlightCamera(Camera camera)

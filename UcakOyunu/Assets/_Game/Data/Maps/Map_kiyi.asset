@@ -1,0 +1,68 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cefa92a1e60766d4883ee1df7c2d22d5, type: 3}
+  m_Name: Map_kiyi
+  m_EditorClassIdentifier: UcakOyunu.Runtime::UcakOyunu.World.MapData
+  id: kiyi
+  displayName: "K\u0131y\u0131 \u015Eehri"
+  description: "G\xF6kdelenler, k\u0131rm\u0131z\u0131 k\xF6pr\xFC ve liman."
+  order: 0
+  requiredLevel: 1
+  environmentPrefab: {fileID: 0}
+  heightField: {fileID: 0}
+  worldHalfSize: 2900
+  dayPreview: {fileID: 21300000, guid: 9fdb1727a9e923845a9ef930efb2184b, type: 3}
+  nightPreview: {fileID: 21300000, guid: 14adf4f22ea083642b9056b021d09e59, type: 3}
+  accent: {r: 0.95, g: 0.55, b: 0.1, a: 1}
+  day:
+    apply: 0
+    sunEuler: {x: 0, y: 0, z: 0}
+    sunColor: {r: 0, g: 0, b: 0, a: 0}
+    sunIntensity: 0
+    shadowStrength: 0
+    skybox: {fileID: 0}
+    ambientSky: {r: 0, g: 0, b: 0, a: 0}
+    ambientEquator: {r: 0, g: 0, b: 0, a: 0}
+    ambientGround: {r: 0, g: 0, b: 0, a: 0}
+    fogColor: {r: 0, g: 0, b: 0, a: 0}
+    fogDensity: 0
+    reflectionIntensity: 0
+    reflection: {fileID: 0}
+    bakedSun: 1
+  night:
+    apply: 1
+    sunEuler: {x: 34, y: -48, z: 0}
+    sunColor: {r: 0.6, g: 0.7, b: 1, a: 1}
+    sunIntensity: 0.45
+    shadowStrength: 0.7
+    skybox: {fileID: 2100000, guid: 27d2beb225ceb8641ad0571b6fd0f816, type: 2}
+    ambientSky: {r: 0.19, g: 0.23, b: 0.37, a: 1}
+    ambientEquator: {r: 0.11, g: 0.13, b: 0.19, a: 1}
+    ambientGround: {r: 0.04, g: 0.04, b: 0.05, a: 1}
+    fogColor: {r: 0.07, g: 0.095, b: 0.15, a: 1}
+    fogDensity: 0.0004
+    reflectionIntensity: 0.4
+    reflection: {fileID: 8900000, guid: 54d20fcce1fee6446b1c65ccf1f7f777, type: 2}
+    bakedSun: 0.8
+  nightMaterials:
+  - from: {fileID: 2100000, guid: 6b1e0de5917c0d6458ae74e8d530b47a, type: 2}
+    to: {fileID: 2100000, guid: 566fa052ca14acd4fb0d7272bd8e8bd0, type: 2}
+  - from: {fileID: 2100000, guid: 4da3337c7a320e142b5c5acdca667ca2, type: 2}
+    to: {fileID: 2100000, guid: 34ebf543d03b1664f8c8234245794fda, type: 2}
+  - from: {fileID: 2100000, guid: ff6cb7d128048f344b83bd0313c03df7, type: 2}
+    to: {fileID: 2100000, guid: 87bd1f4105cc97c458420c4a6a56fb2f, type: 2}
+  - from: {fileID: 2100000, guid: e0e4fe23dc658254e8a663081d35ed67, type: 2}
+    to: {fileID: 2100000, guid: 68ce844d55797a248a686e3a073f4a98, type: 2}
+  - from: {fileID: 2100000, guid: 7cbb8ed19adb57247bab9d5c36d36fd2, type: 2}
+    to: {fileID: 2100000, guid: 915cb543dde1d194ab721ee2eecf05ee, type: 2}
+  - from: {fileID: 2100000, guid: c7faa5c475f935948a229539781f148c, type: 2}
+    to: {fileID: 2100000, guid: 3367e286ecb55dd45b6c9074c6e9eded, type: 2}
