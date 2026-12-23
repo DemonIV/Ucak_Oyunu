@@ -65,6 +65,19 @@ namespace UcakOyunu.EditorTools
                 Credit = "\"F 16 C\" — Uxman (sketchfab.com/Usman1684) · sketchfab.com/3d-models/f-16-c-1a4a3013741e4fa5a70f5548958c21f0 · " +
                          "CC BY 4.0 (creativecommons.org/licenses/by/4.0) · Değiştirildi: ölçek ve yön ayarlandı, kontrol yüzeyleri ayrıldı, dokular dönüştürüldü.",
             },
+            new Spec
+            {
+                Id = "simsek", Folder = "Simsek", Smoothness = 0.35f,
+                Eye = new Vector3(0f, -0.05f, 2.65f), // kanopi dokuda boyalı (ayrı cam yok): kanopi tepesinin 0,18 m altı
+                Credit = "\"Low-Poly Fighter Jet\" — reizergideon (sketchfab.com/reizergideon) · sketchfab.com/3d-models/low-poly-fighter-jet-95f90eff9a6542bda178f3fca0be6950 · " +
+                         "CC BY 4.0 (creativecommons.org/licenses/by/4.0) · Değiştirildi: ölçek ve yön ayarlandı, seyir ışıkları çıkarıldı, stabilizeler ve dikey kuyruklar hareketli parça olarak ayrıldı, yeni UV ile yeniden boyandı.",
+            },
+            new Spec
+            {
+                Id = "atmaca", Folder = "Atmaca", Metallic = 0.2f, Smoothness = 0.45f,
+                Credit = "\"MIG-21 Fishbed - cold war era fighter - free\" — NETRUNNER_pl (sketchfab.com/NETRUNNER_pl) · sketchfab.com/3d-models/mig-21-fishbed-cold-war-era-fighter-free-18927e007c3b47ed9e676f88b4adb578 · " +
+                         "CC BY 4.0 (creativecommons.org/licenses/by/4.0) · Değiştirildi: tek uçak ve boya seçildi, pilot, silahlar ve bort numaraları çıkarıldı, yatış düzeltildi, kontrol yüzeyleri ayrıldı, dokular birleştirildi.",
+            },
             new Spec { Id = "hayalet", Folder = "Hayalet", Credit = Cc0("5650572af6c14dc09e1fd77d98724a1a") },
             new Spec { Id = "anka", Folder = "Anka", Credit = Cc0("3b5c6ecdbc54480384411551457217a6") },
         };

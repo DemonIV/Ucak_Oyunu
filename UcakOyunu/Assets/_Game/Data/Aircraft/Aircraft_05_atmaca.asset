@@ -27,9 +27,14 @@ MonoBehaviour:
   coinPrice: 35000
   requiredPlayerLevel: 8
   iapProductId: 
-  modelPrefab: {fileID: 4024683389823121609, guid: 8613970cfadbac044b68ab24eb73db76, type: 3}
+  modelPrefab: {fileID: 369757211759987848, guid: 4dd75705658a4a646a35cc1f42df14eb, type: 3}
   icon: {fileID: 0}
-  modelCredit: 
+  modelCredit: "\"MIG-21 Fishbed - cold war era fighter - free\" \u2014 NETRUNNER_pl
+    (sketchfab.com/NETRUNNER_pl) \xB7 sketchfab.com/3d-models/mig-21-fishbed-cold-war-era-fighter-free-18927e007c3b47ed9e676f88b4adb578
+    \xB7 CC BY 4.0 (creativecommons.org/licenses/by/4.0) \xB7 De\u011Fi\u015Ftirildi:
+    tek u\xE7ak ve boya se\xE7ildi, pilot, silahlar ve bort numaralar\u0131 \xE7\u0131kar\u0131ld\u0131,
+    yat\u0131\u015F d\xFCzeltildi, kontrol y\xFCzeyleri ayr\u0131ld\u0131, dokular
+    birle\u015Ftirildi."
   upgradeBaseCost: 580
   maxUpgradeLevel: 5
   pointsPerUpgradeLevel: 2

@@ -14,7 +14,7 @@ namespace UcakOyunu.Tests
     /// <summary>Gerçek (üçüncü taraf) uçak modelleri: lisans kredisi, oyun ölçeği, görsel kurulum.</summary>
     public sealed class AircraftModelTests
     {
-        private static readonly string[] RealModelIds = { "serce", "dogan", "kartal", "yildirim", "hayalet", "anka" };
+        private static readonly string[] RealModelIds = { "serce", "dogan", "kartal", "simsek", "atmaca", "yildirim", "hayalet", "anka" };
         private readonly List<Object> _created = new List<Object>();
 
         [TearDown]

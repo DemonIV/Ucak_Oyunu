@@ -42,6 +42,7 @@ UNITY_ART = os.path.join(REPO, "UcakOyunu", "Assets", "_Game", "Art", "Aircraft"
 #   "flat"  : beyaz pikselleri kutunun ortanca rengine boyar (düz boyalı yüzeydeki beyaz nişan)
 #   "rect"  : kutuyu verilen (x, y) noktasının rengine boyar (blok kamuflajın bloklarını keskin kenarla onarır)
 #   "stroke": kutuya değil, iki nokta arasına (x0, y0, kalınlık0, x1, y1, kalınlık1, örnek x, örnek y) şerit çizer
+#   "ink"   : saf siyah yazıyı (UV boşluğuyla aynı renk) çevreden doldurur; kutu tümüyle boyalı alanda olmalı
 # Su-57 gövde yanlarındaki bort numarası: mavi zemin, alttaki iki blok sırası yerinde kalır.
 SU57_NUMBER = [((610, 116, 708, 140), "rect", (600, 110)),
                ((638, 140, 656, 144), "rect", (646, 148)), ((677, 140, 708, 144), "rect", (690, 147))]
@@ -308,6 +309,57 @@ SPECS = {
         closeups={
             "tail": ((0.0, 4.4, 0.0), (-0.8, 0.9, 0.5), 7.0),
         },
+    ),
+    # Şimşek (ilk jet) ← "Low-Poly Fighter Jet" — reizergideon, CC BY 4.0. 596 üçgen, 256 px piksel doku.
+    "simsek": dict(
+        name="Simsek", source="lowpoly-jet/scene.gltf", rotate_z=180.0, length=12.0,
+        drop_objects=set(), drop_materials=[r"light_texture"], glass_materials=[],   # seyir ışıkları atılır
+        # Kanat, dikey kuyruklar tek parça; yatay stabilizeler ayrı: tümü hareketli (veterin %30'undan döner).
+        surfaces=[
+            dict(name="Elevon_N", box=(-2.90, -0.75, 3.40, 6.05, -0.90, -0.70), vertical=False, hinge=0.3),
+            dict(name="Elevon_P", box=(0.75, 2.90, 3.40, 6.05, -0.90, -0.70), vertical=False, hinge=0.3),
+            # İkiz dikey kuyruk tek parça: tümü hareketli dümen (kökten, veterin ortasından döner).
+            dict(name="Rudder_N", box=(-0.95, -0.75, 3.15, 5.30, -0.75, 1.32), vertical=True, hinge=0.5),
+            dict(name="Rudder_P", box=(0.75, 0.95, 3.15, 5.30, -0.75, 1.32), vertical=True, hinge=0.5),
+        ],
+        nozzles=[(-0.35, 5.03, -0.85, 0.21), (0.35, 5.03, -0.85, 0.21)],   # çıkış halkası (x, y, z, alev yarıçapı)
+        body_tris=None,
+        # Yeni boya: kaynağın 256 px piksel dokusu yalnız panel çizgisi ayrıntısı olarak kullanılır (bkz. livery_simsek).
+        livery="simsek", livery_size=2048,
+        textures=dict(base=("lowpoly-jet/textures/f15_texture.png_baseColor.png", 2048, [])),
+    ),
+    # Atmaca (hafif süpersonik avcı) ← "MIG-21 Fishbed - cold war era fighter - free" — NETRUNNER_pl, CC BY 4.0.
+    # Dosyada üç uçak var (yerde duran + iki uçuş boyası): çöl boyalı ikinci uçuş sürümünün gövdesi, burun konisi,
+    # lülesi, kanopisi ve küçük parçaları alınır; pilot, füzeler, depolar, kokpit içi ve iz şeritleri atılır.
+    "atmaca": dict(
+        name="Atmaca", source="mig21/scene.gltf", rotate_z=90.0, roll=-30.0, length=12.6, part_weld=0.0,   # uçuş sürümü 30° yatık
+        keep_objects={"Object_43", "Object_44", "Object_45", "Object_46", "Object_47", "Object_55", "Object_56",
+                      "Object_58", "Object_60", "Object_61"},
+        drop_objects=set(), drop_materials=[], glass_materials=[r"^glass\.001$"],
+        # Kontrol yüzeyleri kaynakta gövdeyle tek kabuk: menteşe hattından kesilir (cut). Stabilizeler tümü hareketli.
+        surfaces=[
+            dict(name="Aileron_N", box=(-2.80, -1.80, 2.10, 2.60, -0.95, -0.55), vertical=False, hinge=0.0, cut=True),
+            dict(name="Aileron_P", box=(1.80, 2.80, 2.10, 2.60, -0.95, -0.55), vertical=False, hinge=0.0, cut=True),
+            dict(name="Elevon_N", box=(-1.70, -0.50, 3.00, 6.10, -0.80, -0.52), vertical=False, hinge=0.3, cut=True),
+            dict(name="Elevon_P", box=(0.50, 1.70, 3.00, 6.10, -0.80, -0.52), vertical=False, hinge=0.3, cut=True),
+            dict(name="Rudder", box=(-0.10, 0.10, 5.55, 6.35, 0.35, 1.32), vertical=True, hinge=0.0, cut=True),
+        ],
+        nozzles=[(0.0, 5.40, -0.45, 0.28)],   # lüle ağzı (iç yarıçap ~0,38 m)
+        body_tris=None,
+        closeups={"nose": ((0.0, -3.5, 0.2), (0.8, -0.9, 0.35), 6.0), "tail": ((0.0, 4.2, 0.2), (-0.8, 0.9, 0.5), 6.0)},
+        atlas=dict(size=(2048, 2048), cells=[
+            dict(mat=r"^mig21_2$", base="mig21/textures/mig21_2_baseColor.png", box=(0, 0, 2048, 2048), mr=(0.0, 0.5), erase=[
+                # Bort numarası "350": gövdenin iki yanı ve dikey kuyruğun iki yüzü (saf siyah yazı).
+                ((148, 164, 230, 352), "ink"), ((384, 1356, 470, 1544), "ink"),
+                ((1572, 146, 1608, 250), "ink"), ((1330, 426, 1366, 540), "ink"),
+            ]),
+            # Dokusuz malzemeler: dokunun boş sağ alt köşesine (UV kullanmıyor, siyah) 128 px düz renk hücreleri.
+            dict(mat=r"^dziob$", color=(0.17, 0.25, 0.03), box=(1280, 1664, 1408, 1792), mr=(0.0, 0.5)),       # burun konisi
+            dict(mat=r"^Black_matte$", color=(0.11, 0.11, 0.11), box=(1408, 1664, 1536, 1792), mr=(0.0, 0.8)),
+            dict(mat=r"^steel$", color=(0.60, 0.64, 0.68), box=(1536, 1664, 1664, 1792), mr=(0.9, 0.35)),
+            dict(mat=r"^metal$", color=(0.82, 0.84, 0.89), box=(1664, 1664, 1792, 1792), mr=(0.8, 0.3)),
+            dict(mat=r"^glow$", color=(0.12, 0.09, 0.07), box=(1792, 1664, 1920, 1792), mr=(0.3, 0.6)),        # lüle içi
+        ]),
     ),
 }
 
@@ -764,14 +816,64 @@ def extract_parts(obj, boxes):
     return new
 
 
+def cut_parts(obj, box):
+    """Gövdeye kaynaşık yüzeyi kutu sınırlarından keser: kutuya değen yüzler kutunun altı düzlemiyle bölünür, ağırlık
+    merkezi kutu içinde kalan yüzler yeni objeye ayrılır (kaynakta ayrı modellenmemiş kanatçık / dümen). Yoksa None."""
+    x0, x1, y0, y1, z0, z1 = box
+    bm = bmesh.new()
+    bm.from_mesh(obj.data)
+
+    def touching():
+        out = []
+        for f in bm.faces:
+            co = [v.co for v in f.verts]
+            if (min(c.x for c in co) <= x1 and max(c.x for c in co) >= x0 and min(c.y for c in co) <= y1 and
+                    max(c.y for c in co) >= y0 and min(c.z for c in co) <= z1 and max(c.z for c in co) >= z0):
+                out.append(f)
+        return out
+
+    for co, no in (((x0, 0, 0), (1, 0, 0)), ((x1, 0, 0), (1, 0, 0)), ((0, y0, 0), (0, 1, 0)),
+                   ((0, y1, 0), (0, 1, 0)), ((0, 0, z0), (0, 0, 1)), ((0, 0, z1), (0, 0, 1))):
+        faces = touching()
+        geom = list({e for f in faces for e in f.edges}) + faces + list({v for f in faces for v in f.verts})
+        bmesh.ops.bisect_plane(bm, geom=geom, plane_co=co, plane_no=no, dist=1e-5)
+    bm.faces.index_update()  # to_mesh yüzleri bu sırayla yazar
+    ids = {f.index for f in bm.faces if inside(f.calc_center_median(), f.calc_center_median(), box)}
+    bm.to_mesh(obj.data)
+    bm.free()
+    obj.data.update()
+    if not ids:
+        return None
+    select_only([obj])
+    bpy.ops.object.mode_set(mode='EDIT')
+    bpy.ops.mesh.select_mode(type='FACE')
+    bpy.ops.mesh.select_all(action='DESELECT')
+    ebm = bmesh.from_edit_mesh(obj.data)
+    ebm.faces.ensure_lookup_table()
+    for f in ebm.faces:
+        f.select_set(f.index in ids)
+    ebm.select_flush_mode()
+    bmesh.update_edit_mesh(obj.data)
+    before = set(bpy.data.objects)
+    bpy.ops.mesh.separate(type='SELECTED')
+    new = next(o for o in bpy.data.objects if o not in before)
+    bpy.ops.object.mode_set(mode='OBJECT')
+    return new
+
+
 def extract_surface(body_objs, surface):
-    """Kontrol yüzeyini ayrı objeye ayırır: kök menteşede, '<ad>_Axis' boşluğu menteşe yönünde 1 m ötede."""
-    pieces = [p for p in (extract_parts(o, [surface["box"]]) for o in body_objs) if p]
+    """Kontrol yüzeyini ayrı objeye ayırır: kök menteşede, '<ad>_Axis' boşluğu menteşe yönünde 1 m ötede.
+    cut=True: yüzey gövdeyle tek parça modellenmiş, kutu sınırlarından kesilir (bkz. cut_parts)."""
+    if surface.get("cut"):
+        pieces = [p for p in (cut_parts(o, surface["box"]) for o in body_objs) if p]
+    else:
+        pieces = [p for p in (extract_parts(o, [surface["box"]]) for o in body_objs) if p]
     if not pieces:
         raise RuntimeError("Kontrol yüzeyi bulunamadı: %s (kutuyu kontrol et)" % surface["name"])
     obj = join(pieces, "Ctrl_" + surface["name"])
     mn, mx = world_bounds([obj])
-    if not inside(mn, mx, surface["box"]):
+    grown = tuple(v + (1e-3 if i % 2 else -1e-3) for i, v in enumerate(surface["box"]))  # kesik kenar tam sınırda
+    if not inside(mn, mx, grown):
         raise RuntimeError("%s kutu dışına taştı: %s %s" % (obj.name, tuple(mn), tuple(mx)))
 
     a, b = hinge_line(obj, surface["vertical"], surface["hinge"])
@@ -916,12 +1018,17 @@ def erase(arr, box, mode, extra=None):
         cover[(t < 0) | (t > 1)] = 0.0
         sub[:] = sub * (1 - cover[..., None]) + col * cover[..., None]
         return
+    if mode == "ink":
+        bg = np.zeros_like(bg)
     if (~bg).sum() < 16:
         return
     ref = np.median(sub[~bg], axis=0)
     if mode == "bright":
         sat = sub.max(axis=2) - sub.min(axis=2)
         mask = ((sat > 0.15) | (lum > 0.5)) & ~bg
+    elif mode == "ink":
+        mask = lum < (extra if extra is not None else 0.12)
+        ref = np.median(sub[~mask], axis=0)
     else:
         threshold = extra if extra is not None else 0.10
         mask = (np.abs(sub - ref).max(axis=2) > threshold) & ~bg
@@ -970,15 +1077,27 @@ def compose_atlas(spec, out_dir):
     (uzak mip seviyelerinde renk sızmasın). Metal haritası çeyrek çözünürlükte: yalnız düz değerler taşır."""
     name = spec["name"]
     w, h = spec["atlas"]["size"]
-    out = {"Base": np.zeros((h, w, 4), np.float32), "Normal": np.zeros((h, w, 4), np.float32),
-           "MetalSmooth": np.zeros((h // 4, w // 4, 4), np.float32)}
+    out = {"Base": np.zeros((h, w, 4), np.float32), "MetalSmooth": np.zeros((h // 4, w // 4, 4), np.float32)}
     out["Base"][:] = (0.5, 0.5, 0.5, 1.0)
-    out["Normal"][:] = (0.5, 0.5, 1.0, 1.0)
+    if any(cell.get("normal") for cell in spec["atlas"]["cells"]):
+        out["Normal"] = np.zeros((h, w, 4), np.float32)
+        out["Normal"][:] = (0.5, 0.5, 1.0, 1.0)
+    else:
+        # Normal haritası yok: düz bir harita yazmak bellek harcar; eskisi kalmışsa sil (Unity onu kullanırdı).
+        stale = os.path.join(out_dir, "T_%s_Normal.png" % name)
+        for p in (stale, stale + ".meta"):
+            if os.path.exists(p):
+                os.remove(p)
     layers = []
     for cell in spec["atlas"]["cells"]:
         x0, y0, x1, y1 = cell["box"]
         size = (x1 - x0, y1 - y0)
-        base = load_pixels(os.path.join(DOWNLOADS, cell["base"]))
+        if cell.get("color"):
+            # Dokusuz (düz renkli) kaynak malzeme: hücre tek renk, UV'ler hücre ortasında (bkz. remap_uvs).
+            base = np.empty((size[1], size[0], 4), np.float32)
+            base[:] = tuple(cell["color"]) + (1.0,)
+        else:
+            base = load_pixels(os.path.join(DOWNLOADS, cell["base"]))
         for item in cell.get("erase", []):
             erase(base, item[0], item[1], item[2] if len(item) > 2 else None)
         base[..., 3] = 1.0
@@ -1032,6 +1151,10 @@ def process_textures(spec, out_dir):
                 erase(arr, item[0], item[1], item[2] if len(item) > 2 else None)
             arr[..., 3] = 1.0
             suffix = "Base"
+            if spec.get("pixel_art") and size and size != arr.shape[1]:
+                # Piksel boyalı doku: en yakın komşuyla büyüt (bilinear büyütme pikselleri bulanıklaştırır).
+                arr = upscale(arr, (size, size))
+                size = None
         elif kind == "normal":
             suffix = "Normal"
         else:
@@ -1040,6 +1163,179 @@ def process_textures(spec, out_dir):
         path = os.path.join(out_dir, "T_%s_%s.png" % (name, suffix))
         save_pixels(arr, path, size)
         written[kind] = path
+    return written
+
+
+# ---------------------------------------------------------------- yeni boya (livery)
+
+def _smooth(e0, e1, x):
+    t = np.clip((x - e0) / (e1 - e0), 0.0, 1.0)
+    return t * t * (3.0 - 2.0 * t)
+
+
+def _in_polygon(px, py, poly):
+    """Çift-tek kuralıyla nokta-çokgen testi (numpy, vektörel)."""
+    inside_ = np.zeros(px.shape, bool)
+    n = len(poly)
+    for i in range(n):
+        (x0, y0), (x1, y1) = poly[i], poly[(i + 1) % n]
+        cross = ((y0 > py) != (y1 > py)) & (px < (x1 - x0) * (py - y0) / (y1 - y0 + 1e-12) + x0)
+        inside_ ^= cross
+    return inside_
+
+
+def livery_simsek(pos, nrm, src, hp):
+    """Şimşek: modern iki tonlu gri (üst koyu, alt açık) + üstte köşeli splinter kamuflaj, koyu radom, altın tonlu koyu
+    kanopi, titanyum lüleler; ad gereği amber şimşek: dikey kuyruklarda şimşek, kanat uçlarında şerit. Gerçek nişan yok."""
+    x, y, z = pos[..., 0], pos[..., 1], pos[..., 2]
+    ax, nz = np.abs(x), nrm[..., 2]
+    light = np.array((0.60, 0.63, 0.67), np.float32)
+    mid = np.array((0.35, 0.38, 0.42), np.float32)
+    dark = np.array((0.25, 0.28, 0.32), np.float32)
+    # Splinter: planformda (|x|, y) sabit tohumlu Voronoi hücreleri; köşeli, simetrik lekeler.
+    rng = np.random.default_rng(11)
+    seeds = np.column_stack((rng.uniform(0.0, 4.3, 16), rng.uniform(-6.2, 6.2, 16)))
+    tones = rng.random(16) < 0.45
+    d = (ax[..., None] - seeds[:, 0]) ** 2 + ((y[..., None] - seeds[:, 1]) * 0.8) ** 2
+    darkcell = tones[np.argmin(d, axis=-1)]
+    top = np.where(darkcell[..., None], dark, mid)
+    upper = _smooth(-0.32, -0.18, nz)[..., None]           # alt yüzey açık gri, kenar keskin
+    col = light * (1.0 - upper) + top * upper
+    metal = np.full(y.shape, 0.08, np.float32)
+    smooth = np.full(y.shape, 0.42, np.float32)            # saten boya
+
+    radome = _smooth(-4.55, -4.75, y)[..., None]           # burun ucu koyu kompozit
+    col = col * (1.0 - radome) + np.array((0.17, 0.18, 0.20), np.float32) * radome
+
+    src_lum = src[..., :3] @ np.array((0.299, 0.587, 0.114), np.float32)
+    canopy = (src_lum > 0.62) & (y > -4.4) & (y < -0.7) & (z > -0.45) & (nz > -0.2) & (ax < 0.5)
+    col[canopy] = (0.12, 0.10, 0.06)
+    metal[canopy], smooth[canopy] = 0.35, 0.92
+
+    nozzle = (y > 4.45) & (np.hypot(ax - 0.35, z + 0.85) < 0.33)
+    col[nozzle] = (0.22, 0.22, 0.25)
+    metal[nozzle], smooth[nozzle] = 0.85, 0.55
+
+    amber = np.array((1.0, 0.68, 0.08), np.float32)
+    # Dikey kuyruk: (y, z) düzleminde ok başlı şimşek (kuyruğun okuna uyacak şekilde geriye eğik).
+    fin = (ax > 0.74) & (ax < 0.96) & (z > -0.35) & (np.abs(nrm[..., 0]) > 0.6)
+    bolt = [(4.15, 1.12), (3.95, 0.62), (4.20, 0.66), (3.92, 0.02), (4.62, 0.78), (4.36, 0.74), (4.68, 1.12)]
+    fin_bolt = fin & _in_polygon(y, z, bolt)
+    col[fin_bolt] = amber
+    metal[fin_bolt], smooth[fin_bolt] = 0.0, 0.5
+    # Kanat ucu: üstte ve altta 0,35 m amber şerit, iç kenarda ince koyu çizgi.
+    wing = (np.abs(nz) > 0.5) & (z > -0.75) & (z < -0.35)
+    tip = wing & (ax > 3.72)
+    edge = wing & (ax > 3.64) & (ax <= 3.72)
+    col[tip] = amber
+    col[edge] = (0.12, 0.12, 0.13)
+
+    detail = np.clip(1.0 + 1.3 * hp, 0.78, 1.22)[..., None]  # eski dokudaki panel çizgileri ince ayrıntı olarak kalır
+    keep_flat = canopy | fin_bolt | tip
+    col = np.where(keep_flat[..., None], col, col * detail)
+    return np.clip(col, 0.0, 1.0), metal, smooth
+
+
+LIVERIES = {"simsek": livery_simsek}
+
+
+def bake_livery(spec, objs, out_dir):
+    """Modele çakışmasız yeni UV açar (Smart UV) ve boyayı 3B konuma göre yeni dokuya pişirir: her doku pikseli için
+    dünya konumu, yüzey normali ve eski UV'den örneklenen kaynak renk hesaplanır; boya fonksiyonu rengi verir.
+    Kaynak dokudaki panel çizgileri yüksek geçiren süzgeçle ayrıntı olarak taşınır."""
+    name = spec["name"]
+    size = spec["livery_size"]
+    for o in objs:
+        o.data.uv_layers.new(name="src", do_init=True)
+        o.data.uv_layers.active = o.data.uv_layers[0]
+    select_only(objs)
+    bpy.ops.object.mode_set(mode='EDIT')
+    bpy.ops.mesh.select_all(action='SELECT')
+    bpy.ops.uv.smart_project(angle_limit=math.radians(60), island_margin=0.006, area_weight=0.0, correct_aspect=True)
+    bpy.ops.object.mode_set(mode='OBJECT')
+
+    pos = np.zeros((size, size, 3), np.float32)
+    nrm = np.zeros((size, size, 3), np.float32)
+    suv = np.zeros((size, size, 2), np.float32)
+    owner = np.full((size, size), -1, np.int32)
+    for oi, o in enumerate(objs):
+        mesh = o.data
+        mesh.calc_loop_triangles()
+        mw = o.matrix_world
+        rot = mw.to_3x3()
+        new_uv, old_uv = mesh.uv_layers[0].data, mesh.uv_layers["src"].data
+        for tri in mesh.loop_triangles:
+            P = np.array([(mw @ mesh.vertices[v].co)[:] for v in tri.vertices], np.float32)
+            N = np.array((rot @ tri.normal).normalized()[:], np.float32)
+            T = np.array([new_uv[l].uv[:] for l in tri.loops], np.float32) * size
+            T[:, 1] = size - T[:, 1]
+            S = np.array([old_uv[l].uv[:] for l in tri.loops], np.float32)
+            x0, y0 = np.floor(T.min(axis=0)).astype(int) - 1
+            x1, y1 = np.ceil(T.max(axis=0)).astype(int) + 1
+            x0, y0, x1, y1 = max(x0, 0), max(y0, 0), min(x1, size), min(y1, size)
+            if x1 <= x0 or y1 <= y0:
+                continue
+            gx, gy = np.meshgrid(np.arange(x0, x1) + 0.5, np.arange(y0, y1) + 0.5)
+            (ax_, ay), (bx, by), (cx, cy) = T
+            den = (by - cy) * (ax_ - cx) + (cx - bx) * (ay - cy)
+            if abs(den) < 1e-9:
+                continue
+            w0 = ((by - cy) * (gx - cx) + (cx - bx) * (gy - cy)) / den
+            w1 = ((cy - ay) * (gx - cx) + (ax_ - cx) * (gy - cy)) / den
+            w2 = 1.0 - w0 - w1
+            m = (w0 >= -0.02) & (w1 >= -0.02) & (w2 >= -0.02)
+            if not m.any():
+                continue
+            W = np.stack((w0, w1, w2), -1)[m]
+            sl = (slice(y0, y1), slice(x0, x1))
+            pos[sl][m] = W @ P
+            nrm[sl][m] = N
+            suv[sl][m] = W @ S
+            owner[sl][m] = oi
+    covered = owner >= 0
+    log("boya pişirme: %%%.1f doku pikseli kullanılıyor" % (covered.mean() * 100))
+    # Ada kenarlarını 8 px taşır: uzak mip seviyelerinde boşluk rengi sızmasın.
+    for _ in range(8):
+        grow = ~covered
+        for dy, dx in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            src_c = np.roll(covered, (dy, dx), (0, 1))
+            take = grow & src_c
+            if take.any():
+                for arr in (pos, nrm, suv):
+                    arr[take] = np.roll(arr, (dy, dx), (0, 1))[take]
+                owner[take] = np.roll(owner, (dy, dx), (0, 1))[take]
+                covered = covered | take
+                grow = ~covered
+
+    src = load_pixels(os.path.join(DOWNLOADS, spec["textures"]["base"][0]))
+    lum = src[..., :3] @ np.array((0.299, 0.587, 0.114), np.float32)
+    k = 2
+    pad = np.pad(lum, k, mode='edge')
+    blur = sum(pad[k + dy:k + dy + lum.shape[0], k + dx:k + dx + lum.shape[1]] for dy in range(-k, k + 1) for dx in range(-k, k + 1))
+    blur /= (2 * k + 1) ** 2
+    hp_src = lum - blur
+    h, w = lum.shape
+    cols = np.clip((suv[..., 0] * w).astype(int), 0, w - 1)
+    rows = np.clip(((1.0 - suv[..., 1]) * h).astype(int), 0, h - 1)
+    src_px = src[rows, cols]
+    hp = hp_src[rows, cols]
+
+    col, metal, smooth = LIVERIES[spec["livery"]](pos, nrm, src_px, hp)
+    base = np.ones((size, size, 4), np.float32)
+    base[..., :3] = col
+    base[~covered, :3] = 0.3
+    ms = np.ones((size, size, 4), np.float32)
+    ms[..., 0] = ms[..., 1] = ms[..., 2] = metal
+    ms[..., 3] = smooth
+    for o in objs:
+        o.data.uv_layers.remove(o.data.uv_layers["src"])
+    written = {}
+    path = os.path.join(out_dir, "T_%s_Base.png" % name)
+    save_pixels(base, path, None)
+    written["base"] = path
+    path = os.path.join(out_dir, "T_%s_MetalSmooth.png" % name)
+    save_pixels(ms[::4, ::4].copy(), path, None)   # metal/pürüzsüzlük düz bölgeler: çeyrek çözünürlük yeter
+    written["metal"] = path
     return written
 
 
@@ -1120,6 +1416,14 @@ def remap_uvs(obj, spec):
     w, h = spec["atlas"]["size"]
     for cell in spec["atlas"]["cells"]:
         x0, y0, x1, y1 = cell["box"]
+        if any(re.search(cell["mat"], m) for m in mats) and cell.get("color"):
+            # Düz renk: bütün UV'ler hücrenin ortasına (kenardaki komşu renk uzak mip'lerde sızmasın).
+            uv[:, 0] = (x0 + x1) / 2 / w
+            uv[:, 1] = 1.0 - (y0 + y1) / 2 / h
+            layer.data.foreach_set("uv", uv.ravel())
+            attr = obj.data.attributes.new("cell", 'INT', 'FACE')
+            attr.data.foreach_set("value", np.full(len(obj.data.polygons), spec["atlas"]["cells"].index(cell), np.int32))
+            return
         if any(re.search(cell["mat"], m) for m in mats):
             out = ((uv < -0.01) | (uv > 1.01)).any(axis=1).mean()
             if out > 0:
@@ -1142,9 +1446,10 @@ def load_model(spec):
     log("içe aktarıldı: %d mesh, %d tris" % (len(meshes), sum(tri_count(o) for o in meshes)))
 
     body, glass, dropped = [], [], 0
+    keep = spec.get("keep_objects")  # dosyada birden çok uçak/sürüm varsa: yalnız bunlar kalır
     for o in meshes:
         mats = [m.name for m in o.data.materials if m]
-        if o.name in spec["drop_objects"] or any(matches(m, spec["drop_materials"]) for m in mats):
+        if (keep and o.name not in keep) or o.name in spec["drop_objects"] or any(matches(m, spec["drop_materials"]) for m in mats):
             dropped += tri_count(o)
             bpy.data.objects.remove(o, do_unlink=True)
         elif any(matches(m, spec["glass_materials"]) for m in mats):
@@ -1165,7 +1470,9 @@ def load_model(spec):
 
     # Temizlik + yön + ortalama + ölçek, obje obje: burun -Y, merkez kökende, boy = spec["length"] metre.
     # pitch: yerde kuyruk tekerleği üstünde duran modelin burnunu uçuş duruşuna indirir (derece).
-    rot = Matrix.Rotation(math.radians(spec.get("pitch", 0.0)), 4, 'X') @ Matrix.Rotation(math.radians(spec["rotate_z"]), 4, 'Z')
+    # roll: uçuş pozunda yatırılmış kaynağı düzeltir (derece, burun ekseni etrafında).
+    rot = (Matrix.Rotation(math.radians(spec.get("roll", 0.0)), 4, 'Y') @
+           Matrix.Rotation(math.radians(spec.get("pitch", 0.0)), 4, 'X') @ Matrix.Rotation(math.radians(spec["rotate_z"]), 4, 'Z'))
     for o in body:
         remap_uvs(o, spec)
     for o in body + glass:
@@ -1273,7 +1580,10 @@ def build(aircraft_id, preview_prefix=None):
         bpy.ops.object.shade_smooth_by_angle(angle=math.radians(40))
         log("%s: %d tris, %d vert" % (o.name, tri_count(o), len(o.data.vertices)))
 
-    textures = process_textures(spec, out_dir)
+    if spec.get("livery"):
+        textures = bake_livery(spec, [o for o in parts if o.name != "Glass" and not o.name.endswith("_LOD1")], out_dir)
+    else:
+        textures = process_textures(spec, out_dir)
 
     fbx = os.path.join(out_dir, name + ".fbx")
     markers = [o for o in bpy.context.scene.objects if o.type == 'EMPTY']

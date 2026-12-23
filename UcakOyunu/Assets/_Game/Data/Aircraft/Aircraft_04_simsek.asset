@@ -27,9 +27,14 @@ MonoBehaviour:
   coinPrice: 15000
   requiredPlayerLevel: 6
   iapProductId: 
-  modelPrefab: {fileID: 3814893377458084143, guid: 2e4ca81e22ef3664bb5eb19c8596c2f9, type: 3}
+  modelPrefab: {fileID: 2709204690205468720, guid: cad262754933c1a4aa3162f3f5eae394, type: 3}
   icon: {fileID: 0}
-  modelCredit: 
+  modelCredit: "\"Low-Poly Fighter Jet\" \u2014 reizergideon (sketchfab.com/reizergideon)
+    \xB7 sketchfab.com/3d-models/low-poly-fighter-jet-95f90eff9a6542bda178f3fca0be6950
+    \xB7 CC BY 4.0 (creativecommons.org/licenses/by/4.0) \xB7 De\u011Fi\u015Ftirildi:
+    \xF6l\xE7ek ve y\xF6n ayarland\u0131, seyir \u0131\u015F\u0131klar\u0131 \xE7\u0131kar\u0131ld\u0131,
+    stabilizeler ve dikey kuyruklar hareketli par\xE7a olarak ayr\u0131ld\u0131,
+    yeni UV ile yeniden boyand\u0131."
   upgradeBaseCost: 250
   maxUpgradeLevel: 5
   pointsPerUpgradeLevel: 2
