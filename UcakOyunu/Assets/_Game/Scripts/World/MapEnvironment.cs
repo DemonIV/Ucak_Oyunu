@@ -32,6 +32,13 @@ namespace UcakOyunu.World
         /// <summary>Zemin yüksekliği (m); harita yoksa ya da yükseklik alanı yoksa 0.</summary>
         public static float GroundHeight(float x, float z) => Current != null ? Current.GroundHeight(x, z) : 0f;
 
+        /// <summary>
+        /// Uçulan yüzey (kara ya da deniz; 0'ın altına inmez). Yükseklik alanı olmayan haritada Serbest Uçuş adaları
+        /// (<see cref="IslandMap"/>) kabul edilir: yerleşik şehirde Serbest Uçuş yok.
+        /// </summary>
+        public static float Surface(float x, float z) =>
+            Current != null && Current.heightField != null ? Mathf.Max(0f, Current.heightField.Sample(x, z)) : IslandMap.Surface(x, z);
+
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetStatics()
         {

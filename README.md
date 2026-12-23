@@ -19,7 +19,7 @@ Arcade tarzı bir mobil uçak oyunu. Pervanelilerden jetlere 8 uçak var ve her 
 | 9 | Kokpit görünümü (jette HUD, pervanelide analog panel) ve kıyı şehri (Arcade, Yarış, Dogfight haritası) | ✅ |
 | 10 | Efektler: füze (roket alevi, duman izi, patlama), motor (afterburner tutuşması, pervaneli egzoz, hasar dumanı ve yangın, yanarak düşme) | ✅ |
 | 11 | Manevralar: kumanda ataleti, sert çekiş, dönüşte ve tırmanışta enerji kaybı, tutunma kaybı, akrobasi düğmesi (tonoz, looping, Immelmann, Split-S); kanat buharı, pervaneli boost'ta egzoz alevi | ✅ |
-| 12 | Haritalar: uçmadan önce harita seçimi, altında gündüz/gece; Blender'da üretilen **Buzul Fiyortu** (fiyort, buzul dili, donmuş göl, dar boğaz ve şelale, köy, fener, buzdağları; 3 parkur, 1 yarış, 1 dogfight). Gece: yıldızlı gök, ay ışığı, fiyortta kutup ışıkları, şehirde ışıklı pencereler | ✅ |
+| 12 | Haritalar: uçmadan önce harita seçimi, altında gündüz/gece; Blender'da üretilen **Buzul Fiyortu** (fiyort, buzul dili, donmuş göl, dar boğaz ve şelale, köy, fener, buzdağları; 3 parkur, 1 yarış, 1 dogfight, 3 serbest uçuş görevi: denizdeki adada ve donmuş gölde pist). Gece: yıldızlı gök, ay ışığı, fiyortta kutup ışıkları, şehirde ışıklı pencereler | ✅ |
 | 5, 8 | LevelPlay + IAP, cila + App Store yayını | ⏳ |
 
 **Platform:** yalnızca iOS (App Store). Unity, Windows'ta yalnızca Xcode projesi üretir; imzalama ve yükleme için Mac ya da Unity Build Automation ile Apple Developer Program üyeliği gerekir.
@@ -34,7 +34,7 @@ mobil-oyun/
     _downloads/         İndirilen ham modeller (git'e girmez)
   UcakOyunu/            Unity projesi (Unity 6000.3.17f1 LTS, URP, iOS)
     Assets/_Game/
-      Data/             FlightTuning, EconomyConfig, 8 AircraftData, Maps/ (3 harita + fiyort yüksekliği), Courses/ (9 parkur), Races/ (4 yarış), Dogfights/ (4 görev), FreeFlights/ (6 görev)
+      Data/             FlightTuning, EconomyConfig, 8 AircraftData, Maps/ (3 harita + fiyort yüksekliği), Courses/ (9 parkur), Races/ (4 yarış), Dogfights/ (4 görev), FreeFlights/ (9 görev)
       Resources/        GameConfig (oyunun tüm verisine tek giriş noktası)
       Scripts/
         Core/           GameServices, ServicesHost, SceneFlow, BootLoader
@@ -89,11 +89,13 @@ mobil-oyun/
 
 ## Haritalar ve gündüz/gece
 - **Akış:** Hangar'da UÇ → **Harita seç** (kartta önizleme, oynanabilen modlar, kilit) → kartın altındaki **GÜNDÜZ / GECE** → **BÖLÜMLER**. Bölüm listesi seçilen haritanınkidir; her harita kendi içinde sırayla açılır (`ProgressionService.IsCourseUnlocked`). Seçim `GameSettings.SelectedMapId` / `NightMode` ile hatırlanır.
-- **Haritalar** (`Data/Maps/Map_*.asset`, `MapData`): **Kıyı Şehri** (Arcade, Yarış, Dogfight; seviye 1), **Takımada** (Serbest Uçuş; seviye 1), **Buzul Fiyortu** (3 parkur, 1 yarış, 1 dogfight; seviye 3). Bölümün haritası `CourseData.map`; mod sahnesindeki `MapEnvironment` haritayı kurar: başka haritanın bölümü oynanınca yerleşik şehir/ada kapanır (binalar hiç üretilmez), haritanın prefabı yüklenir, ışık önayarı uygulanır.
+- **Haritalar** (`Data/Maps/Map_*.asset`, `MapData`): **Kıyı Şehri** (Arcade, Yarış, Dogfight; seviye 1), **Takımada** (Serbest Uçuş; seviye 1), **Buzul Fiyortu** (3 parkur, 1 yarış, 1 dogfight, 3 serbest uçuş görevi; seviye 3).
+- **Fiyortta Serbest Uçuş:** fiyort duvarları kıyıda pist yeri bırakmadığı için iki pist var: **Ada Pisti** (fiyort ağzının güneybatısında denizdeki alçak adada; terminal, hangar, kule; iki yönden de açık yaklaşma) ve **Göl Pisti** (donmuş gölün buzunda; vadi tarafından, kuzeybatıdan yaklaşılır; yanında balıkçı kampı). Görevler: Fiyort Gezintisi (balonlar, süre yok), Fiyort Postası (fener, köy ve göl kampına teslimat, buz pistine iniş), Buzul Keşfi (iki şelale ve buzulun önünü fotoğrafla, adaya in; süreli). Pistlerin görünüşü Blender'da (`Runways` nesnesi, lambalar gece yanar), mantığı prefabdaki `Runway` bileşenlerinde; `FreeFlightMode` pistleri haritanın çevresinden, zemini `MapEnvironment.Surface` ile alır. Bölümün haritası `CourseData.map`; mod sahnesindeki `MapEnvironment` haritayı kurar: başka haritanın bölümü oynanınca yerleşik şehir/ada kapanır (binalar hiç üretilmez), haritanın prefabı yüklenir, ışık önayarı uygulanır.
 - **Gündüz/gece** (`LightingPreset`): güneş/ay, gökyüzü, üç renkli ortam ışığı, sis, yansıma. Gece: `Night Sky` gölgelendiricisi (yıldızlar, Samanyolu, ay; fiyortta gökyüzünün parçası olarak çizilen, dağların arkasında kalan hareketli kutup ışıkları), ay ışığı, gece yansıması; şehirde camların bir kısmı yanar (`MapData.nightMaterials`: cephe malzemeleri gece sürümleriyle değişir), fiyortta köy pencereleri ve fener yanar, fener huzmesi döner (`DayNightObject`).
 - **Buzul Fiyortu'nu yeniden üretmek:** `"C:\Program Files\Blender Foundation\Blender 5.1\blender.exe" -b --factory-startup --python art-source/blender/build_fjord.py -- [--preview <png öneki>]` (≈15 sn; Blender açıkken de olur). Çıktılar `Art/Maps/BuzulFiyortu/`: `BuzulFiyortu.fbx` (arazi parçaları LOD0/LOD1, ağaçlar, köy, pencereler, fener, buzdağları), `Fjord_Height.bytes` (641×641 yükseklik), `Fjord_Meta.json` (güneş yönü, rotalar) ve incelemek için `art-source/blender/fjord/BuzulFiyortu.blend` (Blender'da kuzey +Y). Sonra Unity'de **Tools > UcakOyunu > Haritalar > Buzul Fiyortu Prefabını Kur** ve **Haritaları ve Fiyort Bölümlerini Kur**.
 - **Nasıl görünüyor, neden hızlı:** vertex rengi = albedo, alfa = parlaklık; dağ gölgeleri ve ortam kapanması Blender'da araziye pişirilir (gerçek zamanlı gölge 50 m'de biter), yüzey ayrıntısı dünya uzayında üç düzlemli doku. Arazi 5×5 parça (2,4 km), oynanan sütunlar 18,75 m ızgara + LOD, kenarlar etekli; arazi gölge çizmez; çarpıştırıcılar derlemede pişer (Player Settings > Prebake Collision Meshes). Rotalar Blender'da yükseklik alanına göre kurulur; testler halkaların, düz hatların, yarış eğrisinin ve rakip şeritlerinin arazinin üstünde kaldığını doğrular (`MapTests`).
 - Menü kartı görselleri `Art/Maps/Previews/` (oyunun içinden çekildi: harita başına gündüz + gece).
+- **Ölçüm (editör, 2026-12-23):** fiyortta oynanış sırasında 46-69 çizim çağrısı ve 60-85 bin üçgen (hedef 150); aynı ölçümle Kıyı Şehri'nde 218 çizim çağrısı ve 235 bin üçgen. Cihazda (iPhone) kare hızı henüz ölçülmedi.
 
 ## Efektler
 - Bütün efektler tek parçacık shader'ı (`Art/VFX/Particle.shader`: önceden çarpılmış alfa; duman örter, ateş ve parlama ışık ekler) ve kodla üretilen dokularla (duman/ateş 2x2 kare, parlama, halka) çalışır. Parçacıklar elle ve yol boyunca eşit aralıkla bırakılır (`VfxEmit`): kare hızından bağımsız, çizim çağrısı az.

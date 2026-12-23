@@ -253,13 +253,16 @@ namespace UcakOyunu.Tests
         {
             var config = Resources.Load<GameConfig>(GameConfig.ResourcePath);
             Assert.That(config, Is.Not.Null);
-            Assert.That(config.freeFlightMissions.Count, Is.InRange(1, 6), "Hangar'da 6 kart var");
+            foreach (var map in config.maps)
+                Assert.That(config.CoursesFor(GameModeType.FreeFlight, map).Count, Is.LessThanOrEqualTo(6), $"{map.displayName}: Hangar'da 6 kart var");
             foreach (var mission in config.freeFlightMissions)
             {
                 Assert.That(mission.IsPlayable, Is.True, mission.displayName);
                 Assert.That(mission.rewardCoins, Is.InRange(80, 300), mission.displayName);
                 Assert.That(mission.twoStarTime, Is.GreaterThanOrEqualTo(mission.threeStarTime), mission.displayName);
                 if (mission.timeLimit > 0f) Assert.That(mission.timeLimit, Is.GreaterThan(mission.twoStarTime), mission.displayName);
+                // Ada haritası denetimleri yalnız Takımada görevleri için; fiyort görevlerini MapTests denetler.
+                if (config.MapOf(mission) != config.FindMap("takimada")) continue;
                 if (!string.IsNullOrEmpty(mission.startRunwayId))
                     Assert.That(IslandMap.TryGetRunway(mission.startRunwayId, out _), Is.True, mission.displayName);
 

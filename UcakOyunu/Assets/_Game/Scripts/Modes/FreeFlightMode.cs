@@ -91,6 +91,11 @@ namespace UcakOyunu.Modes
             _progress = new MissionProgress(_mission);
             _safePoint = _mission.spawnPosition;
 
+            // Pistler haritanın çevresinden gelir: başka haritada (ör. fiyort) o haritanın prefabındaki pistler kullanılır.
+            var environment = MapEnvironment.Environment;
+            var mapRunways = environment != null ? environment.GetComponentsInChildren<Runway>() : Array.Empty<Runway>();
+            if (mapRunways.Length > 0) runways = mapRunways;
+
             var start = FindRunway(_mission.startRunwayId);
             if (start != null) Aircraft.PlaceOnGround(start.GroundY);
 
@@ -298,7 +303,7 @@ namespace UcakOyunu.Modes
                 else _guides[i].Setup(100 + i, pose);
 
                 // Arazi yaklaşma yolunu kesiyorsa o halkayı gösterme.
-                bool clear = IslandMap.Surface(position.x, position.z) < position.y - GuideRadius;
+                bool clear = MapEnvironment.Surface(position.x, position.z) < position.y - GuideRadius;
                 _guides[i].gameObject.SetActive(clear);
             }
         }
@@ -424,7 +429,7 @@ namespace UcakOyunu.Modes
             for (float ahead = 0f; ahead <= 800f; ahead += 80f)
             {
                 Vector3 p = _safePoint + direction * ahead;
-                surface = Mathf.Max(surface, IslandMap.Surface(p.x, p.z));
+                surface = Mathf.Max(surface, MapEnvironment.Surface(p.x, p.z));
             }
             RespawnAt(new Vector3(_safePoint.x, surface + safeHeight, _safePoint.z), direction);
         }

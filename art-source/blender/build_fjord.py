@@ -293,6 +293,19 @@ def build_height():
     # Donmuş göl: kasede düz buz
     lake = (np.hypot(X - LAKE[0], Z - LAKE[1]) < 560) & (h < LAKE_LEVEL + 4)
     h = np.where(lake, LAKE_LEVEL, h)
+
+    # Ada Pisti: denizde alçak, uzun bir ada; pist ve kuzey yanındaki önlük (terminal, hangar) düz
+    for rw in RUNWAYS:
+        if rw["id"] != "ada":
+            continue
+        u, v = runway_local(rw, X, Z)
+        half_l, half_w = rw["length"] / 2, rw["width"] / 2
+        s = (np.abs(u) / (half_l + 150)) ** 4 + (np.abs(v + 25) / (half_w + 120)) ** 4
+        k = smoothstep(1.35, 0.8, s)
+        rocks = 3.5 * np.clip(fbm(nDet, X / 60, Z / 60, 2), 0, 1) * smoothstep(0.35, 0.8, s)
+        h = np.maximum(h, -35 + (rw["elevation"] + rocks + 35) * k)
+        apron = (np.abs(u) <= half_l + 45) & (v >= -(half_w + 80)) & (v <= half_w + 30)
+        h = np.where(apron, rw["elevation"], h)
     h = np.maximum(h, -30.0)
     return h, lake, m
 
@@ -432,6 +445,36 @@ LAKE = (3100.0, 900.0)
 LAKE_LEVEL = 258.0
 # Fiyort duvarlarından inen ince şelaleler: üst nokta (x, z) ve fiyorta doğru yatay yön
 FALLS = [(-560.0, 420.0, 0.95, -0.31), (560.0, -1500.0, -0.98, 0.2), (-500.0, 1750.0, 0.96, 0.28)]
+# Serbest Uçuş pistleri. Yön: derece, kuzey = 0, doğu = 90. Pist yüzeyi araziden RUNWAY_THICKNESS yüksekte
+# (Unity: IslandMap.RunwayThickness). Fiyort duvarları kıyıda pist yeri bırakmaz: biri fiyort ağzının batısında
+# denizdeki alçak bir adada, öteki donmuş gölün buzunda (yaklaşma vadiden, kuzeybatıdan).
+RUNWAY_THICKNESS = 0.5
+RUNWAYS = [
+    dict(id="ada", name="Ada Pisti", x=-1150.0, z=-5450.0, elevation=6.0, heading=90.0, length=720.0, width=40.0),
+    dict(id="gol", name="Göl Pisti", x=3100.0, z=900.0, elevation=LAKE_LEVEL, heading=119.5, length=600.0, width=40.0),
+]
+
+
+def runway_axes(rw):
+    """(ileri, sağ) birim vektörleri (x, z)."""
+    hd = math.radians(rw["heading"])
+    return np.array([math.sin(hd), math.cos(hd)]), np.array([math.cos(hd), -math.sin(hd)])
+
+
+def runway_local(rw, x, z):
+    fwd, right = runway_axes(rw)
+    dx, dz = x - rw["x"], z - rw["z"]
+    return dx * fwd[0] + dz * fwd[1], dx * right[0] + dz * right[1]
+
+
+def runway_world(rw, u, v, y):
+    fwd, right = runway_axes(rw)
+    return np.array([rw["x"] + u * fwd[0] + v * right[0], y, rw["z"] + u * fwd[1] + v * right[1]])
+
+
+def runway_mask(rw, pad):
+    u, v = runway_local(rw, X, Z)
+    return (np.abs(u) <= rw["length"] / 2 + pad) & (np.abs(v) <= rw["width"] / 2 + pad)
 
 CHANNELS = {}
 
@@ -884,10 +927,9 @@ def fix_winding(V, T, Nn):
     return T
 
 
-def village(H, VIS, coll):
+def village(H, VIS, mb, win):
     log("köy, iskele, tekneler")
     rng = np.random.default_rng(5)
-    mb, win = MB(), MB()
     walls = [(0.55, 0.13, 0.10), (0.78, 0.58, 0.25), (0.88, 0.88, 0.84), (0.38, 0.47, 0.55), (0.55, 0.13, 0.10)]
     roofs = [(0.18, 0.18, 0.20), (0.12, 0.12, 0.13), (0.30, 0.36, 0.18)]
     vx, vz = VILLAGE[0], VILLAGE[1]
@@ -936,7 +978,107 @@ def village(H, VIS, coll):
     for k, (bx, bz, hull) in enumerate(((px0 + 40, pz + 8, (0.62, 0.12, 0.10)), (px0 + 58, pz - 9, (0.85, 0.85, 0.82)),
                                         (px0 + 24, pz - 10, (0.20, 0.33, 0.52)))):
         boat(mb, bx, bz, hull, k * 0.4, pvis)
-    return mb.build("Village", "Fjord_Props", coll), win.build("Windows", "Fjord_Windows", coll), (px0, pz)
+    return px0, pz
+
+
+def runway_props(H, VIS, rmb, vmb, win):
+    """Pist yüzeyi ve çizgileri (rmb, çarpışmasız), kenar lambaları (win, gece yanar), terminal/hangar/kule ve göl kampı (vmb)."""
+    log("pistler")
+    camp = None
+    for rw in RUNWAYS:
+        fwd, right = runway_axes(rw)
+        yaw = math.radians(rw["heading"])
+        ice = rw["id"] == "gol"
+        uv = (float(sample(VIS, rw["x"], rw["z"])), 1.0)
+        L, W = rw["length"], rw["width"]
+        top = rw["elevation"] + RUNWAY_THICKNESS
+        rmb.box(runway_world(rw, 0, 0, top - 3.0), (W, 3.0, L), yaw, (0.80, 0.84, 0.88) if ice else (0.17, 0.18, 0.19),
+                0.3 if ice else 0.15, uv=uv)
+        paint = (0.95, 0.47, 0.12) if ice else (0.92, 0.92, 0.88)
+
+        def quad(u0, u1, v0, v1):
+            pts = [runway_world(rw, u0, v0, top + 0.04), runway_world(rw, u1, v0, top + 0.04),
+                   runway_world(rw, u1, v1, top + 0.04), runway_world(rw, u0, v1, top + 0.04)]
+            rmb.face(pts, paint, 0.2, hint=(0, 1, 0), uv=uv)
+
+        half = L / 2
+        for z0 in np.arange(-half + 70, half - 90, 40):
+            quad(z0, z0 + 20, -0.7, 0.7)
+        bars = int((W - 6) / 4)
+        for i in range(bars):
+            x0 = (i - (bars - 1) * 0.5) * 4
+            for zc in (-half + 24, half - 24):
+                quad(zc - 13, zc + 13, x0 - 0.9, x0 + 0.9)
+        for side in (-1, 1):
+            quad(-half + 8, half - 8, side * (W / 2 - 1.6) - 0.5, side * (W / 2 - 1.6) + 0.5)
+        for u0 in np.linspace(-half, half, 9):
+            for side in (-1, 1):
+                win.box(runway_world(rw, u0, side * (W / 2 + 2.5), top), (0.9, 0.9, 0.9), yaw, (1.0, 0.82, 0.45), 0.6, uv=uv)
+
+        if not ice:
+            # Kuzey yanında hangar, terminal ve kule
+            base = rw["elevation"] - 0.5
+            hangar = runway_world(rw, -210, -(W / 2 + 52), base)
+            vmb.box(hangar, (30, 12, 26), yaw, (0.70, 0.74, 0.78), 0.3, uv=uv)
+            vmb.box(hangar + np.array([0, 12, 0]), (32, 1.5, 28), yaw, (0.25, 0.38, 0.52), 0.35, uv=uv)
+            terminal = runway_world(rw, -80, -(W / 2 + 48), base)
+            house(vmb, win, tuple(terminal), 28, 12, 7, 2.5, yaw + math.pi / 2, (0.90, 0.90, 0.86), (0.18, 0.18, 0.20),
+                  np.random.default_rng(31), uv[0])
+            tower = runway_world(rw, 10, -(W / 2 + 58), base)
+            vmb.box(tower, (5, 17, 5), yaw, (0.90, 0.90, 0.86), 0.3, uv=uv)
+            win.box(tower + np.array([0, 17, 0]), (8, 4, 8), yaw, (0.55, 0.70, 0.80), 0.9, uv=uv)
+            vmb.box(tower + np.array([0, 21, 0]), (9, 1.2, 9), yaw, (0.62, 0.10, 0.09), 0.3, uv=uv)
+        else:
+            # Göl kampı: buz balıkçılarının kulübeleri, pistin güneybatısında
+            rng = np.random.default_rng(41)
+            for k, u0 in enumerate((-45.0, 0.0, 40.0)):
+                at = runway_world(rw, u0, W / 2 + 150 + (k % 2) * 14, rw["elevation"])
+                house(vmb, win, tuple(at), 5.5, 4.0, 2.8, 1.6, yaw + 0.3 * k, [(0.62, 0.12, 0.10), (0.85, 0.65, 0.15), (0.20, 0.33, 0.52)][k],
+                      (0.18, 0.18, 0.20), rng, uv[0])
+            camp = runway_world(rw, 0, W / 2 + 157, rw["elevation"])
+    return camp
+
+
+def course_balloons(H, courses):
+    """Gezinti balonları: parkur halkalarının ikide biri ve yarış kontrol noktalarının üçte biri (hepsi arazinin üstünde)."""
+    out = []
+    for c in courses:
+        if c["kind"] == "arcade":
+            pts = c["points"][1::2]
+        elif c["kind"] == "race":
+            pts = c["points"][::3]
+        else:
+            continue
+        for p in pts:
+            if p[1] - float(max_disk(H, p[0], p[2], 40)) >= 45 and all(math.dist(p, q) > 250 for q in out):
+                out.append(list(p))
+    return out
+
+
+def falls_photo(H, ch, s0, s1, back, lift=10.0):
+    """Kanal ekseninde en dik basamak (şelale) ve önündeki fotoğraf noktası (aşağı akış yönünde `back` m, orta yükseklikte)."""
+    ss = np.arange(s0, s1, 5.0)
+    pts = np.array([ch.at(s)[0] for s in ss])
+    hs = np.array([float(sample(H, p[0], p[1])) for p in pts])
+    i = int(np.argmax(np.diff(hs)))
+    lo, hi = hs[max(0, i - 8)], hs[min(len(hs) - 1, i + 8)]
+    tan = pts[min(len(pts) - 1, i + 1)] - pts[i]
+    tan /= max(np.linalg.norm(tan), 1e-6)
+    p = pts[i] - tan * back
+    return [float(p[0]), float(max(lo, 0.0) + (hi - max(lo, 0.0)) * 0.5 + lift), float(p[1])], [float(pts[i][0]), float(hs[i]), float(pts[i][1])]
+
+
+def glacier_photo(H):
+    gl = CHANNELS["glacier"]
+    for s in np.arange(0, 800, 5.0):
+        p, _ = gl.at(s)
+        if sample(H, p[0], p[1]) > 25:
+            t = gl.at(s + 10)[0] - p
+            t /= max(np.linalg.norm(t), 1e-6)
+            q = p - t * 180
+            return [float(q[0]), 60.0, float(q[1])]
+    p, _ = gl.at(260)
+    return [float(p[0]), 60.0, float(p[1])]
 
 
 def house(mb, win, base, L, W, wh, rh, yaw, wall, roof, rng, vis, church=False):
@@ -1308,19 +1450,35 @@ def main():
     AO = ambient_occlusion(H)
     COL, SM, ice_mask = colors(H, NRM, SLOPE, lake_mask, village_mask)
     gl = CHANNELS["glacier"]
-    veg_ok = ((~lake_mask) & (~ice_mask) & (village_mask < 0.2)).astype(float)
+    veg_ok = (~lake_mask) & (~ice_mask) & (village_mask < 0.2)
+    for rw in RUNWAYS:
+        veg_ok &= ~runway_mask(rw, 90.0)
+    veg_ok = veg_ok.astype(float)
     courses = build_courses(H)
 
     coll = bpy.data.collections.new("BuzulFiyortu")
     bpy.context.scene.collection.children.link(coll)
     terrain_chunks(H, NRM, COL, SM, VIS, AO, coll)
     trees(H, SLOPE, veg_ok, VIS, AO, coll)
-    vill, wins, pier = village(H, VIS, coll)
+    vmb, win, rmb = MB(), MB(), MB()
+    pier = village(H, VIS, vmb, win)
+    camp = runway_props(H, VIS, rmb, vmb, win)
+    vmb.build("Village", "Fjord_Props", coll)
+    win.build("Windows", "Fjord_Windows", coll)
+    rmb.build("Runways", "Fjord_Props", coll)
     lh, lamp, lamp_pos = lighthouse(H, VIS, coll)
     bergs, floes = ice(H, VIS, courses, coll)
 
     front_s = CHANNELS["main"].length
     fp, _ = CHANNELS["main"].at(front_s)
+    valley_photo, valley_falls = falls_photo(H, CHANNELS["valley"], 0.0, 900.0, 140.0)
+    gorge = CHANNELS["gorge"]
+    gorge_photo, gorge_falls = falls_photo(H, gorge, gorge.length * 0.55, gorge.length, 130.0)
+    log(f"şelaleler: vadi {valley_falls}, boğaz {gorge_falls}")
+    lh_ground = float(sample(H, LIGHTHOUSE[0], LIGHTHOUSE[1]))
+
+    def v3(p):
+        return {"x": float(p[0]), "y": float(p[1]), "z": float(p[2])}
     meta = {
         "extent": EXT, "n": N, "heightScale": HEIGHT_SCALE, "heightOffset": HEIGHT_OFFSET, "waterLevel": WATER,
         "sunEuler": {"x": SUN_EULER[0], "y": SUN_EULER[1], "z": 0.0},
@@ -1328,6 +1486,16 @@ def main():
         "lighthouseLamp": {"x": lamp_pos[0], "y": lamp_pos[1], "z": lamp_pos[2]},
         "lake": {"x": LAKE[0], "y": LAKE_LEVEL, "z": LAKE[1]},
         "glacierFront": {"x": float(fp[0]), "y": 40.0, "z": float(fp[1])},
+        "runways": [dict(rw) for rw in RUNWAYS],
+        "pois": {
+            "lighthouse": v3((LIGHTHOUSE[0], lh_ground, LIGHTHOUSE[1])),
+            "village": v3((VILLAGE[0], VILLAGE_LEVEL, VILLAGE[1])),
+            "lakeCamp": v3(camp),
+            "glacierPhoto": v3(glacier_photo(H)),
+            "valleyFallsPhoto": v3(valley_photo),
+            "gorgeFallsPhoto": v3(gorge_photo),
+        },
+        "balloons": [v3(p) for p in course_balloons(H, courses)],
         "courses": [{
             "id": c["id"], "kind": c["kind"], "radius": c["radius"],
             "spawn": {"x": c["spawn"][0], "y": c["spawn"][1], "z": c["spawn"][2]},

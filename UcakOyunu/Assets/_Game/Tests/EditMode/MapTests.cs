@@ -59,7 +59,8 @@ namespace UcakOyunu.Tests
             foreach (var map in config.maps)
                 Assert.That(AllCourses(config).Any(c => c.map == map), Is.True, $"{map.id}: hiç bölüm yok");
             Assert.That(config.MapOf(config.tutorialCourse), Is.SameAs(config.DefaultMap));
-            Assert.That(config.freeFlightMissions.All(f => f.map.id == "takimada"), Is.True);
+            Assert.That(config.CoursesFor(GameModeType.FreeFlight, config.FindMap("takimada")).Count, Is.EqualTo(6), "adadaki 6 görev");
+            Assert.That(config.freeFlightMissions.All(f => f.map.id == "takimada" || f.map.id == "buzul"), Is.True);
         }
 
         [Test]
@@ -159,6 +160,81 @@ namespace UcakOyunu.Tests
                 Assert.That(new Vector2(offset.x, offset.z).magnitude, Is.LessThan(mission.arenaRadius), "başlangıç savaş alanının içinde olmalı");
                 Assert.That(mission.ceiling, Is.GreaterThan(mission.arenaCenter.y + 300f));
                 Assert.That(Fjord.worldHalfSize, Is.GreaterThan(Mathf.Abs(mission.spawnPosition.z) + 200f));
+            }
+        }
+
+        // ---------------- Fiyortta Serbest Uçuş ----------------
+
+        private static Runway[] FjordRunways() =>
+            AssetDatabase.LoadAssetAtPath<GameObject>(FjordPrefabPath).GetComponentsInChildren<Runway>(true);
+
+        [Test]
+        public void FjordRunways_AreFlat_AndHaveAClearApproach()
+        {
+            var field = Fjord.heightField;
+            var runways = FjordRunways();
+            CollectionAssert.AreEquivalent(new[] { "ada", "gol" }, runways.Select(r => r.Id).ToArray());
+            foreach (var runway in runways)
+            {
+                var t = runway.transform;
+                float surface = t.position.y - IslandMap.RunwayThickness;
+                for (float along = -0.5f; along <= 0.5f; along += 0.125f)
+                for (float across = -0.5f; across <= 0.5f; across += 0.5f)
+                {
+                    Vector3 p = t.TransformPoint(new Vector3(across * 40f, 0f, along * 560f));
+                    Assert.That(field.Sample(p.x, p.z), Is.EqualTo(surface).Within(0.6f), $"{runway.DisplayName}: pist düz değil ({along:0.00}, {across})");
+                }
+
+                int clear = 0;
+                foreach (var direction in new[] { t.forward, -t.forward })
+                {
+                    Vector3 threshold = runway.Threshold(direction);
+                    bool ok = true;
+                    for (float d = 0f; d <= 1500f && ok; d += 25f)
+                    {
+                        // Eşiğin hemen önü pist düzlüğü (önlük); ötesinde 4° süzülüş hattının en az 8 m altı.
+                        Vector3 p = threshold - direction * d;
+                        float terrain = field.MaxInDisk(p.x, p.z, 25f);
+                        float glide = runway.Center.y + d * Mathf.Tan(4f * Mathf.Deg2Rad) + 4f;
+                        ok = d < 120f ? terrain < runway.Center.y + 5f : terrain < glide - 8f;
+                    }
+                    if (ok) clear++;
+                }
+                Assert.That(clear, Is.GreaterThanOrEqualTo(runway.Id == "ada" ? 2 : 1), $"{runway.DisplayName}: açık yaklaşma yönü yok");
+            }
+        }
+
+        [Test]
+        public void FjordFlights_UseFjordRunways_AndTargetsSitRight()
+        {
+            var field = Fjord.heightField;
+            var ids = FjordRunways().Select(r => r.Id).ToList();
+            var flights = Config.CoursesFor(GameModeType.FreeFlight, Fjord).Cast<FreeFlightData>().ToList();
+            Assert.That(flights.Count, Is.InRange(2, 6));
+            foreach (var mission in flights)
+            {
+                CollectionAssert.Contains(ids, mission.startRunwayId, mission.displayName);
+                Assert.That(mission.HasLanding, Is.True, mission.displayName);
+                foreach (var task in mission.tasks)
+                {
+                    if (!string.IsNullOrEmpty(task.runwayId)) CollectionAssert.Contains(ids, task.runwayId, $"{mission.displayName}: {task.label}");
+                    foreach (var p in task.points)
+                    {
+                        float ground = Mathf.Max(0f, field.Sample(p.x, p.z));
+                        switch (task.type)
+                        {
+                            case FlightTaskType.Balloon:
+                                Assert.That(p.y - field.MaxInDisk(p.x, p.z, 30f), Is.GreaterThan(40f), $"{mission.displayName}: balon araziye yakın");
+                                break;
+                            case FlightTaskType.Deliver:
+                                Assert.That(p.y, Is.EqualTo(ground).Within(6f), $"{mission.displayName}: {task.label} hedefi yerde olmalı");
+                                break;
+                            case FlightTaskType.Photo:
+                                Assert.That(p.y - field.MaxInDisk(p.x, p.z, 40f), Is.GreaterThan(20f), $"{mission.displayName}: fotoğraf noktası havada olmalı");
+                                break;
+                        }
+                    }
+                }
             }
         }
 

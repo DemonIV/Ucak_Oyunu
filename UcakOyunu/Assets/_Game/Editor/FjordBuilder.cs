@@ -52,6 +52,27 @@ namespace UcakOyunu.EditorTools
         }
 
         [Serializable]
+        public sealed class RunwayJson
+        {
+            public string id;
+            public string name;
+            public float x, z, elevation, heading, length, width;
+
+            public RunwaySite Site => new RunwaySite(id, name, new Vector2(x, z), elevation, heading, length, width, 40f);
+        }
+
+        [Serializable]
+        public sealed class PoisJson
+        {
+            public V3 lighthouse;
+            public V3 village;
+            public V3 lakeCamp;
+            public V3 glacierPhoto;
+            public V3 valleyFallsPhoto;
+            public V3 gorgeFallsPhoto;
+        }
+
+        [Serializable]
         public sealed class MetaJson
         {
             public float extent;
@@ -65,6 +86,9 @@ namespace UcakOyunu.EditorTools
             public V3 lake;
             public V3 glacierFront;
             public CourseJson[] courses;
+            public RunwayJson[] runways;
+            public PoisJson pois;
+            public V3[] balloons;
         }
 
         public static MetaJson LoadMeta()
@@ -159,6 +183,10 @@ namespace UcakOyunu.EditorTools
                     case "IceFloes":
                         MeshObject(props, source, mats["ice"], false, false);
                         break;
+                    case "Runways":
+                        // Pist yüzeyi çarpışmasız: teması LandingSensor yükseklikten anlar (adadaki pistler gibi).
+                        MeshObject(props, source, mats["props"], false, false);
+                        break;
                     default:
                         Debug.LogWarning($"[UcakOyunu] Fiyort FBX'inde tanınmayan nesne: {source.name}");
                         break;
@@ -179,6 +207,15 @@ namespace UcakOyunu.EditorTools
                 group.RecalculateBounds();
                 group.size = 1000f;
                 group.fadeMode = LODFadeMode.None;
+            }
+
+            // Serbest Uçuş pistleri (görünüşleri FBX'te, mantıkları burada)
+            var runwayRoot = Child(root.transform, "RunwaySites");
+            foreach (var json in meta.runways ?? Array.Empty<RunwayJson>())
+            {
+                var runway = new GameObject($"Runway_{json.id}").AddComponent<Runway>();
+                runway.transform.SetParent(runwayRoot, false);
+                runway.Configure(json.Site);
             }
 
             CreateWater(root.transform, mats["water"], meta.waterLevel);
@@ -545,6 +582,7 @@ namespace UcakOyunu.EditorTools
             public readonly List<CourseData> arcade = new List<CourseData>();
             public readonly List<RaceData> races = new List<RaceData>();
             public readonly List<DogfightData> dogfights = new List<DogfightData>();
+            public readonly List<FreeFlightData> flights = new List<FreeFlightData>();
         }
 
         /// <summary>Fjord_Meta.json'daki rotalardan fiyort bölümlerini oluşturur/günceller.</summary>
@@ -561,7 +599,70 @@ namespace UcakOyunu.EditorTools
             if (race != null) result.races.Add(CreateRace(race, config, map));
             var mission = Find(meta, "buzul_devriye");
             if (mission != null) result.dogfights.Add(CreateDogfight(mission, config, map));
+            if (meta.runways != null && meta.pois != null) result.flights.AddRange(CreateFlights(meta, map));
             return result;
+        }
+
+        // ---------------- Serbest Uçuş ----------------
+
+        private const float DropRadius = 90f, DropHeight = 140f, PhotoRadius = 150f;
+
+        /// <summary>Zorluk: gezinti (süre yok) → posta (teslimat) → buzul keşfi (fotoğraf + uzak piste iniş, süreli).</summary>
+        private static List<FreeFlightData> CreateFlights(MetaJson meta, MapData map)
+        {
+            var sites = meta.runways.ToDictionary(r => r.id, r => r.Site);
+            var p = meta.pois;
+            var flights = new List<FreeFlightData>
+            {
+                Flight("fiyort_gezinti", 0, "Fiyort Gezintisi", "Süre yok: fiyortu gez, balonları topla, istediğin piste in.", map, sites["ada"],
+                    80, 0f, 60f, 90f, true,
+                    new FlightTask { type = FlightTaskType.Balloon, label = "Balonları topla",
+                        hint = "Adadan kalk, fiyorta gir. Balonların içinden geç; buzlu gölde de bir pist var!",
+                        points = meta.balloons.Select(b => b.Vector).ToList(), radius = 36f },
+                    new FlightTask { type = FlightTaskType.Land, label = "Bir piste in", hint = "Halkaları izle, FREN'e bas ve yavaşça alçal." }),
+                Flight("fiyort_posta", 1, "Fiyort Postası", "Fenere, köye ve göl kampına erzak bırak, buz pistine in.", map, sites["ada"],
+                    130, 0f, 150f, 205f, false,
+                    Deliver("Fenere erzak bırak", "Deniz fenerinin üstünden alçaktan geç: kutu kendiliğinden bırakılır.", p.lighthouse.Vector),
+                    Deliver("Köye yardım bırak", "Fiyortun batı kıyısındaki köyün üstünden alçaktan geç.", p.village.Vector),
+                    Deliver("Göl kampına erzak bırak", "Boğazdan ya da vadiden donmuş göle çık; kulübelerin üstünden geç.", p.lakeCamp.Vector),
+                    new FlightTask { type = FlightTaskType.Land, label = "Göl Pisti'ne in", hint = "Buz pistine vadi tarafından (kuzeybatıdan) yaklaş.", runwayId = "gol" }),
+                Flight("buzul_kesfi", 2, "Buzul Keşfi", "Şelaleleri ve buzulu fotoğrafla, adaya geri dön. Süre sınırlı!", map, sites["gol"],
+                    190, 420f, 175f, 240f, false,
+                    new FlightTask { type = FlightTaskType.Photo, label = "Fotoğrafla",
+                        hint = "Işık sütunlarının yanından geç: buzulun önü ve iki şelale. Sıra sana kalmış!",
+                        points = new List<Vector3> { p.valleyFallsPhoto.Vector, p.glacierPhoto.Vector, p.gorgeFallsPhoto.Vector }, radius = PhotoRadius },
+                    new FlightTask { type = FlightTaskType.Land, label = "Ada Pisti'ne in", hint = "Fiyort boyunca denize in; ada pistine iki yandan da yaklaşabilirsin.", runwayId = "ada" }),
+            };
+            return flights;
+        }
+
+        private static FlightTask Deliver(string label, string hint, Vector3 point) => new FlightTask
+        {
+            type = FlightTaskType.Deliver, label = label, hint = hint, points = new List<Vector3> { point }, radius = DropRadius, maxHeight = DropHeight
+        };
+
+        private static FreeFlightData Flight(string id, int index, string name, string description, MapData map, RunwaySite start,
+            int coins, float timeLimit, float threeStar, float twoStar, bool freeRoam, params FlightTask[] tasks)
+        {
+            var mission = Asset<FreeFlightData>(FreeFlightSetup.MissionFolder, $"Flight_F{index + 1}_{id}");
+            mission.id = id;
+            mission.displayName = name;
+            mission.description = description;
+            mission.order = 100 + index;
+            mission.map = map;
+            mission.startRunwayId = start.id;
+            mission.spawnPosition = start.TakeoffPoint;
+            mission.spawnForward = start.Forward;
+            mission.tasks = tasks.ToList();
+            mission.gates = new List<GatePose>();
+            mission.rewardCoins = coins;
+            mission.timeLimit = timeLimit;
+            mission.threeStarTime = threeStar;
+            mission.twoStarTime = twoStar;
+            mission.freeRoam = freeRoam;
+            EditorUtility.SetDirty(mission);
+            Debug.Log($"[UcakOyunu] Fiyort Serbest Uçuş {mission.displayName}: {mission.tasks.Count} adım, {mission.rewardCoins} coin, kalkış {start.displayName}");
+            return mission;
         }
 
         private static CourseJson Find(MetaJson meta, string id)

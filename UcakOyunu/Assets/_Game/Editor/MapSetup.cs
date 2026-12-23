@@ -123,6 +123,7 @@ namespace UcakOyunu.EditorTools
             config.arcadeCourses.RemoveAll(c => c == null || c.map == buzul);
             config.raceCourses.RemoveAll(c => c == null || c.map == buzul);
             config.dogfightMissions.RemoveAll(c => c == null || c.map == buzul);
+            config.freeFlightMissions.RemoveAll(c => c == null || c.map == buzul);
             foreach (var c in config.arcadeCourses) SetMap(c, kiyi);
             foreach (var c in config.raceCourses) SetMap(c, kiyi);
             foreach (var c in config.dogfightMissions) SetMap(c, kiyi);
@@ -133,10 +134,11 @@ namespace UcakOyunu.EditorTools
             config.arcadeCourses.AddRange(fjord.arcade);
             config.raceCourses.AddRange(fjord.races);
             config.dogfightMissions.AddRange(fjord.dogfights);
+            config.freeFlightMissions.AddRange(fjord.flights);
             EditorUtility.SetDirty(config);
             AssetDatabase.SaveAssets();
             Debug.Log($"[UcakOyunu] Haritalar: {config.maps.Count} ({string.Join(", ", config.maps.ConvertAll(m => m.displayName))}); " +
-                      $"fiyort: {fjord.arcade.Count} parkur, {fjord.races.Count} yarış, {fjord.dogfights.Count} dogfight");
+                      $"fiyort: {fjord.arcade.Count} parkur, {fjord.races.Count} yarış, {fjord.dogfights.Count} dogfight, {fjord.flights.Count} serbest uçuş");
         }
 
         private static void SetMap(CourseData course, MapData map)

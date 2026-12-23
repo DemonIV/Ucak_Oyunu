@@ -32,7 +32,7 @@ namespace UcakOyunu.World
             // Paraşüt yatay hızı söndürür, düşüş sabitlenir.
             _velocity = Vector3.Lerp(_velocity, Vector3.down * fallSpeed, 1f - Mathf.Exp(-2.5f * dt));
             Vector3 position = transform.position + _velocity * dt;
-            float surface = IslandMap.Surface(position.x, position.z) + 1f;
+            float surface = MapEnvironment.Surface(position.x, position.z) + 1f;
             if (position.y <= surface)
             {
                 position.y = surface;
