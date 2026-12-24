@@ -6,21 +6,25 @@ namespace UcakOyunu.World
 {
     /// <summary>
     /// <see cref="CityLayout"/>'u çizer: şehir sahne açılırken üretilir (sahne dosyası ve uygulama boyutu küçük kalır),
-    /// bölge bölge tek mesh'te birleşir (bölge başına malzeme sayısı kadar çizim) ve binalar kutu çarpıştırıcı alır.
+    /// bölge bölge tek mesh'te birleşir ve binalar kutu çarpıştırıcı alır. Bütün dokular tek doku dizisinde olduğu için
+    /// her bölge tek malzemeyle, tek çizim çağrısıyla çizilir (dilim ve metaliklik köşe verisinde, UV1). Uzaktaki bölgeler
+    /// sade örgüye geçer (LOD): ağaç, çatı kutusu, direk ve halat düşer, yuvarlak kuleler daha az kenarlı.
     /// Editörde de görünür; orada üretilen nesneler gizlidir ve sahneye kaydedilmez.
     /// </summary>
     [ExecuteAlways]
     [DisallowMultipleComponent]
     public sealed class CityGenerator : MonoBehaviour
     {
-        [Tooltip("CityLayout sırası: 6 cephe, çatı, zemin, palet")]
-        [SerializeField] private Material[] materials = new Material[CityLayout.MaterialCount];
+        [Tooltip("City Atlas Lit: 9 doku tek dizide (dilim = CityLayout malzeme sırası: 6 cephe, çatı, zemin, palet)")]
+        [SerializeField] private Material material;
         [SerializeField] private int seed = 1903;
         [Tooltip("Parkur ve başlangıç hatları: altlarındaki binalar alçak kalır")]
         [SerializeField] private List<CityHeightCap> heightCaps = new List<CityHeightCap>();
         [SerializeField] private bool colliders = true;
         [Tooltip("Büyük bölge = az çizim çağrısı (telefonda asıl maliyet), küçük bölge = daha iyi görüş alanı kırpması")]
         [Min(200f)] [SerializeField] private float chunkSize = 1100f;
+        [Tooltip("Bölge ekranda bu orandan küçük kalınca sade örgüye geçilir (1,1 km'lik bölgede ~2 km)")]
+        [Range(0.05f, 1f)] [SerializeField] private float detailScreenHeight = 0.45f;
 
         private const float RoofTile = 30f;
         private const float QuayTile = 8f;
@@ -29,7 +33,10 @@ namespace UcakOyunu.World
         private readonly List<Mesh> _meshes = new List<Mesh>();
 
         public CityLayout Layout { get; private set; }
+        /// <summary>Ayrıntılı (yakın) örgülerin toplam üçgeni.</summary>
         public int TriangleCount { get; private set; }
+        /// <summary>Sade (uzak) örgülerin toplam üçgeni.</summary>
+        public int FarTriangleCount { get; private set; }
         public int ChunkCount { get; private set; }
         public GameObject Root => _root;
         public IReadOnlyList<CityHeightCap> HeightCaps => heightCaps;
@@ -39,13 +46,16 @@ namespace UcakOyunu.World
             public readonly List<Vector3> vertices = new List<Vector3>();
             public readonly List<Vector3> normals = new List<Vector3>();
             public readonly List<Vector2> uvs = new List<Vector2>();
-            public readonly List<int>[] triangles = new List<int>[CityLayout.MaterialCount];
+            /// <summary>x = doku dizisi dilimi (malzeme sırası), y = metaliklik.</summary>
+            public readonly List<Vector2> atlas = new List<Vector2>();
+            public readonly List<int> triangles = new List<int>();
             public readonly List<Bounds> solids = new List<Bounds>();
-
-            public List<int> Triangles(int material) => triangles[material] ??= new List<int>();
         }
 
         private readonly Dictionary<Vector2Int, Chunk> _chunks = new Dictionary<Vector2Int, Chunk>();
+        private readonly Dictionary<Vector2Int, Chunk> _farChunks = new Dictionary<Vector2Int, Chunk>();
+        private Dictionary<Vector2Int, Chunk> _target;
+        private bool _far;
 
         private void OnEnable() => Build();
         private void OnDisable() => Clear();
@@ -55,21 +65,59 @@ namespace UcakOyunu.World
             Clear();
             Layout = CityLayout.Generate(seed, heightCaps);
             _chunks.Clear();
+            _farChunks.Clear();
 
-            foreach (var block in Layout.landBlocks) AddGround(block);
-            foreach (var (a, b) in Layout.quays) AddQuay(a, b);
-            foreach (var building in Layout.buildings) AddBuilding(building);
-            foreach (var p in Layout.primitives) AddPrimitive(p);
+            // İki geçiş: ayrıntılı (yakın) ve sade (uzak) örgüler. Sade geçişte küçük parçalar atlanır.
+            foreach (bool far in new[] { false, true })
+            {
+                _far = far;
+                _target = far ? _farChunks : _chunks;
+                foreach (var block in Layout.landBlocks) AddGround(block);
+                foreach (var (a, b) in Layout.quays) AddQuay(a, b);
+                foreach (var building in Layout.buildings) AddBuilding(building);
+                foreach (var p in Layout.primitives)
+                    if (!far || VisibleFromAfar(p)) AddPrimitive(p);
+            }
+            _far = false;
+            _target = _chunks;
             foreach (var s in Layout.solids) ChunkAt(s.center.x, s.center.z).solids.Add(s);
 
             _root = new GameObject("City (üretilen)");
             Hide(_root);
             if (Application.isPlaying) _root.transform.SetParent(transform, false);
             TriangleCount = 0;
+            FarTriangleCount = 0;
             ChunkCount = 0;
-            foreach (var pair in _chunks) CreateChunk(pair.Key, pair.Value);
+            foreach (var pair in _chunks)
+                CreateChunk(pair.Key, pair.Value, _farChunks.TryGetValue(pair.Key, out var farChunk) ? farChunk : null);
             _chunks.Clear();
+            _farChunks.Clear();
         }
+
+        /// <summary>
+        /// Uzaktan seçilen parçalar sade örgüde kalır: köprüler, seyir kulesi, iskeleler, park çimleri, büyük tekneler.
+        /// Ağaç, çatı kutusu, su deposu, ince direk ve halat düşer (2 km'den piksel bile değiller, üçgenin çoğu onlarda).
+        /// </summary>
+        public static bool VisibleFromAfar(in CityPrimitive p)
+        {
+            switch (p.solid)
+            {
+                case CitySolid.Beam:
+                    return p.size.x >= 2f;
+                case CitySolid.Hull:
+                    return p.size.x >= 30f;
+                case CitySolid.Prism:
+                {
+                    float width = 2f * Mathf.Max(p.size.x, p.size.z);
+                    return width >= 15f || (p.size.y >= 40f && width >= 4f);
+                }
+                default:
+                    return Mathf.Max(p.size.x, p.size.z) >= 15f || (p.size.y >= 40f && Mathf.Min(p.size.x, p.size.z) >= 2f);
+            }
+        }
+
+        /// <summary>Cam cepheler (ilk üç) hafif metalik: gökyüzünü yansıtır.</summary>
+        private static float Metallic(int material) => material <= 2 ? 0.12f : 0f;
 
         public void Clear()
         {
@@ -95,49 +143,30 @@ namespace UcakOyunu.World
         private Chunk ChunkAt(float x, float z)
         {
             var key = new Vector2Int(Mathf.FloorToInt(x / chunkSize), Mathf.FloorToInt(z / chunkSize));
-            if (!_chunks.TryGetValue(key, out var chunk)) _chunks[key] = chunk = new Chunk();
+            if (!_target.TryGetValue(key, out var chunk)) _target[key] = chunk = new Chunk();
             return chunk;
         }
 
-        private void CreateChunk(Vector2Int key, Chunk chunk)
+        private void CreateChunk(Vector2Int key, Chunk chunk, Chunk farChunk)
         {
-            var used = new List<int>();
-            for (int m = 0; m < CityLayout.MaterialCount; m++)
-                if (chunk.triangles[m] != null && chunk.triangles[m].Count > 0) used.Add(m);
-
             var go = new GameObject($"Chunk_{key.x}_{key.y}");
             Hide(go);
             go.transform.SetParent(_root.transform, false);
 
-            if (used.Count > 0)
+            var near = CreateLevel(go.transform, "Detail", chunk);
+            var far = farChunk != null ? CreateLevel(go.transform, "Far", farChunk) : null;
+            if (near != null)
             {
-                var mesh = new Mesh { name = go.name };
-                Hide(mesh);
-                if (chunk.vertices.Count > ushort.MaxValue) mesh.indexFormat = IndexFormat.UInt32;
-                mesh.SetVertices(chunk.vertices);
-                mesh.SetNormals(chunk.normals);
-                mesh.SetUVs(0, chunk.uvs);
-                mesh.subMeshCount = used.Count;
-                var shared = new Material[used.Count];
-                for (int i = 0; i < used.Count; i++)
-                {
-                    mesh.SetTriangles(chunk.triangles[used[i]], i, false);
-                    shared[i] = materials != null && used[i] < materials.Length ? materials[used[i]] : null;
-                    TriangleCount += chunk.triangles[used[i]].Count / 3;
-                }
-                mesh.RecalculateBounds();
-                mesh.UploadMeshData(true);
-                _meshes.Add(mesh);
-
-                go.AddComponent<MeshFilter>().sharedMesh = mesh;
-                var renderer = go.AddComponent<MeshRenderer>();
-                renderer.sharedMaterials = shared;
-                // Gölge mesafesi kısa (50 m): bina gölgesi neredeyse görünmez ama bütün bölgeyi gölge haritasına çizdirir.
-                renderer.shadowCastingMode = ShadowCastingMode.Off;
-                renderer.receiveShadows = true;
-                renderer.reflectionProbeUsage = ReflectionProbeUsage.Off;
-                renderer.lightProbeUsage = LightProbeUsage.Off;
+                TriangleCount += chunk.triangles.Count / 3;
                 ChunkCount++;
+            }
+            if (near != null && far != null)
+            {
+                FarTriangleCount += farChunk.triangles.Count / 3;
+                var lod = go.AddComponent<LODGroup>();
+                lod.SetLODs(new[] { new LOD(detailScreenHeight, new Renderer[] { near }), new LOD(0f, new Renderer[] { far }) });
+                lod.RecalculateBounds();
+                lod.fadeMode = LODFadeMode.None;
             }
 
             if (!colliders) return;
@@ -147,6 +176,37 @@ namespace UcakOyunu.World
                 box.center = s.center;
                 box.size = s.size;
             }
+        }
+
+        /// <summary>Bölgenin bir LOD seviyesi: tek alt örgü, tek malzeme.</summary>
+        private MeshRenderer CreateLevel(Transform parent, string name, Chunk chunk)
+        {
+            if (chunk.triangles.Count == 0) return null;
+            var go = new GameObject(name);
+            Hide(go);
+            go.transform.SetParent(parent, false);
+
+            var mesh = new Mesh { name = $"{parent.name}_{name}" };
+            Hide(mesh);
+            if (chunk.vertices.Count > ushort.MaxValue) mesh.indexFormat = IndexFormat.UInt32;
+            mesh.SetVertices(chunk.vertices);
+            mesh.SetNormals(chunk.normals);
+            mesh.SetUVs(0, chunk.uvs);
+            mesh.SetUVs(1, chunk.atlas);
+            mesh.SetTriangles(chunk.triangles, 0, false);
+            mesh.RecalculateBounds();
+            mesh.UploadMeshData(true);
+            _meshes.Add(mesh);
+
+            go.AddComponent<MeshFilter>().sharedMesh = mesh;
+            var renderer = go.AddComponent<MeshRenderer>();
+            renderer.sharedMaterial = material;
+            // Gölge mesafesi kısa (50 m): bina gölgesi neredeyse görünmez ama bütün bölgeyi gölge haritasına çizdirir.
+            renderer.shadowCastingMode = ShadowCastingMode.Off;
+            renderer.receiveShadows = true;
+            renderer.reflectionProbeUsage = ReflectionProbeUsage.Off;
+            renderer.lightProbeUsage = LightProbeUsage.Off;
+            return renderer;
         }
 
         // ---------------- Zemin ve rıhtım ----------------
@@ -211,7 +271,7 @@ namespace UcakOyunu.World
 
         private void RoundTier(Chunk chunk, int facade, Rect f, float bottom, float top, float uOffset, float v0, float v1, int roof)
         {
-            const int sides = 20;
+            int sides = _far ? 8 : 20;
             float radius = f.width * 0.5f;
             Vector2 c = f.center;
             float perimeter = 2f * Mathf.PI * radius;
@@ -302,7 +362,7 @@ namespace UcakOyunu.World
 
         private void Prism(Chunk chunk, in CityPrimitive p, int color)
         {
-            int sides = Mathf.Max(3, p.sides);
+            int sides = Mathf.Max(3, _far ? Mathf.Min(p.sides, 8) : p.sides);
             float r0 = p.size.x, r1 = p.size.z, h = p.size.y;
             bool smooth = sides >= 7;
             for (int i = 0; i < sides; i++)
@@ -428,8 +488,10 @@ namespace UcakOyunu.World
             chunk.uvs.Add(uv1);
             chunk.uvs.Add(uv2);
             chunk.uvs.Add(uv3);
+            var atlas = new Vector2(material, Metallic(material));
+            for (int i = 0; i < 4; i++) chunk.atlas.Add(atlas);
 
-            var tris = chunk.Triangles(material);
+            var tris = chunk.triangles;
             // Unity'de ön yüz, Cross(b - a, c - a)'nın baktığı taraftan görünür.
             if (Vector3.Dot(Vector3.Cross(p1 - p0, p2 - p0), normal) > 0f)
             {
@@ -456,7 +518,9 @@ namespace UcakOyunu.World
             chunk.uvs.Add(uv0);
             chunk.uvs.Add(uv1);
             chunk.uvs.Add(uv2);
-            var tris = chunk.Triangles(material);
+            var atlas = new Vector2(material, Metallic(material));
+            for (int i = 0; i < 3; i++) chunk.atlas.Add(atlas);
+            var tris = chunk.triangles;
             if (Vector3.Dot(Vector3.Cross(p1 - p0, p2 - p0), normal) > 0f)
             {
                 tris.Add(start); tris.Add(start + 1); tris.Add(start + 2);

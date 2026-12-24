@@ -280,7 +280,7 @@ namespace UcakOyunu.Tests
         [Test]
         public void MapShaders_CompileWithoutErrors()
         {
-            foreach (var name in new[] { "UcakOyunu/Vertex Color Lit", "UcakOyunu/Glow Additive", "UcakOyunu/Night Sky" })
+            foreach (var name in new[] { "UcakOyunu/Vertex Color Lit", "UcakOyunu/Glow Additive", "UcakOyunu/Night Sky", "UcakOyunu/City Atlas Lit" })
             {
                 var shader = Shader.Find(name);
                 Assert.That(shader, Is.Not.Null, name);
@@ -318,14 +318,13 @@ namespace UcakOyunu.Tests
         public void CityNightMaterials_GlowThroughWindows()
         {
             var city = Config.FindMap("kiyi");
-            Assert.That(city.nightMaterials.Count, Is.GreaterThanOrEqualTo(6));
-            foreach (var swap in city.nightMaterials)
-            {
-                Assert.That(swap.from, Is.Not.Null);
-                Assert.That(swap.to, Is.Not.Null);
-                Assert.That(swap.to.IsKeywordEnabled("_EMISSION"), Is.True, swap.to.name);
-                Assert.That(swap.to.GetTexture("_EmissionMap"), Is.Not.Null, swap.to.name);
-            }
+            Assert.That(city.nightMaterials.Count, Is.EqualTo(1), "şehrin tek malzemesi, tek gece sürümü");
+            var swap = city.nightMaterials[0];
+            Assert.That(swap.from.shader.name, Is.EqualTo("UcakOyunu/City Atlas Lit"));
+            Assert.That(swap.from.GetFloat("_EmissionStrength"), Is.EqualTo(0f), "gündüz pencereler yanmaz");
+            Assert.That(swap.to.shader, Is.SameAs(swap.from.shader));
+            Assert.That(swap.to.GetFloat("_EmissionStrength"), Is.GreaterThan(1f));
+            Assert.That(swap.to.GetTexture("_EmissionArray"), Is.InstanceOf<Texture2DArray>());
         }
 
         // ---------------- Haritaya göre ilerleme ----------------

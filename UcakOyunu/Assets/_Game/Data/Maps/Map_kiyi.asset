@@ -54,15 +54,5 @@ MonoBehaviour:
     reflection: {fileID: 8900000, guid: 54d20fcce1fee6446b1c65ccf1f7f777, type: 2}
     bakedSun: 0.8
   nightMaterials:
-  - from: {fileID: 2100000, guid: 6b1e0de5917c0d6458ae74e8d530b47a, type: 2}
-    to: {fileID: 2100000, guid: 566fa052ca14acd4fb0d7272bd8e8bd0, type: 2}
-  - from: {fileID: 2100000, guid: 4da3337c7a320e142b5c5acdca667ca2, type: 2}
-    to: {fileID: 2100000, guid: 34ebf543d03b1664f8c8234245794fda, type: 2}
-  - from: {fileID: 2100000, guid: ff6cb7d128048f344b83bd0313c03df7, type: 2}
-    to: {fileID: 2100000, guid: 87bd1f4105cc97c458420c4a6a56fb2f, type: 2}
-  - from: {fileID: 2100000, guid: e0e4fe23dc658254e8a663081d35ed67, type: 2}
-    to: {fileID: 2100000, guid: 68ce844d55797a248a686e3a073f4a98, type: 2}
-  - from: {fileID: 2100000, guid: 7cbb8ed19adb57247bab9d5c36d36fd2, type: 2}
-    to: {fileID: 2100000, guid: 915cb543dde1d194ab721ee2eecf05ee, type: 2}
-  - from: {fileID: 2100000, guid: c7faa5c475f935948a229539781f148c, type: 2}
-    to: {fileID: 2100000, guid: 3367e286ecb55dd45b6c9074c6e9eded, type: 2}
+  - from: {fileID: 2100000, guid: b77536351aa99e54fb394dae9b25876e, type: 2}
+    to: {fileID: 2100000, guid: d955bba74c36bc848a5abdcc3c207080, type: 2}

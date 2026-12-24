@@ -8,6 +8,7 @@ namespace UcakOyunu.EditorTools
     /// <summary>
     /// Şehir dokuları kodla üretilir (lisans derdi yok, keskin): 6 cephe (8 kat x 8 pencere, alfa = parlaklık), çatı çakılı,
     /// tek blokluk sokak dokusu (asfalt, şerit, yaya geçidi, kaldırım), deniz dalgası normali ve düz renk paleti.
+    /// Oyunda bunlar tek tek değil, doku dizisi olarak kullanılır (<see cref="EnsureArray"/>): şehir bölge başına tek çizim çağrısı.
     /// </summary>
     public static class CityTextures
     {
@@ -298,6 +299,166 @@ namespace UcakOyunu.EditorTools
             }
             var n = new Vector3(-gx * 0.06f, -gy * 0.06f, 1f).normalized;
             return new Color(n.x * 0.5f + 0.5f, n.y * 0.5f + 0.5f, n.z * 0.5f + 0.5f, 1f);
+        }
+
+        // ---------------- Doku dizileri (tek malzemeyle çizim) ----------------
+
+        public const string ArrayPath = Folder + "/T_City_Array.png";
+        public const string NightArrayPath = Folder + "/T_City_ArrayNight.png";
+        /// <summary>Dizi görseli 3x3 hücre (soldan sağa, yukarıdan aşağıya): dilim = CityLayout malzeme sırası.</summary>
+        public const int ArrayColumns = 3, ArrayRows = 3;
+        private const int NightSliceSize = 512;
+
+        /// <summary>
+        /// Şehrin 9 dokusu (6 cephe, çatı, sokak, palet) tek doku dizisinde: her bölge tek malzemeyle, tek çizim çağrısıyla çizilir.
+        /// Dilimler kendi içinde döşenir (atlas kenar taşması yok); alfa = parlaklık, palet diliminde 0.2.
+        /// </summary>
+        [MenuItem("Tools/UcakOyunu/Şehir/Doku Dizilerini Yeniden Üret")]
+        public static void RegenerateArrays()
+        {
+            EnsureArray(true);
+            EnsureNightArray(true);
+        }
+
+        public static Texture2DArray EnsureArray(bool force)
+        {
+            EnsureAll(false);
+            var existing = AssetDatabase.LoadAssetAtPath<Texture2DArray>(ArrayPath);
+            if (!force && existing != null) return existing;
+
+            var slices = new Color32[CityLayout.MaterialCount][];
+            for (int i = 0; i < CityLayout.FacadeCount; i++) slices[i] = ReadPixels(FacadePath(i), FacadeSize);
+            slices[CityLayout.RoofMaterial] = ReadPixels(RoofPath, FacadeSize);
+            slices[CityLayout.GroundMaterial] = ReadPixels(GroundPath, FacadeSize);
+            slices[CityLayout.PropMaterial] = PaletteSlice(FacadeSize);
+            WriteFlipbook(ArrayPath, slices, FacadeSize);
+            // Cepheler eğik açıdan görülür: iOS'ta keskin sıkıştırma (tek tek dokulardaki gibi ASTC 4x4).
+            return ImportArray(ArrayPath, true, TextureImporterFormat.ASTC_4x4, 8);
+        }
+
+        /// <summary>Gece: camların bir kısmı sıcak sarı/beyaz yanar (cephe alfasından); çatı, sokak ve palet dilimleri karanlık.</summary>
+        public static Texture2DArray EnsureNightArray(bool force)
+        {
+            var existing = AssetDatabase.LoadAssetAtPath<Texture2DArray>(NightArrayPath);
+            if (!force && existing != null) return existing;
+            EnsureAll(false);
+
+            var slices = new Color32[CityLayout.MaterialCount][];
+            for (int i = 0; i < CityLayout.MaterialCount; i++)
+                slices[i] = i < CityLayout.FacadeCount
+                    ? Downsample(WindowLights(ReadPixels(FacadePath(i), FacadeSize), i), FacadeSize)
+                    : new Color32[NightSliceSize * NightSliceSize];
+            for (int i = CityLayout.FacadeCount; i < slices.Length; i++)
+                for (int p = 0; p < slices[i].Length; p++) slices[i][p] = new Color32(0, 0, 0, 255);
+            WriteFlipbook(NightArrayPath, slices, NightSliceSize);
+            return ImportArray(NightArrayPath, false, TextureImporterFormat.ASTC_6x6, 4);
+        }
+
+        private static Color32[] ReadPixels(string path, int size)
+        {
+            var tex = new Texture2D(2, 2, TextureFormat.RGBA32, false);
+            tex.LoadImage(System.IO.File.ReadAllBytes(path));
+            if (tex.width != size || tex.height != size)
+                throw new InvalidOperationException($"{path}: {tex.width}x{tex.height}, {size}x{size} bekleniyordu.");
+            var pixels = tex.GetPixels32();
+            UnityEngine.Object.DestroyImmediate(tex);
+            return pixels;
+        }
+
+        /// <summary>Palet renkleri dilimde dikey şeritler (UV = (renk + 0.5) / PaletteSize); alfa 0.2 = eski malzemenin parlaklığı.</summary>
+        private static Color32[] PaletteSlice(int size)
+        {
+            var pixels = new Color32[size * size];
+            for (int x = 0; x < size; x++)
+            {
+                Color c = CityLayout.Palette[Mathf.Min(CityLayout.PaletteSize - 1, x * CityLayout.PaletteSize / size)];
+                var c32 = (Color32)new Color(c.r, c.g, c.b, 0.2f);
+                for (int y = 0; y < size; y++) pixels[y * size + x] = c32;
+            }
+            return pixels;
+        }
+
+        private static Color32[] WindowLights(Color32[] facade, int style)
+        {
+            var pixels = new Color32[facade.Length];
+            for (int y = 0; y < FacadeSize; y++)
+            for (int x = 0; x < FacadeSize; x++)
+            {
+                int i = y * FacadeSize + x;
+                pixels[i] = new Color32(0, 0, 0, 255);
+                if (facade[i].a < 214) continue; // yalnız cam (parlaklık ≥ 0.84)
+                int bay = x / Cell, floor = y / Cell;
+                if (Hash(bay, floor, style * 17 + 3) > 0.6f) continue;
+                var c = Hash(bay, floor, style * 17 + 9) < 0.75f ? new Color(1f, 0.78f, 0.46f) : new Color(0.82f, 0.9f, 1f);
+                c *= 0.55f + 0.45f * Hash(bay, floor, style * 17 + 5);
+                c.a = 1f;
+                pixels[i] = c;
+            }
+            return pixels;
+        }
+
+        private static Color32[] Downsample(Color32[] source, int size)
+        {
+            int half = size / 2;
+            var pixels = new Color32[half * half];
+            for (int y = 0; y < half; y++)
+            for (int x = 0; x < half; x++)
+            {
+                int r = 0, g = 0, b = 0;
+                for (int dy = 0; dy < 2; dy++)
+                for (int dx = 0; dx < 2; dx++)
+                {
+                    var p = source[(y * 2 + dy) * size + x * 2 + dx];
+                    r += p.r; g += p.g; b += p.b;
+                }
+                pixels[y * half + x] = new Color32((byte)(r / 4), (byte)(g / 4), (byte)(b / 4), 255);
+            }
+            return pixels;
+        }
+
+        private static void WriteFlipbook(string path, Color32[][] slices, int size)
+        {
+            int width = ArrayColumns * size, height = ArrayRows * size;
+            var pixels = new Color32[width * height];
+            for (int s = 0; s < slices.Length; s++)
+            {
+                int x0 = (s % ArrayColumns) * size;
+                int y0 = (ArrayRows - 1 - s / ArrayColumns) * size; // ilk satır görselin üstünde
+                for (int y = 0; y < size; y++)
+                    Array.Copy(slices[s], y * size, pixels, (y0 + y) * width + x0, size);
+            }
+            var tex = new Texture2D(width, height, TextureFormat.RGBA32, false);
+            tex.SetPixels32(pixels);
+            tex.Apply();
+            System.IO.File.WriteAllBytes(path, tex.EncodeToPNG());
+            UnityEngine.Object.DestroyImmediate(tex);
+        }
+
+        private static Texture2DArray ImportArray(string path, bool alpha, TextureImporterFormat iosFormat, int aniso)
+        {
+            AssetDatabase.ImportAsset(path);
+            var importer = (TextureImporter)AssetImporter.GetAtPath(path);
+            var settings = new TextureImporterSettings();
+            importer.ReadTextureSettings(settings);
+            settings.textureType = TextureImporterType.Default;
+            settings.textureShape = TextureImporterShape.Texture2DArray;
+            settings.flipbookColumns = ArrayColumns;
+            settings.flipbookRows = ArrayRows;
+            settings.sRGBTexture = true;
+            settings.alphaSource = alpha ? TextureImporterAlphaSource.FromInput : TextureImporterAlphaSource.None;
+            settings.mipmapEnabled = true;
+            settings.wrapMode = TextureWrapMode.Repeat;
+            settings.filterMode = FilterMode.Trilinear;
+            settings.aniso = aniso;
+            settings.npotScale = TextureImporterNPOTScale.None;
+            importer.SetTextureSettings(settings);
+            importer.maxTextureSize = 4096;
+            importer.SetPlatformTextureSettings(new TextureImporterPlatformSettings
+            {
+                name = "iPhone", overridden = true, maxTextureSize = 4096, format = iosFormat,
+            });
+            importer.SaveAndReimport();
+            return AssetDatabase.LoadAssetAtPath<Texture2DArray>(path);
         }
     }
 }

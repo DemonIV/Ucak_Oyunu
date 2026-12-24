@@ -20,6 +20,7 @@ Arcade tarzı bir mobil uçak oyunu. Pervanelilerden jetlere 8 uçak var ve her 
 | 10 | Efektler: füze (roket alevi, duman izi, patlama), motor (afterburner tutuşması, pervaneli egzoz, hasar dumanı ve yangın, yanarak düşme) | ✅ |
 | 11 | Manevralar: kumanda ataleti, sert çekiş, dönüşte ve tırmanışta enerji kaybı, tutunma kaybı, akrobasi düğmesi (tonoz, looping, Immelmann, Split-S); kanat buharı, pervaneli boost'ta egzoz alevi | ✅ |
 | 12 | Haritalar: uçmadan önce harita seçimi, altında gündüz/gece; Blender'da üretilen **Buzul Fiyortu** (fiyort, buzul dili, donmuş göl, dar boğaz ve şelale, köy, fener, buzdağları; 3 parkur, 1 yarış, 1 dogfight, 3 serbest uçuş görevi: denizdeki adada ve donmuş gölde pist). Gece: yıldızlı gök, ay ışığı, fiyortta kutup ışıkları, şehirde ışıklı pencereler | ✅ |
+| 13 | Şehir performansı: bütün şehir dokuları tek doku dizisinde, bölge başına tek çizim çağrısı; uzaktaki bölgeler sade örgüde (LOD). Şehirde oynanış sırasında çizim çağrısı 220 → 63-76, üçgen 235 bin → 100-120 bin; görünüş aynı | ✅ |
 | 5, 8 | LevelPlay + IAP, cila + App Store yayını | ⏳ |
 
 **Platform:** yalnızca iOS (App Store). Unity, Windows'ta yalnızca Xcode projesi üretir; imzalama ve yükleme için Mac ya da Unity Build Automation ile Apple Developer Program üyeliği gerekir.
@@ -47,10 +48,10 @@ mobil-oyun/
         UI/             HUD'lar, Hangar, sonuç/kaza/duraklatma/ayar panelleri
       Editor/           Kurulum araçları (Tools > UcakOyunu menüsü)
       Art/Aircraft/     Uçak modelleri: _Placeholder/ (üretilen yer tutucular), Serce/, Dogan/, Kartal/, Yildirim/, Hayalet/, Anka/ (FBX + doku + prefab)
-      Art/City/         Şehir dokuları ve malzemeleri (kodla üretilir: cepheler, çatılar, sokak, deniz)
+      Art/City/         Şehir dokuları (kodla üretilir: cepheler, çatı, sokak, palet, deniz) ve oyunda kullanılan doku dizileri (T_City_Array, gece: T_City_ArrayNight), tek malzeme M_City (+ M_City_Night)
       Art/Cockpit/      Kokpit prefabları (Jet, Prop), panel/gösterge dokuları (kodla üretilir)
       Art/Maps/         BuzulFiyortu/ (Blender FBX, yükseklik, rotalar, prefab, malzemeler), Sky/ (gece gökyüzü), Previews/ (menü kartı görselleri)
-      Art/Shaders/      Vertex Color Lit (Blender haritaları), Night Sky (yıldızlar + kutup ışıkları), Glow Additive (fener huzmesi)
+      Art/Shaders/      City Atlas Lit (şehir, doku dizisi), Vertex Color Lit (Blender haritaları), Night Sky (yıldızlar + kutup ışıkları), Glow Additive (fener huzmesi)
       Tests/EditMode/   Denge, ilerleme, kayıt, yarış, dogfight, serbest uçuş, şehir, harita, kokpit ve model/lisans testleri
       Scenes/           Boot → Hangar → Arcade / Race / Dogfight / FreeFlight (+ FlightTest)
 ```
@@ -85,6 +86,7 @@ mobil-oyun/
 
 ## Şehir ve kokpit
 - **Şehir:** Arcade, Yarış ve Dogfight haritası kıyı şehridir (≈6.500 bina, iki nehir, körfez, asma köprüler, seyir kulesi, parklar, tekneler). Binalar sahne açılırken `CityLayout` tohumundan üretilir: sahne dosyası ve uygulama boyutu küçük kalır, editörde de görünür ama sahneye kaydedilmez. Parkur hatlarının altına yüksek bina dikilmez (`CityHeightCap`). Haritayı değiştirmek: `Assets/_Game/Scripts/World/CityLayout.cs` (`IsWater`, `Towerness`), sonra **6. Tüm Sahneleri Kur**. Dokuları yeniden üretmek: **Tools > UcakOyunu > Şehir > Dokuları Yeniden Üret**.
+- **Şehrin çizim maliyeti:** 9 doku (6 cephe, çatı, sokak, renk paleti) tek doku dizisindedir (`Art/City/T_City_Array.png`, 3x3 hücreli görsel → 9 dilimli Texture2DArray, iOS'ta ASTC 4x4). Şehir tek malzemeyle (`M_City`, gölgelendirici `City Atlas Lit`, ışıklandırma URP Lit ile aynı) çizilir: dilim ve metaliklik köşe verisinde (UV1), 1,1 km'lik bölge başına tek çizim çağrısı. Ekranda küçülen (~2 km'den uzak) bölgeler sade örgüye geçer (`LODGroup`): ağaç, çatı kutusu, su deposu, ince direk ve halat düşer, yuvarlak kuleler 8 kenarlı. Gece pencereleri ayrı bir dizide (`T_City_ArrayNight.png`, 512²); gece malzemesi `M_City_Night`. Dizileri yeniden üretmek: **Tools > UcakOyunu > Şehir > Doku Dizilerini Yeniden Üret**, sonra **6. Tüm Sahneleri Kur**.
 - **Kokpit:** her uçak prefabında kapalı duran bir kokpit vardır (pervanelide analog altılı panel, jette HUD camı + iki çok işlevli ekran + kanopi yayı). Göz noktası kanopi camından hesaplanır; `RealAircraftBuilder.Specs` içindeki `EyeOffset` ile düzeltilir, camı ayrı parça olmayan modelde `Eye` ile doğrudan verilir. Kokpit "Cockpit" katmanındadır ve ana kameranın üstüne ikinci (overlay) kamerayla çizilir: dış modelin burnu ya da kapakları panelin önüne geçemez. Kokpitleri yeniden üretmek: **Tools > UcakOyunu > Kokpit > Kokpitleri Yeniden Üret**, sonra **2.** ve **3.** menü komutları.
 
 ## Haritalar ve gündüz/gece
@@ -95,7 +97,7 @@ mobil-oyun/
 - **Buzul Fiyortu'nu yeniden üretmek:** `"C:\Program Files\Blender Foundation\Blender 5.1\blender.exe" -b --factory-startup --python art-source/blender/build_fjord.py -- [--preview <png öneki>]` (≈15 sn; Blender açıkken de olur). Çıktılar `Art/Maps/BuzulFiyortu/`: `BuzulFiyortu.fbx` (arazi parçaları LOD0/LOD1, ağaçlar, köy, pencereler, fener, buzdağları), `Fjord_Height.bytes` (641×641 yükseklik), `Fjord_Meta.json` (güneş yönü, rotalar) ve incelemek için `art-source/blender/fjord/BuzulFiyortu.blend` (Blender'da kuzey +Y). Sonra Unity'de **Tools > UcakOyunu > Haritalar > Buzul Fiyortu Prefabını Kur** ve **Haritaları ve Fiyort Bölümlerini Kur**.
 - **Nasıl görünüyor, neden hızlı:** vertex rengi = albedo, alfa = parlaklık; dağ gölgeleri ve ortam kapanması Blender'da araziye pişirilir (gerçek zamanlı gölge 50 m'de biter), yüzey ayrıntısı dünya uzayında üç düzlemli doku. Arazi 5×5 parça (2,4 km), oynanan sütunlar 18,75 m ızgara + LOD, kenarlar etekli; arazi gölge çizmez; çarpıştırıcılar derlemede pişer (Player Settings > Prebake Collision Meshes). Rotalar Blender'da yükseklik alanına göre kurulur; testler halkaların, düz hatların, yarış eğrisinin ve rakip şeritlerinin arazinin üstünde kaldığını doğrular (`MapTests`).
 - Menü kartı görselleri `Art/Maps/Previews/` (oyunun içinden çekildi: harita başına gündüz + gece).
-- **Ölçüm (editör, 2026-12-23):** fiyortta oynanış sırasında 46-69 çizim çağrısı ve 60-85 bin üçgen (hedef 150); aynı ölçümle Kıyı Şehri'nde 218 çizim çağrısı ve 235 bin üçgen. Cihazda (iPhone) kare hızı henüz ölçülmedi.
+- **Ölçüm (editör, 2026-12-23):** fiyortta oynanış sırasında 46-69 çizim çağrısı ve 60-85 bin üçgen (hedef 150); Kıyı Şehri'nde 63-76 çizim çağrısı ve 100-120 bin üçgen (Faz 13'ten önce 218 ve 235 bin). Cihazda (iPhone) kare hızı henüz ölçülmedi.
 
 ## Efektler
 - Bütün efektler tek parçacık shader'ı (`Art/VFX/Particle.shader`: önceden çarpılmış alfa; duman örter, ateş ve parlama ışık ekler) ve kodla üretilen dokularla (duman/ateş 2x2 kare, parlama, halka) çalışır. Parçacıklar elle ve yol boyunca eşit aralıkla bırakılır (`VfxEmit`): kare hızından bağımsız, çizim çağrısı az.

@@ -17,7 +17,7 @@ namespace UcakOyunu.EditorTools
 
         public static CityGenerator Create(IEnumerable<CityHeightCap> caps, int seed)
         {
-            var materials = Materials();
+            var material = AtlasMaterial();
             RenderSettings.skybox = IslandBuilder.Sky();
             // Şehir uzaktan seçilsin (silüet), ama kenarı sisle denize karışsın.
             RenderSettings.fogDensity = 0.0003f;
@@ -36,9 +36,7 @@ namespace UcakOyunu.EditorTools
             go.transform.SetParent(world, false);
             var generator = go.AddComponent<CityGenerator>();
             var so = new SerializedObject(generator);
-            var mats = so.FindProperty("materials");
-            mats.arraySize = materials.Length;
-            for (int i = 0; i < materials.Length; i++) mats.GetArrayElementAtIndex(i).objectReferenceValue = materials[i];
+            so.FindProperty("material").objectReferenceValue = material;
             so.FindProperty("seed").intValue = seed;
             var capList = new List<CityHeightCap>(caps ?? new CityHeightCap[0]);
             var capProp = so.FindProperty("heightCaps");
@@ -53,8 +51,9 @@ namespace UcakOyunu.EditorTools
             }
             so.ApplyModifiedPropertiesWithoutUndo();
             generator.Build(); // editörde hemen görünsün (OnEnable boş ayarla kurmuştu)
-            Debug.Log($"[UcakOyunu] Şehir: {generator.Layout.buildings.Count} bina, {generator.TriangleCount} üçgen, " +
-                      $"{generator.ChunkCount} bölge, {generator.Layout.solids.Count} çarpıştırıcı, {capList.Count} yükseklik sınırı");
+            Debug.Log($"[UcakOyunu] Şehir: {generator.Layout.buildings.Count} bina, {generator.TriangleCount} üçgen (uzak örgüler " +
+                      $"{generator.FarTriangleCount}), {generator.ChunkCount} bölge × 1 malzeme, {generator.Layout.solids.Count} çarpıştırıcı, " +
+                      $"{capList.Count} yükseklik sınırı");
             return generator;
         }
 
@@ -68,40 +67,34 @@ namespace UcakOyunu.EditorTools
 
         // ---------------- Malzemeler ----------------
 
-        public static Material[] Materials()
+        public const string AtlasMaterialPath = MaterialFolder + "/M_City.mat";
+        public const string NightMaterialPath = MaterialFolder + "/M_City_Night.mat";
+        public const string AtlasShaderName = "UcakOyunu/City Atlas Lit";
+
+        /// <summary>Şehrin tek malzemesi: 9 doku tek dizide (bölge başına tek çizim çağrısı). Alfa = parlaklık, cam hafif metalik.</summary>
+        public static Material AtlasMaterial() => ArrayMaterial(AtlasMaterialPath, null, 0f);
+
+        /// <summary>Gece sürümü: camların bir kısmı yanar (<see cref="World.MapData.nightMaterials"/> ile gündüz malzemesinin yerine geçer).</summary>
+        public static Material NightMaterial() => ArrayMaterial(NightMaterialPath, CityTextures.EnsureNightArray(false), 3f);
+
+        private static Material ArrayMaterial(string path, Texture2DArray emission, float emissionStrength)
         {
-            CityTextures.EnsureAll(false);
-            var result = new Material[CityLayout.MaterialCount];
-            for (int i = 0; i < CityLayout.FacadeCount; i++)
+            var shader = Shader.Find(AtlasShaderName) ?? throw new System.InvalidOperationException($"{AtlasShaderName} gölgelendiricisi yok.");
+            AircraftDataSetup.EnsureFolder(MaterialFolder);
+            var mat = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (mat == null)
             {
-                bool glass = i <= 2;
-                result[i] = Textured($"M_City_{CityLayout.FacadeNames[i]}", CityTextures.FacadePath(i), glass ? 0.12f : 0f);
+                mat = new Material(shader);
+                AssetDatabase.CreateAsset(mat, path);
             }
-            result[CityLayout.RoofMaterial] = Textured("M_City_Roof", CityTextures.RoofPath, 0f);
-            result[CityLayout.GroundMaterial] = Textured("M_City_Street", CityTextures.GroundPath, 0f);
-
-            var props = GetMaterial("M_City_Props");
-            props.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>(CityTextures.PalettePath));
-            props.SetColor("_BaseColor", Color.white);
-            props.SetFloat("_Smoothness", 0.2f);
-            props.SetFloat("_Metallic", 0f);
-            EditorUtility.SetDirty(props);
-            result[CityLayout.PropMaterial] = props;
-            AssetDatabase.SaveAssets();
-            return result;
-        }
-
-        /// <summary>Doku alfası = parlaklık (cam parlar, duvar mat).</summary>
-        private static Material Textured(string name, string texturePath, float metallic)
-        {
-            var mat = GetMaterial(name);
-            mat.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>(texturePath));
-            mat.SetColor("_BaseColor", Color.white);
-            mat.SetFloat("_Smoothness", 1f);
-            mat.SetFloat("_Metallic", metallic);
-            mat.SetFloat("_SmoothnessTextureChannel", 1f);
-            mat.EnableKeyword("_SMOOTHNESS_TEXTURE_ALBEDO_CHANNEL_A");
+            mat.shader = shader;
+            mat.SetTexture("_BaseArray", CityTextures.EnsureArray(false));
+            mat.SetTexture("_EmissionArray", emission);
+            mat.SetFloat("_EmissionStrength", emissionStrength);
+            mat.SetFloat("_SmoothnessScale", 1f);
+            mat.enableInstancing = false;
             EditorUtility.SetDirty(mat);
+            AssetDatabase.SaveAssets();
             return mat;
         }
 

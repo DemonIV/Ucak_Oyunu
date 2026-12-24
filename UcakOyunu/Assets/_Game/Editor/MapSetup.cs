@@ -332,83 +332,15 @@ namespace UcakOyunu.EditorTools
             return cube;
         }
 
-        // ---------------- Şehir gece malzemeleri ----------------
+        // ---------------- Şehir gece malzemesi ----------------
 
-        /// <summary>Cephe malzemelerinin gece sürümleri: camların bir kısmı sıcak sarı/beyaz yanar (ışıma dokusu cepheden üretilir).</summary>
-        public static List<MaterialSwap> CityNightSwaps()
+        /// <summary>
+        /// Şehrin tek malzemesinin gece sürümü: camların bir kısmı sıcak sarı/beyaz yanar (ışıma dizisi cephelerden üretilir,
+        /// bkz. <see cref="CityTextures.EnsureNightArray"/>).
+        /// </summary>
+        public static List<MaterialSwap> CityNightSwaps() => new List<MaterialSwap>
         {
-            var swaps = new List<MaterialSwap>();
-            CityTextures.EnsureAll(false);
-            for (int i = 0; i < CityLayout.FacadeCount; i++)
-            {
-                string name = CityLayout.FacadeNames[i];
-                var day = AssetDatabase.LoadAssetAtPath<Material>($"{CityBuilder.MaterialFolder}/M_City_{name}.mat");
-                if (day == null)
-                {
-                    Debug.LogWarning($"[UcakOyunu] M_City_{name} yok: önce şehir kurulmalı (Arcade sahnesi).");
-                    continue;
-                }
-                string emissionPath = $"{CityTextures.Folder}/T_City_{name}_Night.png";
-                if (AssetDatabase.LoadAssetAtPath<Texture2D>(emissionPath) == null) WriteWindowLights(CityTextures.FacadePath(i), emissionPath, i);
-
-                string nightPath = $"{CityBuilder.MaterialFolder}/M_City_{name}_Night.mat";
-                var night = AssetDatabase.LoadAssetAtPath<Material>(nightPath);
-                if (night == null)
-                {
-                    night = new Material(day);
-                    AssetDatabase.CreateAsset(night, nightPath);
-                }
-                night.CopyPropertiesFromMaterial(day);
-                night.SetTexture("_EmissionMap", AssetDatabase.LoadAssetAtPath<Texture2D>(emissionPath));
-                night.SetColor("_EmissionColor", Color.white * 3f);
-                night.EnableKeyword("_EMISSION");
-                night.globalIlluminationFlags = MaterialGlobalIlluminationFlags.RealtimeEmissive;
-                EditorUtility.SetDirty(night);
-                swaps.Add(new MaterialSwap { from = day, to = night });
-            }
-            return swaps;
-        }
-
-        private static void WriteWindowLights(string facadePath, string outPath, int style)
-        {
-            var source = new Texture2D(2, 2, TextureFormat.RGBA32, false);
-            source.LoadImage(File.ReadAllBytes(facadePath));
-            int size = source.width;
-            int cell = size / CityLayout.TileBays;
-            var src = source.GetPixels32();
-            var pixels = new Color32[src.Length];
-            for (int y = 0; y < size; y++)
-            for (int x = 0; x < size; x++)
-            {
-                int i = y * size + x;
-                if (src[i].a < 214) continue;            // yalnız cam (parlaklık ≥ 0.84)
-                int bay = x / cell, floor = y / cell;
-                float lit = Hash(bay, floor, style * 17 + 3);
-                if (lit > 0.6f) continue;
-                float warm = Hash(bay, floor, style * 17 + 9);
-                var c = warm < 0.75f ? new Color(1f, 0.78f, 0.46f) : new Color(0.82f, 0.9f, 1f);
-                c *= 0.55f + 0.45f * Hash(bay, floor, style * 17 + 5);
-                pixels[i] = c;
-            }
-            Object.DestroyImmediate(source);
-            var tex = new Texture2D(size, size, TextureFormat.RGBA32, false);
-            tex.SetPixels32(pixels);
-            tex.Apply();
-            File.WriteAllBytes(outPath, tex.EncodeToPNG());
-            Object.DestroyImmediate(tex);
-            AssetDatabase.ImportAsset(outPath);
-            var importer = (TextureImporter)AssetImporter.GetAtPath(outPath);
-            importer.sRGBTexture = true;
-            importer.alphaSource = TextureImporterAlphaSource.None;
-            importer.mipmapEnabled = true;
-            importer.filterMode = FilterMode.Trilinear;
-            importer.anisoLevel = 8;
-            importer.maxTextureSize = 1024;
-            importer.SetPlatformTextureSettings(new TextureImporterPlatformSettings
-            {
-                name = "iPhone", overridden = true, maxTextureSize = 1024, format = TextureImporterFormat.ASTC_6x6,
-            });
-            importer.SaveAndReimport();
-        }
+            new MaterialSwap { from = CityBuilder.AtlasMaterial(), to = CityBuilder.NightMaterial() },
+        };
     }
 }

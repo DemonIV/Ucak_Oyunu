@@ -95,8 +95,23 @@ namespace UcakOyunu.Tests
                 Assert.Greater(generator.ChunkCount, 20);
                 var colliders = generator.Root.GetComponentsInChildren<BoxCollider>(true);
                 Assert.AreEqual(generator.Layout.solids.Count, colliders.Length, "her bina kademesi çarpışmalı");
-                foreach (var r in generator.Root.GetComponentsInChildren<MeshRenderer>(true))
-                    Assert.LessOrEqual(r.sharedMaterials.Length, 9, "bölge başına en çok 9 malzeme");
+                // Tek doku dizisi: her bölge seviyesi tek malzeme = tek çizim çağrısı.
+                var renderers = generator.Root.GetComponentsInChildren<MeshRenderer>(true);
+                foreach (var r in renderers)
+                {
+                    Assert.AreEqual(1, r.sharedMaterials.Length, $"{r.name}: bölge başına tek malzeme");
+                    Assert.AreEqual(1, r.GetComponent<MeshFilter>().sharedMesh.subMeshCount, $"{r.name}: tek alt örgü");
+                }
+                // Uzak bölgeler sade örgüye geçer: ağaç, çatı kutusu, direk düşer.
+                var groups = generator.Root.GetComponentsInChildren<LODGroup>(true);
+                Assert.GreaterOrEqual(groups.Length, generator.ChunkCount * 0.8f, "bölgelerin çoğunun uzak örgüsü olmalı");
+                foreach (var group in groups)
+                {
+                    var lods = group.GetLODs();
+                    Assert.AreEqual(2, lods.Length, group.name);
+                    Assert.AreEqual(0f, lods[1].screenRelativeTransitionHeight, $"{group.name}: uzak örgü sis içinde bile görünür kalmalı");
+                }
+                Assert.Less(generator.FarTriangleCount, generator.TriangleCount * 0.6f, "uzak örgü belirgin şekilde sade olmalı");
 
                 var root = generator.Root;
                 Object.DestroyImmediate(go);
@@ -125,19 +140,29 @@ namespace UcakOyunu.Tests
         }
 
         [Test]
-        public void CityTextures_AreSharpOnIos()
+        public void CityTextureArrays_AreSharpOnIos_AndHoldEveryMaterial()
         {
-            var paths = new List<string> { "Assets/_Game/Art/City/T_City_Roof.png", "Assets/_Game/Art/City/T_City_Street.png" };
-            foreach (var name in CityLayout.FacadeNames) paths.Add($"Assets/_Game/Art/City/T_City_{name}.png");
-            foreach (var path in paths)
+            foreach (var (path, format, aniso) in new[]
+            {
+                ("Assets/_Game/Art/City/T_City_Array.png", TextureImporterFormat.ASTC_4x4, 8),
+                ("Assets/_Game/Art/City/T_City_ArrayNight.png", TextureImporterFormat.ASTC_6x6, 4),
+            })
             {
                 var importer = (TextureImporter)AssetImporter.GetAtPath(path);
                 Assert.IsNotNull(importer, $"{path} yok");
+                var settings = new TextureImporterSettings();
+                importer.ReadTextureSettings(settings);
+                Assert.AreEqual(TextureImporterShape.Texture2DArray, settings.textureShape, path);
+                Assert.AreEqual(3, settings.flipbookColumns, path);
+                Assert.AreEqual(3, settings.flipbookRows, path);
                 Assert.IsTrue(importer.mipmapEnabled, $"{path}: mipmap kapalı");
-                Assert.GreaterOrEqual(importer.anisoLevel, 4, $"{path}: eğik açıda bulanık");
+                Assert.GreaterOrEqual(importer.anisoLevel, aniso, $"{path}: eğik açıda bulanık");
                 var ios = importer.GetPlatformTextureSettings("iPhone");
                 Assert.IsTrue(ios.overridden, $"{path}: iOS ayarı yok");
-                Assert.AreEqual(TextureImporterFormat.ASTC_4x4, ios.format, $"{path}: iOS sıkıştırması");
+                Assert.AreEqual(format, ios.format, $"{path}: iOS sıkıştırması (cepheler eğik açıdan görülür)");
+                var array = AssetDatabase.LoadAssetAtPath<Texture2DArray>(path);
+                Assert.IsNotNull(array, $"{path}: doku dizisi değil");
+                Assert.AreEqual(CityLayout.MaterialCount, array.depth, $"{path}: dilim = malzeme");
             }
         }
     }
